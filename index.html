@@ -30,7 +30,7 @@
     --blue-soft: rgba(95, 163, 224, 0.16);
     --radius: 14px;
     --radius-sm: 10px;
-    --shadow: 0 8px 24px rgba(0,0,0,0.35);
+    --shadow: 0 8px 24px rgba(0,0,0,0.42);
     --font: system-ui, -apple-system, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -43,23 +43,16 @@
     min-height: 100dvh;
     overflow-x: hidden;
   }
-  button, input, select {
-    font-family: inherit;
-    color: inherit;
-  }
-  button {
-    cursor: pointer;
-    border: none;
-    background: none;
-    touch-action: manipulation;
-  }
+  button, input, select { font-family: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; touch-action: manipulation; }
+
   .app-shell {
     max-width: 680px;
     margin: 0 auto;
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
-    padding-bottom: 24px;
+    padding-bottom: 28px;
   }
 
   /* Top Bar */
@@ -67,7 +60,7 @@
     position: sticky;
     top: 0;
     z-index: 30;
-    background: rgba(27, 20, 16, 0.94);
+    background: rgba(27, 20, 16, 0.95);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
     padding: 10px 14px;
@@ -86,8 +79,7 @@
     color: var(--text);
   }
   .brand-badge {
-    width: 32px;
-    height: 32px;
+    width: 32px; height: 32px;
     border-radius: 9px;
     background: linear-gradient(135deg, #4f3828, #2e2017);
     border: 1.5px solid var(--accent);
@@ -95,37 +87,25 @@
     place-items: center;
     flex-shrink: 0;
   }
-  .topbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
+  .topbar-actions { display: flex; align-items: center; gap: 6px; }
   .icon-btn {
-    height: 34px;
-    padding: 0 10px;
+    height: 36px;
+    padding: 0 11px;
     border-radius: 9px;
     background: var(--bg-card);
     border: 1px solid var(--border);
-    font-size: 0.8rem;
-    font-weight: 600;
+    font-size: 0.82rem;
+    font-weight: 700;
     color: var(--text);
     display: inline-flex;
     align-items: center;
     gap: 5px;
     transition: background 0.15s, border-color 0.15s;
   }
-  .icon-btn:hover, .icon-btn.active {
-    background: var(--bg-card-hover);
-    border-color: var(--accent);
-  }
+  .icon-btn:hover, .icon-btn.active { background: var(--bg-card-hover); border-color: var(--accent); }
 
   /* Mode Strip */
-  .mode-bar {
-    padding: 10px 14px 4px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
+  .mode-bar { padding: 10px 14px 4px; display: flex; flex-direction: column; gap: 8px; }
   .segmented {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -145,17 +125,8 @@
     transition: all 0.15s;
     line-height: 1.2;
   }
-  .seg-btn small {
-    display: block;
-    font-size: 0.65rem;
-    font-weight: 500;
-    opacity: 0.85;
-    margin-top: 2px;
-  }
-  .seg-btn.active {
-    background: var(--accent);
-    color: #1b1410;
-  }
+  .seg-btn small { display: block; font-size: 0.65rem; font-weight: 500; opacity: 0.85; margin-top: 2px; }
+  .seg-btn.active { background: var(--accent); color: #1b1410; }
 
   /* Score Strip */
   .score-strip {
@@ -169,150 +140,60 @@
     justify-content: space-between;
     gap: 10px;
   }
-  .score-pair {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 0.88rem;
-    font-weight: 700;
-  }
+  .score-pair { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; font-weight: 700; }
   .score-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--bg-card); border: 1px solid var(--border);
   }
-  .score-pill .num {
-    color: var(--accent);
-    font-size: 0.98rem;
-  }
-  .mini-link {
-    font-size: 0.76rem;
-    color: var(--text-muted);
-    text-decoration: underline;
-    padding: 4px;
-  }
+  .score-pill .num { color: var(--accent); font-size: 0.98rem; }
+  .mini-link { font-size: 0.78rem; color: var(--accent); text-decoration: underline; padding: 4px 6px; font-weight: 600; }
 
   /* Filter Chips */
-  .filter-row {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding: 10px 14px 6px;
-    scrollbar-width: none;
-  }
+  .filter-row { display: flex; gap: 6px; overflow-x: auto; padding: 10px 14px 6px; scrollbar-width: none; }
   .filter-row::-webkit-scrollbar { display: none; }
   .chip {
-    flex-shrink: 0;
-    padding: 7px 12px;
-    border-radius: 999px;
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--text-muted);
+    flex-shrink: 0; padding: 7px 12px; border-radius: 999px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    font-size: 0.78rem; font-weight: 600; color: var(--text-muted);
   }
-  .chip.active {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-    color: var(--accent);
-  }
+  .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
   /* Lobby Grid */
-  .lobby-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-    padding: 8px 14px;
-  }
-  @media (min-width: 520px) {
-    .lobby-grid { grid-template-columns: repeat(2, 1fr); }
-  }
+  .lobby-grid { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 8px 14px; }
+  @media (min-width: 520px) { .lobby-grid { grid-template-columns: repeat(2, 1fr); } }
   .game-card {
     text-align: left;
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
+    display: flex; flex-direction: column; gap: 7px;
     transition: transform 0.12s, border-color 0.15s, background 0.15s;
   }
-  .game-card:hover {
-    border-color: var(--accent);
-    background: var(--bg-card-hover);
-  }
+  .game-card:hover { border-color: var(--accent); background: var(--bg-card-hover); }
   .game-card:active { transform: scale(0.985); }
-  .game-card-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .game-emoji {
-    font-size: 1.5rem;
-    line-height: 1;
-  }
+  .game-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .game-emoji { font-size: 1.5rem; line-height: 1; }
   .tag {
-    font-size: 0.67rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 3px 7px;
-    border-radius: 6px;
-    background: var(--bg-elev);
-    color: var(--accent);
-    border: 1px solid var(--border);
+    font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 7px; border-radius: 6px; background: var(--bg-elev); color: var(--accent); border: 1px solid var(--border);
   }
-  .game-title {
-    font-weight: 800;
-    font-size: 0.98rem;
-    color: var(--text);
-  }
-  .game-sub {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-  }
+  .game-title { font-weight: 800; font-size: 0.98rem; color: var(--text); }
+  .game-sub { font-size: 0.78rem; color: var(--text-muted); }
   .game-meta {
-    margin-top: auto;
-    padding-top: 6px;
-    font-size: 0.72rem;
-    color: var(--text-muted);
-    display: flex;
-    justify-content: space-between;
-    border-top: 1px dashed rgba(255,255,255,0.08);
+    margin-top: auto; padding-top: 6px; font-size: 0.72rem; color: var(--text-muted);
+    display: flex; justify-content: space-between; border-top: 1px dashed rgba(255,255,255,0.08);
   }
 
   /* Game View */
-  .game-container {
-    padding: 12px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .game-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .game-header-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+  .game-container { padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; }
+  .game-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .game-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .back-btn {
-    height: 36px;
-    padding: 0 12px;
-    border-radius: 10px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    font-weight: 700;
-    font-size: 0.84rem;
+    height: 36px; padding: 0 12px; border-radius: 10px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    font-weight: 700; font-size: 0.84rem; flex-shrink: 0;
   }
   .panel {
     background: var(--bg-elev);
@@ -321,314 +202,160 @@
     padding: 14px;
   }
   .panel-title {
-    font-size: 0.82rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--accent);
-    margin: 0 0 8px 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--accent); margin: 0 0 8px 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
-  .rules-box {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
+
+  /* Turn & Event Banners */
+  .turn-banner {
+    background: linear-gradient(135deg, rgba(232,168,56,0.2), rgba(232,168,56,0.06));
+    border: 1.5px solid var(--accent);
     border-radius: var(--radius-sm);
-    padding: 12px;
-    font-size: 0.84rem;
-    color: var(--text-muted);
-  }
-  .rules-box strong { color: var(--text); }
-
-  /* Controls */
-  .btn {
-    min-height: 44px;
-    padding: 10px 14px;
-    border-radius: 11px;
-    font-weight: 700;
-    font-size: 0.9rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    transition: transform 0.1s, opacity 0.15s, background 0.15s;
-  }
-  .btn:active { transform: scale(0.98); }
-  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-  .btn-primary {
-    background: var(--accent);
-    color: #1b1410;
-  }
-  .btn-secondary {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    color: var(--text);
-  }
-  .btn-green {
-    background: var(--green);
-    color: #102016;
-  }
-  .btn-red {
-    background: var(--red);
-    color: #fff;
-  }
-  .btn-blue {
-    background: var(--blue);
-    color: #0e1c2b;
-  }
-  .btn-block { width: 100%; }
-  .btn-row {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .btn-row > .btn { flex: 1; min-width: 110px; }
-
-  .input-box {
-    width: 100%;
-    min-height: 44px;
     padding: 10px 12px;
-    border-radius: 10px;
-    background: var(--bg);
-    border: 1.5px solid var(--border);
-    color: var(--text);
-    font-size: 0.95rem;
-  }
-  .input-box:focus {
-    outline: none;
-    border-color: var(--accent);
-  }
-
-  /* Secret Delivery Cards */
-  .secret-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  @media (max-width: 400px) {
-    .secret-grid { grid-template-columns: 1fr; }
-  }
-  .secret-box {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 12px;
+    margin-bottom: 10px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 3px;
   }
-  .secret-label {
-    font-size: 0.74rem;
-    font-weight: 700;
-    color: var(--text-muted);
-    display: flex;
-    justify-content: space-between;
+  .turn-step {
+    font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent);
   }
-  .secret-val {
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: var(--accent);
-    min-height: 28px;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .secret-hidden {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    font-style: italic;
-  }
-
-  /* Number / Card Grids */
-  .num-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
-    gap: 7px;
-  }
-  .num-btn {
-    min-height: 46px;
-    border-radius: 10px;
+  .turn-main { font-size: 0.92rem; font-weight: 700; color: var(--text); }
+  .last-event {
     background: var(--bg-card);
-    border: 1.5px solid var(--border);
-    font-weight: 800;
-    font-size: 1rem;
-    color: var(--text);
-  }
-  .num-btn.selected {
-    background: var(--accent);
-    color: #1b1410;
-    border-color: var(--accent);
-  }
-  .num-btn.used {
-    opacity: 0.28;
-    text-decoration: line-through;
-    pointer-events: none;
-  }
-
-  /* Log & Badges */
-  .log-list {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    max-height: 220px;
-    overflow-y: auto;
-  }
-  .log-item {
-    background: var(--bg-card);
+    border-left: 3px solid var(--blue);
     border-radius: 8px;
     padding: 8px 10px;
     font-size: 0.82rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .last-event strong { color: var(--accent); }
+
+  /* Controls */
+  .btn {
+    min-height: 44px; padding: 10px 14px; border-radius: 11px;
+    font-weight: 700; font-size: 0.9rem;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: transform 0.1s, opacity 0.15s, background 0.15s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #1b1410; }
+  .btn-secondary { background: var(--bg-card); border: 1px solid var(--border); color: var(--text); }
+  .btn-green { background: var(--green); color: #102016; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-blue { background: var(--blue); color: #0e1c2b; }
+  .btn-block { width: 100%; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-row > .btn { flex: 1; min-width: 110px; }
+
+  .input-box {
+    width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 10px;
+    background: var(--bg); border: 1.5px solid var(--border); color: var(--text); font-size: 0.95rem;
+  }
+  .input-box:focus { outline: none; border-color: var(--accent); }
+
+  /* Secret Delivery Cards */
+  .secret-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 400px) { .secret-grid { grid-template-columns: 1fr; } }
+  .secret-box {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .secret-box.active-actor { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(232,168,56,0.25); }
+  .secret-label { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); display: flex; justify-content: space-between; }
+  .secret-val { font-size: 1.1rem; font-weight: 800; color: var(--accent); min-height: 26px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .secret-hidden { font-size: 0.82rem; color: var(--text-muted); font-style: italic; }
+
+  /* Number / Card Grids */
+  .num-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 7px; }
+  .num-btn {
+    min-height: 46px; border-radius: 10px;
+    background: var(--bg-card); border: 1.5px solid var(--border);
+    font-weight: 800; font-size: 1rem; color: var(--text);
+  }
+  .num-btn.selected { background: var(--accent); color: #1b1410; border-color: var(--accent); }
+  .num-btn.used { opacity: 0.28; text-decoration: line-through; pointer-events: none; }
+
+  /* Log & Badges */
+  .log-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+  .log-item {
+    background: var(--bg-card); border-radius: 8px; padding: 8px 10px; font-size: 0.82rem;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
   .badge-pass { color: var(--green); font-weight: 800; }
   .badge-fail { color: var(--red); font-weight: 800; }
   .badge-warn { color: var(--accent); font-weight: 800; }
 
-  .banner {
-    padding: 12px 14px;
-    border-radius: var(--radius-sm);
-    font-weight: 700;
-    font-size: 0.9rem;
-    text-align: center;
-  }
+  .banner { padding: 12px 14px; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.9rem; text-align: center; }
   .banner-win { background: var(--green-soft); border: 1px solid var(--green); color: #bdf2cd; }
   .banner-info { background: var(--accent-soft); border: 1px solid var(--accent); color: #fce1a6; }
   .banner-danger { background: var(--red-soft); border: 1px solid var(--red); color: #ffd1cc; }
 
-  /* 3x3 Grid for Double Agent */
-  .grid-3x3 {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
+  /* 3x3 Grid */
+  .grid-3x3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .cell-btn {
-    min-height: 64px;
-    padding: 8px 6px;
-    border-radius: 10px;
-    background: var(--bg-card);
-    border: 1.5px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-align: center;
+    min-height: 62px; padding: 8px 6px; border-radius: 10px;
+    background: var(--bg-card); border: 1.5px solid var(--border);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font-size: 0.8rem; font-weight: 700; text-align: center;
   }
-  .cell-btn.raided { opacity: 0.45; pointer-events: none; }
-  .cell-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+  .cell-btn.raided { opacity: 0.4; pointer-events: none; text-decoration: line-through; }
 
   /* Lane Bars */
-  .lane-row {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    margin-bottom: 10px;
-  }
-  .lane-track {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
-  }
+  .lane-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+  .lane-track { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
   .lane-pip {
-    height: 18px;
-    border-radius: 5px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    display: grid;
-    place-items: center;
-    font-size: 0.65rem;
-    font-weight: 800;
+    height: 18px; border-radius: 5px; background: var(--bg); border: 1px solid var(--border);
+    display: grid; place-items: center; font-size: 0.65rem; font-weight: 800;
   }
   .lane-pip.marker { background: var(--accent); color: #1b1410; border-color: var(--accent); }
   .lane-pip.p1-win { background: var(--blue-soft); border-color: var(--blue); }
   .lane-pip.p2-win { background: var(--green-soft); border-color: var(--green); }
 
-  /* Modal */
+  /* Modals */
   .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.72);
-    z-index: 60;
-    display: grid;
-    place-items: center;
-    padding: 16px;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    z-index: 60; display: grid; place-items: center; padding: 16px;
   }
   .modal-card {
-    width: 100%;
-    max-width: 420px;
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px;
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    width: 100%; max-width: 440px; max-height: 85dvh; overflow-y: auto;
+    background: var(--bg-elev); border: 1.5px solid var(--border);
+    border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 12px;
   }
+  .rules-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; color: var(--text); }
+  .rules-list li { line-height: 1.45; }
+  .rules-tip {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; font-size: 0.82rem; color: var(--text-muted);
+  }
+  .rules-tip strong { color: var(--accent); }
 
   /* Toast */
   .toast {
-    position: fixed;
-    bottom: 18px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #140f0c;
-    border: 1px solid var(--accent);
-    color: var(--text);
-    padding: 9px 16px;
-    border-radius: 999px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    z-index: 80;
-    box-shadow: var(--shadow);
-    max-width: 90vw;
-    text-align: center;
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: #140f0c; border: 1px solid var(--accent); color: var(--text);
+    padding: 9px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+    z-index: 80; box-shadow: var(--shadow); max-width: 90vw; text-align: center;
   }
   .hidden { display: none !important; }
-  .stat-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.88rem;
-  }
-  .pill-tag {
-    display: inline-block;
-    padding: 3px 8px;
-    border-radius: 7px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    font-size: 0.78rem;
-    font-weight: 700;
-  }
-  .clock-wrap {
-    display: flex;
-    justify-content: center;
-    margin: 6px 0;
-  }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.88rem; }
+  .pill-tag { display: inline-block; padding: 3px 8px; border-radius: 7px; background: var(--bg); border: 1px solid var(--border); font-size: 0.78rem; font-weight: 700; }
+  .clock-wrap { display: flex; justify-content: center; margin: 6px 0; }
   .spectrum-bar {
-    height: 14px;
-    border-radius: 999px;
+    height: 14px; border-radius: 999px;
     background: linear-gradient(90deg, var(--blue), var(--accent), var(--red));
-    position: relative;
-    margin: 12px 0 8px;
+    position: relative; margin: 12px 0 8px;
   }
   .spectrum-pin {
-    position: absolute;
-    top: -6px;
-    width: 14px;
-    height: 26px;
-    border-radius: 4px;
-    transform: translateX(-50%);
-    border: 2px solid #fff;
+    position: absolute; top: -6px; width: 14px; height: 26px;
+    border-radius: 4px; transform: translateX(-50%); border: 2px solid #fff;
   }
 </style>
 </head>
@@ -650,7 +377,7 @@
       <span>JW² Mini Games</span>
     </button>
     <div class="topbar-actions">
-      <button class="icon-btn" id="langBtn" title="Toggle Korean/English">EN/KR</button>
+      <button class="icon-btn" id="langBtn" title="Toggle English/Korean">EN</button>
       <button class="icon-btn" id="soundBtn" title="Toggle Sound & TTS">🔊</button>
       <button class="icon-btn" id="settingsBtn" title="Player Settings">⚙️</button>
     </div>
@@ -665,7 +392,7 @@
       </button>
       <button class="seg-btn" data-mode="vv">
         👁 / 👁 Peek
-        <small>Pass &amp; Peek</small>
+        <small>Visual Pass &amp; Peek</small>
       </button>
       <button class="seg-btn" data-mode="aa">
         🎧 / 🎧 Audio
@@ -678,8 +405,21 @@
   <main id="mainView"></main>
 </div>
 
+<!-- Rules Modal -->
+<div class="modal-backdrop hidden" id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle">
+  <div class="modal-card">
+    <div class="panel-title" style="margin:0;">
+      <span id="rulesModalTitle">How to Play</span>
+      <button class="icon-btn" id="closeRulesBtn">✕</button>
+    </div>
+    <ul class="rules-list" id="rulesModalList"></ul>
+    <div class="rules-tip" id="rulesModalModeTip"></div>
+    <button class="btn btn-primary btn-block" id="okRulesBtn">Got it</button>
+  </div>
+</div>
+
 <!-- Settings Modal -->
-<div class="modal-backdrop hidden" id="settingsModal">
+<div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true">
   <div class="modal-card">
     <div class="panel-title" style="margin:0;">
       <span>Player &amp; Audio Settings</span>
@@ -694,7 +434,7 @@
       <input class="input-box" id="p2NameInput" maxlength="16" placeholder="Player B">
     </div>
     <div>
-      <label style="font-size:0.78rem;color:var(--text-muted);display:block;margin-bottom:4px;">TTS Speech Speed: <span id="ttsRateVal">1.0x</span></label>
+      <label style="font-size:0.78rem;color:var(--text-muted);display:block;margin-bottom:4px;">TTS Speech Speed: <span id="ttsRateVal">1.00x</span></label>
       <input type="range" id="ttsRateSlider" min="0.75" max="1.35" step="0.05" value="1.0" style="width:100%;accent-color:var(--accent);">
     </div>
     <div class="btn-row">
@@ -712,10 +452,10 @@
   'use strict';
 
   // ==================== PERSISTENT STATE ====================
-  const STORAGE_KEY = 'jw2_mini_games_v1';
+  const STORAGE_KEY = 'jw2_mini_games_v2';
   const defaultState = {
-    ioMode: 'va', // 'va' (Visual/Audio), 'vv' (Visual/Visual), 'aa' (Audio/Audio)
-    lang: 'en',   // 'ko' or 'en' (affects TTS & bilingual labels)
+    ioMode: 'va', // 'va' (Visual/Audio), 'vv' (Visual/Visual Peek), 'aa' (Audio/Audio)
+    lang: 'en',   // 'en' default, toggleable to 'ko'
     sound: true,
     ttsRate: 1.0,
     p1Name: 'Player A',
@@ -753,7 +493,7 @@
   // ==================== AUDIO & TTS ====================
   let audioCtx = null;
   function sfx(type) {
-    if (!appState.sound) return;
+    if (!appState.sound || appState.ioMode === 'vv') return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -766,13 +506,13 @@
       gain.connect(audioCtx.destination);
       if (type === 'tap') {
         osc.frequency.setValueAtTime(520, now);
-        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.setValueAtTime(0.05, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
         osc.start(now); osc.stop(now + 0.07);
       } else if (type === 'lock') {
         osc.frequency.setValueAtTime(440, now);
         osc.frequency.setValueAtTime(660, now + 0.07);
-        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.setValueAtTime(0.07, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
         osc.start(now); osc.stop(now + 0.17);
       } else if (type === 'win') {
@@ -780,23 +520,25 @@
         osc.frequency.setValueAtTime(523, now);
         osc.frequency.setValueAtTime(659, now + 0.09);
         osc.frequency.setValueAtTime(784, now + 0.18);
-        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.setValueAtTime(0.09, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
         osc.start(now); osc.stop(now + 0.36);
       } else if (type === 'bad') {
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(220, now);
         osc.frequency.linearRampToValueAtTime(140, now + 0.22);
-        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.setValueAtTime(0.07, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
         osc.start(now); osc.stop(now + 0.25);
       }
     } catch (e) {}
   }
 
-  function speak(textKo, textEn) {
+  // Only speaks when NOT in Visual/Visual Peek mode (unless forced, e.g. Settings Test button)
+  function speak(textKo, textEn, forceAudio) {
     const msg = appState.lang === 'ko' ? (textKo || textEn) : (textEn || textKo);
-    if (!appState.sound) {
+    if (!forceAudio && appState.ioMode === 'vv') return;
+    if (!appState.sound && !forceAudio) {
       showToast('🔇 ' + msg);
       return;
     }
@@ -828,22 +570,21 @@
     sfx('win');
   }
 
-  function t(ko, en) {
-    return appState.lang === 'ko' ? ko : en;
-  }
-
+  function t(ko, en) { return appState.lang === 'ko' ? ko : en; }
+  function pName(key) { return key === 'p1' ? appState.p1Name : appState.p2Name; }
   function esc(str) {
     return String(str).replace(/[&<>"']/g, c => ({
       '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
     }[c]));
   }
+  function isPeekMode() { return appState.ioMode === 'vv'; }
 
   // ==================== REUSABLE SECRET DELIVERY HELPER ====================
-  // Renders P1 & P2 secret cards adapting automatically to va / vv / aa modes.
   let peekState = { p1: false, p2: false };
   function resetPeeks() { peekState = { p1: false, p2: false }; }
 
-  function renderSecretBoxes(p1DisplayHtml, p1SpeechKo, p1SpeechEn, p2DisplayHtml, p2SpeechKo, p2SpeechEn) {
+  // activeActor: optional 'p1' | 'p2' | null — highlights whose turn it is
+  function renderSecretBoxes(p1DisplayHtml, p1SpeechKo, p1SpeechEn, p2DisplayHtml, p2SpeechKo, p2SpeechEn, activeActor) {
     const mode = appState.ioMode;
     const p1 = esc(appState.p1Name);
     const p2 = esc(appState.p2Name);
@@ -854,42 +595,39 @@
     } else if (mode === 'vv') {
       p1Body = peekState.p1
         ? `<div class="secret-val">${p1DisplayHtml}</div>
-           <button class="btn btn-secondary" data-peek="p1">${t('숨기기', 'Hide')}</button>`
-        : `<div class="secret-hidden">${t('가려짐 (탭하여 확인)', 'Hidden (tap to peek)')}</div>
-           <button class="btn btn-primary" data-peek="p1">👁 ${t('확인하기', 'Tap to Peek')}</button>`;
+           <button class="btn btn-secondary" data-peek="p1">🙈 ${t('숨기기', 'Hide')}</button>`
+        : `<div class="secret-hidden">${t('가려짐 (본인만 탭)', 'Hidden (tap to peek)')}</div>
+           <button class="btn btn-primary" data-peek="p1">👁 ${t('확인', 'Peek')}</button>`;
     } else {
-      p1Body = `<div class="secret-hidden">${t('오디오 전용 (화면 숨김)', 'Audio-only (hidden)')}</div>
+      p1Body = `<div class="secret-hidden">${t('오디오 전용', 'Audio-only')}</div>
         <button class="btn btn-primary" data-speak-secret="p1">🎧 ${t('듣기', 'Play Audio')}</button>`;
     }
 
     let p2Body = '';
     if (mode === 'va' || mode === 'aa') {
       p2Body = `<div class="secret-hidden">${t('이어폰으로 듣기', 'Listen via earbud')}</div>
-        <div class="btn-row">
-          <button class="btn btn-green" data-speak-secret="p2">🎧 ${t('듣기', 'Play Audio')}</button>
-        </div>`;
+        <button class="btn btn-green" data-speak-secret="p2">🎧 ${t('듣기', 'Play Audio')}</button>`;
     } else {
       p2Body = peekState.p2
         ? `<div class="secret-val">${p2DisplayHtml}</div>
-           <button class="btn btn-secondary" data-peek="p2">${t('숨기기', 'Hide')}</button>`
-        : `<div class="secret-hidden">${t('가려짐 (탭하여 확인)', 'Hidden (tap to peek)')}</div>
-           <button class="btn btn-green" data-peek="p2">👁 ${t('확인하기', 'Tap to Peek')}</button>`;
+           <button class="btn btn-secondary" data-peek="p2">🙈 ${t('숨기기', 'Hide')}</button>`
+        : `<div class="secret-hidden">${t('가려짐 (본인만 탭)', 'Hidden (tap to peek)')}</div>
+           <button class="btn btn-green" data-peek="p2">👁 ${t('확인', 'Peek')}</button>`;
     }
 
-    // Store speech handlers in current closure map
     window.__secretSpeech = {
-      p1: () => speak(p1SpeechKo, p1SpeechEn),
-      p2: () => speak(p2SpeechKo, p2SpeechEn)
+      p1: () => speak(p1SpeechKo, p1SpeechEn, true),
+      p2: () => speak(p2SpeechKo, p2SpeechEn, true)
     };
 
     return `
       <div class="secret-grid">
-        <div class="secret-box">
-          <div class="secret-label"><span>${p1}</span><span>${mode === 'aa' ? '🎧' : '👁'}</span></div>
+        <div class="secret-box ${activeActor==='p1'?'active-actor':''}">
+          <div class="secret-label"><span>${p1}${activeActor==='p1'?' ★':''}</span><span>${mode === 'aa' ? '🎧' : '👁'}</span></div>
           ${p1Body}
         </div>
-        <div class="secret-box">
-          <div class="secret-label"><span>${p2}</span><span>${mode === 'vv' ? '👁' : '🎧'}</span></div>
+        <div class="secret-box ${activeActor==='p2'?'active-actor':''}">
+          <div class="secret-label"><span>${p2}${activeActor==='p2'?' ★':''}</span><span>${mode === 'vv' ? '👁' : '🎧'}</span></div>
           ${p2Body}
         </div>
       </div>
@@ -901,7 +639,10 @@
       btn.addEventListener('click', () => {
         sfx('tap');
         const who = btn.getAttribute('data-peek');
-        peekState[who] = !peekState[who];
+        // In Peek mode, opening one player's box automatically hides the other's
+        const nextVal = !peekState[who];
+        peekState = { p1: false, p2: false };
+        peekState[who] = nextVal;
         rerender();
       });
     });
@@ -913,6 +654,16 @@
         }
       });
     });
+  }
+
+  function renderTurnBanner(stepLabel, mainText, lastEventHtml) {
+    return `
+      ${lastEventHtml ? `<div class="last-event">${lastEventHtml}</div>` : ''}
+      <div class="turn-banner">
+        <div class="turn-step">${stepLabel}</div>
+        <div class="turn-main">${mainText}</div>
+      </div>
+    `;
   }
 
   // ==================== GAME CATALOG ====================
@@ -930,88 +681,80 @@
     { id: 'spectrum', emoji: '🌈', cat: 'word', titleKo: '스펙트럼 듀얼', titleEn: 'Spectrum Duel', subKo: '1~10 감각 스펙트럼 연상 퀴즈 (웨이브렝스)', subEn: '1–10 Wavelength-style word association', badge: 'Word' }
   ];
 
-  // ==================== DATA: HIDDEN WORD (OFFLINE SEMANTIC VECTORS) ====================
-  // 12 semantic dimensions: [living, food, indoor, nature, tech, travel, abstract, big, warm, water, daily, fun]
+  // ==================== DATA: HIDDEN WORD ====================
   const WORD_BANK = [
-    // Food & Drink
-    { ko:'사과', en:'Apple', c:'fruit', v:[2,10,3,7,0,0,0,1,3,2,8,2] },
-    { ko:'바나나', en:'Banana', c:'fruit', v:[2,10,3,7,0,1,0,1,6,1,7,2] },
-    { ko:'수박', en:'Watermelon', c:'fruit', v:[2,10,2,8,0,0,0,5,9,8,6,4] },
-    { ko:'딸기', en:'Strawberry', c:'fruit', v:[2,10,3,7,0,0,0,1,5,3,7,3] },
-    { ko:'커피', en:'Coffee', c:'drink', v:[0,9,8,2,1,1,0,1,8,7,10,3] },
-    { ko:'라면', en:'Ramen', c:'meal', v:[0,10,9,0,0,0,0,2,9,7,9,4] },
-    { ko:'김치', en:'Kimchi', c:'meal', v:[0,10,8,2,0,0,0,2,5,3,10,1] },
-    { ko:'피자', en:'Pizza', c:'meal', v:[0,10,8,0,0,0,0,4,8,0,7,6] },
-    { ko:'초밥', en:'Sushi', c:'meal', v:[2,10,7,2,0,1,0,2,2,8,5,5] },
-    { ko:'빵', en:'Bread', c:'meal', v:[0,10,8,1,0,0,0,2,6,0,10,2] },
-    { ko:'아이스크림', en:'Ice Cream', c:'dessert', v:[0,10,6,0,0,0,0,1,0,3,6,7] },
-    { ko:'치킨', en:'Fried Chicken', c:'meal', v:[2,10,8,0,0,0,0,3,8,0,7,7] },
-    // Animals
-    { ko:'강아지', en:'Dog', c:'animal', v:[10,0,7,5,0,1,1,3,7,1,9,9] },
-    { ko:'고양이', en:'Cat', c:'animal', v:[10,0,9,4,0,0,1,2,6,0,9,8] },
-    { ko:'호랑이', en:'Tiger', c:'animal', v:[10,0,0,10,0,0,0,7,5,1,0,2] },
-    { ko:'고래', en:'Whale', c:'animal', v:[10,0,0,10,0,2,0,10,2,10,0,3] },
-    { ko:'독수리', en:'Eagle', c:'animal', v:[10,0,0,10,0,4,0,5,3,0,0,2] },
-    { ko:'펭귄', en:'Penguin', c:'animal', v:[10,0,0,9,0,1,0,3,0,9,1,6] },
-    { ko:'오리', en:'Duck', c:'animal', v:[10,2,1,8,0,1,0,2,4,9,3,6] },
-    { ko:'나비', en:'Butterfly', c:'animal', v:[10,0,0,10,0,2,2,0,6,0,1,5] },
-    // Transport & Travel
-    { ko:'지하철', en:'Subway', c:'transit', v:[0,0,6,0,7,10,0,9,4,0,10,1] },
-    { ko:'버스', en:'Bus', c:'transit', v:[0,0,3,1,6,10,0,8,4,0,9,2] },
-    { ko:'비행기', en:'Airplane', c:'transit', v:[0,0,2,2,9,10,0,10,3,0,4,6] },
-    { ko:'자전거', en:'Bicycle', c:'transit', v:[0,0,1,4,3,8,0,3,5,0,7,7] },
-    { ko:'자동차', en:'Car', c:'transit', v:[0,0,2,1,7,10,0,6,5,0,9,4] },
-    { ko:'여권', en:'Passport', c:'travel', v:[0,0,5,0,1,10,3,1,3,0,3,5] },
-    { ko:'캐리어', en:'Suitcase', c:'travel', v:[0,0,6,0,1,10,0,4,3,0,4,4] },
-    { ko:'호텔', en:'Hotel', c:'travel', v:[0,2,10,1,2,10,0,9,6,2,3,7] },
-    { ko:'지도', en:'Map', c:'travel', v:[0,0,4,3,4,10,4,2,3,1,5,3] },
-    // Nature & Weather
-    { ko:'바다', en:'Ocean', c:'nature', v:[3,1,0,10,0,6,2,10,5,10,1,8] },
-    { ko:'산', en:'Mountain', c:'nature', v:[2,0,0,10,0,5,1,10,3,1,1,6] },
-    { ko:'태양', en:'Sun', c:'nature', v:[0,0,0,10,0,0,2,10,10,0,6,3] },
-    { ko:'달', en:'Moon', c:'nature', v:[0,0,0,10,0,0,4,10,1,1,4,4] },
-    { ko:'별', en:'Star', c:'nature', v:[0,0,0,10,0,1,5,10,4,0,2,6] },
-    { ko:'비', en:'Rain', c:'weather', v:[0,0,0,10,0,1,2,6,2,10,6,2] },
-    { ko:'눈', en:'Snow', c:'weather', v:[0,0,0,10,0,2,2,6,0,9,4,7] },
-    { ko:'바람', en:'Wind', c:'weather', v:[0,0,0,10,0,2,3,8,3,1,6,2] },
-    { ko:'나무', en:'Tree', c:'nature', v:[8,1,0,10,0,0,1,7,4,2,5,2] },
-    { ko:'꽃', en:'Flower', c:'nature', v:[8,0,3,10,0,0,3,1,6,2,6,6] },
-    { ko:'불', en:'Fire', c:'nature', v:[0,1,3,9,1,0,2,5,10,0,4,2] },
-    // Tech & Daily Objects
-    { ko:'스마트폰', en:'Smartphone', c:'tech', v:[0,0,8,0,10,4,1,1,5,0,10,9] },
-    { ko:'노트북', en:'Laptop', c:'tech', v:[0,0,9,0,10,3,1,3,5,0,9,6] },
-    { ko:'이어폰', en:'Earbuds', c:'tech', v:[0,0,7,0,9,5,0,0,4,0,9,8] },
-    { ko:'카메라', en:'Camera', c:'tech', v:[0,0,4,3,9,8,1,2,4,0,5,8] },
-    { ko:'시계', en:'Watch', c:'daily', v:[0,0,7,0,6,3,3,1,3,0,9,2] },
-    { ko:'우산', en:'Umbrella', c:'daily', v:[0,0,4,5,0,3,0,3,2,9,8,1] },
-    { ko:'안경', en:'Glasses', c:'daily', v:[0,0,8,0,2,1,0,1,3,0,9,1] },
-    { ko:'열쇠', en:'Key', c:'daily', v:[0,0,9,0,1,2,2,0,2,0,9,0] },
-    { ko:'책', en:'Book', c:'culture', v:[0,0,9,0,1,3,6,2,4,0,8,7] },
-    { ko:'침대', en:'Bed', c:'home', v:[0,0,10,0,0,1,1,7,8,0,10,4] },
-    { ko:'의자', en:'Chair', c:'home', v:[0,0,10,0,0,0,0,4,4,0,10,1] },
-    { ko:'거울', en:'Mirror', c:'home', v:[0,0,10,0,1,0,3,3,2,0,9,2] },
-    { ko:'칫솔', en:'Toothbrush', c:'daily', v:[0,0,10,0,1,3,0,1,3,7,10,0] },
-    { ko:'신발', en:'Shoes', c:'daily', v:[0,0,4,2,0,6,0,2,4,0,10,2] },
-    // Places & Culture
-    { ko:'학교', en:'School', c:'place', v:[3,1,9,1,3,1,4,9,4,0,8,4] },
-    { ko:'병원', en:'Hospital', c:'place', v:[4,0,10,0,7,1,3,9,3,1,5,0] },
-    { ko:'도서관', en:'Library', c:'place', v:[1,0,10,0,3,0,6,8,4,0,6,5] },
-    { ko:'영화관', en:'Cinema', c:'culture', v:[1,3,10,0,6,1,4,8,5,0,4,10] },
-    { ko:'박물관', en:'Museum', c:'culture', v:[0,0,10,1,2,7,7,9,3,0,2,7] },
-    { ko:'카페', en:'Cafe', c:'place', v:[1,8,10,1,2,3,2,5,7,5,9,7] },
-    { ko:'공원', en:'Park', c:'place', v:[5,1,0,9,0,2,2,8,6,2,7,8] },
-    { ko:'보드게임', en:'Board Game', c:'culture', v:[0,0,9,0,1,1,5,3,5,0,5,10] },
-    { ko:'음악', en:'Music', c:'culture', v:[0,0,7,1,5,3,9,0,6,0,9,10] },
-    { ko:'영화', en:'Movie', c:'culture', v:[0,0,8,0,6,1,8,0,5,0,7,10] },
-    { ko:'축구', en:'Soccer', c:'sport', v:[4,0,0,4,0,1,2,7,6,0,5,10] },
-    { ko:'수영', en:'Swimming', c:'sport', v:[4,0,3,5,0,2,1,5,4,10,4,9] },
-    // Abstract
-    { ko:'시간', en:'Time', c:'abstract', v:[0,0,4,3,3,3,10,5,3,0,10,2] },
-    { ko:'사랑', en:'Love', c:'abstract', v:[4,0,5,2,0,1,10,5,9,0,7,8] },
-    { ko:'꿈', en:'Dream', c:'abstract', v:[2,0,7,2,0,2,10,4,6,0,6,7] },
-    { ko:'돈', en:'Money', c:'abstract', v:[0,0,6,0,4,4,9,1,3,0,10,4] },
-    { ko:'비밀', en:'Secret', c:'abstract', v:[1,0,6,0,2,0,10,1,3,0,4,5] },
-    { ko:'기억', en:'Memory', c:'abstract', v:[2,0,5,1,3,2,10,3,5,0,7,5] }
+    { ko:'사과', en:'Apple', c:'Fruit', v:[2,10,3,7,0,0,0,1,3,2,8,2] },
+    { ko:'바나나', en:'Banana', c:'Fruit', v:[2,10,3,7,0,1,0,1,6,1,7,2] },
+    { ko:'수박', en:'Watermelon', c:'Fruit', v:[2,10,2,8,0,0,0,5,9,8,6,4] },
+    { ko:'딸기', en:'Strawberry', c:'Fruit', v:[2,10,3,7,0,0,0,1,5,3,7,3] },
+    { ko:'커피', en:'Coffee', c:'Drink', v:[0,9,8,2,1,1,0,1,8,7,10,3] },
+    { ko:'라면', en:'Ramen', c:'Food', v:[0,10,9,0,0,0,0,2,9,7,9,4] },
+    { ko:'김치', en:'Kimchi', c:'Food', v:[0,10,8,2,0,0,0,2,5,3,10,1] },
+    { ko:'피자', en:'Pizza', c:'Food', v:[0,10,8,0,0,0,0,4,8,0,7,6] },
+    { ko:'초밥', en:'Sushi', c:'Food', v:[2,10,7,2,0,1,0,2,2,8,5,5] },
+    { ko:'빵', en:'Bread', c:'Food', v:[0,10,8,1,0,0,0,2,6,0,10,2] },
+    { ko:'아이스크림', en:'Ice Cream', c:'Dessert', v:[0,10,6,0,0,0,0,1,0,3,6,7] },
+    { ko:'치킨', en:'Fried Chicken', c:'Food', v:[2,10,8,0,0,0,0,3,8,0,7,7] },
+    { ko:'강아지', en:'Dog', c:'Animal', v:[10,0,7,5,0,1,1,3,7,1,9,9] },
+    { ko:'고양이', en:'Cat', c:'Animal', v:[10,0,9,4,0,0,1,2,6,0,9,8] },
+    { ko:'호랑이', en:'Tiger', c:'Animal', v:[10,0,0,10,0,0,0,7,5,1,0,2] },
+    { ko:'고래', en:'Whale', c:'Animal', v:[10,0,0,10,0,2,0,10,2,10,0,3] },
+    { ko:'독수리', en:'Eagle', c:'Animal', v:[10,0,0,10,0,4,0,5,3,0,0,2] },
+    { ko:'펭귄', en:'Penguin', c:'Animal', v:[10,0,0,9,0,1,0,3,0,9,1,6] },
+    { ko:'오리', en:'Duck', c:'Animal', v:[10,2,1,8,0,1,0,2,4,9,3,6] },
+    { ko:'나비', en:'Butterfly', c:'Animal', v:[10,0,0,10,0,2,2,0,6,0,1,5] },
+    { ko:'지하철', en:'Subway', c:'Transit', v:[0,0,6,0,7,10,0,9,4,0,10,1] },
+    { ko:'버스', en:'Bus', c:'Transit', v:[0,0,3,1,6,10,0,8,4,0,9,2] },
+    { ko:'비행기', en:'Airplane', c:'Transit', v:[0,0,2,2,9,10,0,10,3,0,4,6] },
+    { ko:'자전거', en:'Bicycle', c:'Transit', v:[0,0,1,4,3,8,0,3,5,0,7,7] },
+    { ko:'자동차', en:'Car', c:'Transit', v:[0,0,2,1,7,10,0,6,5,0,9,4] },
+    { ko:'여권', en:'Passport', c:'Travel', v:[0,0,5,0,1,10,3,1,3,0,3,5] },
+    { ko:'캐리어', en:'Suitcase', c:'Travel', v:[0,0,6,0,1,10,0,4,3,0,4,4] },
+    { ko:'호텔', en:'Hotel', c:'Travel', v:[0,2,10,1,2,10,0,9,6,2,3,7] },
+    { ko:'지도', en:'Map', c:'Travel', v:[0,0,4,3,4,10,4,2,3,1,5,3] },
+    { ko:'바다', en:'Ocean', c:'Nature', v:[3,1,0,10,0,6,2,10,5,10,1,8] },
+    { ko:'산', en:'Mountain', c:'Nature', v:[2,0,0,10,0,5,1,10,3,1,1,6] },
+    { ko:'태양', en:'Sun', c:'Nature', v:[0,0,0,10,0,0,2,10,10,0,6,3] },
+    { ko:'달', en:'Moon', c:'Nature', v:[0,0,0,10,0,0,4,10,1,1,4,4] },
+    { ko:'별', en:'Star', c:'Nature', v:[0,0,0,10,0,1,5,10,4,0,2,6] },
+    { ko:'비', en:'Rain', c:'Weather', v:[0,0,0,10,0,1,2,6,2,10,6,2] },
+    { ko:'눈', en:'Snow', c:'Weather', v:[0,0,0,10,0,2,2,6,0,9,4,7] },
+    { ko:'바람', en:'Wind', c:'Weather', v:[0,0,0,10,0,2,3,8,3,1,6,2] },
+    { ko:'나무', en:'Tree', c:'Nature', v:[8,1,0,10,0,0,1,7,4,2,5,2] },
+    { ko:'꽃', en:'Flower', c:'Nature', v:[8,0,3,10,0,0,3,1,6,2,6,6] },
+    { ko:'불', en:'Fire', c:'Nature', v:[0,1,3,9,1,0,2,5,10,0,4,2] },
+    { ko:'스마트폰', en:'Smartphone', c:'Tech', v:[0,0,8,0,10,4,1,1,5,0,10,9] },
+    { ko:'노트북', en:'Laptop', c:'Tech', v:[0,0,9,0,10,3,1,3,5,0,9,6] },
+    { ko:'이어폰', en:'Earbuds', c:'Tech', v:[0,0,7,0,9,5,0,0,4,0,9,8] },
+    { ko:'카메라', en:'Camera', c:'Tech', v:[0,0,4,3,9,8,1,2,4,0,5,8] },
+    { ko:'시계', en:'Watch', c:'Daily Object', v:[0,0,7,0,6,3,3,1,3,0,9,2] },
+    { ko:'우산', en:'Umbrella', c:'Daily Object', v:[0,0,4,5,0,3,0,3,2,9,8,1] },
+    { ko:'안경', en:'Glasses', c:'Daily Object', v:[0,0,8,0,2,1,0,1,3,0,9,1] },
+    { ko:'열쇠', en:'Key', c:'Daily Object', v:[0,0,9,0,1,2,2,0,2,0,9,0] },
+    { ko:'책', en:'Book', c:'Culture', v:[0,0,9,0,1,3,6,2,4,0,8,7] },
+    { ko:'침대', en:'Bed', c:'Home', v:[0,0,10,0,0,1,1,7,8,0,10,4] },
+    { ko:'의자', en:'Chair', c:'Home', v:[0,0,10,0,0,0,0,4,4,0,10,1] },
+    { ko:'거울', en:'Mirror', c:'Home', v:[0,0,10,0,1,0,3,3,2,0,9,2] },
+    { ko:'칫솔', en:'Toothbrush', c:'Daily Object', v:[0,0,10,0,1,3,0,1,3,7,10,0] },
+    { ko:'신발', en:'Shoes', c:'Daily Object', v:[0,0,4,2,0,6,0,2,4,0,10,2] },
+    { ko:'학교', en:'School', c:'Place', v:[3,1,9,1,3,1,4,9,4,0,8,4] },
+    { ko:'병원', en:'Hospital', c:'Place', v:[4,0,10,0,7,1,3,9,3,1,5,0] },
+    { ko:'도서관', en:'Library', c:'Place', v:[1,0,10,0,3,0,6,8,4,0,6,5] },
+    { ko:'영화관', en:'Cinema', c:'Culture', v:[1,3,10,0,6,1,4,8,5,0,4,10] },
+    { ko:'박물관', en:'Museum', c:'Culture', v:[0,0,10,1,2,7,7,9,3,0,2,7] },
+    { ko:'카페', en:'Cafe', c:'Place', v:[1,8,10,1,2,3,2,5,7,5,9,7] },
+    { ko:'공원', en:'Park', c:'Place', v:[5,1,0,9,0,2,2,8,6,2,7,8] },
+    { ko:'보드게임', en:'Board Game', c:'Culture', v:[0,0,9,0,1,1,5,3,5,0,5,10] },
+    { ko:'음악', en:'Music', c:'Culture', v:[0,0,7,1,5,3,9,0,6,0,9,10] },
+    { ko:'영화', en:'Movie', c:'Culture', v:[0,0,8,0,6,1,8,0,5,0,7,10] },
+    { ko:'축구', en:'Soccer', c:'Sport', v:[4,0,0,4,0,1,2,7,6,0,5,10] },
+    { ko:'수영', en:'Swimming', c:'Sport', v:[4,0,3,5,0,2,1,5,4,10,4,9] },
+    { ko:'시간', en:'Time', c:'Abstract', v:[0,0,4,3,3,3,10,5,3,0,10,2] },
+    { ko:'사랑', en:'Love', c:'Abstract', v:[4,0,5,2,0,1,10,5,9,0,7,8] },
+    { ko:'꿈', en:'Dream', c:'Abstract', v:[2,0,7,2,0,2,10,4,6,0,6,7] },
+    { ko:'돈', en:'Money', c:'Abstract', v:[0,0,6,0,4,4,9,1,3,0,10,4] },
+    { ko:'비밀', en:'Secret', c:'Abstract', v:[1,0,6,0,2,0,10,1,3,0,4,5] },
+    { ko:'기억', en:'Memory', c:'Abstract', v:[2,0,5,1,3,2,10,3,5,0,7,5] }
   ];
 
   function calcWordSim(target, guessWord) {
@@ -1083,9 +826,8 @@
     { id:'has5', ko:'5 이상인 수가 2개 이상', en:'At least two numbers are ≥ 5', fn:(a,b,c)=>((a>=5)+(b>=5)+(c>=5))>=2 }
   ];
 
-  // ==================== INDIVIDUAL GAME ENGINES ====================
+  // ==================== HELPERS ====================
   let gState = {};
-
   function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
   function shuffle(arr) {
     const a = arr.slice();
@@ -1097,23 +839,33 @@
   }
 
   // ---------- 1. HIDDEN WORD ----------
-  function initHiddenWord() {
+  function refreshHwPicks() {
+    gState.quickPicks = shuffle(WORD_BANK.filter(w => !gState.guesses.some(g => g.word.ko === w.ko))).slice(0, 6);
+  }
+  function initHiddenWord(subMode) {
     gState = {
-      mode: 'race', // 'race' or 'setter'
+      mode: subMode || 'race',
       target: WORD_BANK[randInt(0, WORD_BANK.length - 1)],
       turn: 'p1',
       guesses: [],
       won: null,
-      showRules: false,
-      query: ''
+      query: '',
+      hintShown: false,
+      lastEvent: '',
+      quickPicks: []
     };
+    resetPeeks();
+    refreshHwPicks();
   }
   function renderHiddenWord(el) {
     const s = gState;
-    const curName = s.turn === 'p1' ? appState.p1Name : appState.p2Name;
-    const filtered = s.query.trim()
-      ? WORD_BANK.filter(w => w.ko.includes(s.query.trim()) || w.en.toLowerCase().includes(s.query.trim().toLowerCase())).slice(0, 8)
-      : shuffle(WORD_BANK.filter(w => !s.guesses.some(g => g.word.ko === w.ko))).slice(0, 6);
+    const curName = pName(s.turn);
+
+    function getMatches(q) {
+      const trim = q.trim().toLowerCase();
+      if (!trim) return s.quickPicks;
+      return WORD_BANK.filter(w => w.ko.includes(trim) || w.en.toLowerCase().includes(trim)).slice(0, 8);
+    }
 
     el.innerHTML = `
       <div class="panel">
@@ -1125,72 +877,112 @@
           <button class="btn ${s.mode==='race'?'btn-primary':'btn-secondary'}" id="hwModeRace">${t('대결 레이스 (앱 출제)', 'Race (App Picks)')}</button>
           <button class="btn ${s.mode==='setter'?'btn-primary':'btn-secondary'}" id="hwModeSetter">${t('출제자 vs 추리자', 'Setter vs Solver')}</button>
         </div>
-        ${s.mode === 'setter' ? `<div class="banner banner-info" style="margin-bottom:10px;">${t('정답 단어', 'Secret Word')}: <strong>${esc(s.target.ko)} (${esc(s.target.en)})</strong></div>` : ''}
+
+        ${s.mode === 'setter' && !s.won ? `
+          <div style="margin-bottom:10px;">
+            ${isPeekMode() ? (
+              peekState.p1
+                ? `<div class="banner banner-info" style="margin-bottom:6px;">${t('정답 단어', 'Secret Word')}: <strong>${esc(s.target.en)} (${esc(s.target.ko)})</strong></div>
+                   <button class="btn btn-secondary btn-block" id="hwToggleSecret">🙈 ${t('정답 숨기기', 'Hide Secret Word')}</button>`
+                : `<button class="btn btn-primary btn-block" id="hwToggleSecret">👁 ${esc(appState.p1Name)}: ${t('정답 단어 확인', 'Peek Secret Word')}</button>`
+            ) : `<div class="banner banner-info">${t('정답 단어', 'Secret Word')}: <strong>${esc(s.target.en)} (${esc(s.target.ko)})</strong></div>`}
+          </div>
+        ` : ''}
+
         ${s.won ? `
           <div class="banner banner-win" style="margin-bottom:10px;">
-            🎉 ${esc(s.won === 'p1' ? appState.p1Name : appState.p2Name)} ${t('정답!', 'found it!')} — ${esc(s.target.ko)} (${esc(s.target.en)})
+            🎉 ${s.won === 'none' ? t('정답 공개', 'Answer Revealed') : esc(pName(s.won)) + t(' 정답!', ' found it!')} — <strong>${esc(s.target.en)} (${esc(s.target.ko)})</strong>
           </div>
           <button class="btn btn-primary btn-block" id="hwNew">${t('새 단어 시작', 'New Secret Word')}</button>
         ` : `
-          <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:6px;">
-            ${s.mode==='race' ? `${t('현재 차례', 'Current Turn')}: <strong style="color:var(--accent)">${esc(curName)}</strong>` : `${esc(appState.p2Name)} ${t('추측 입력', 'Guess')}`}
+          ${renderTurnBanner(
+            s.mode === 'race' ? t('번갈아 추측', 'Alternating Turns') : t('추리자 차례', 'Solver Turn'),
+            s.mode === 'race' ? `${esc(curName)}: ${t('단어를 검색하거나 탭하세요', 'Search or pick a word to guess')}` : `${esc(appState.p2Name)}: ${t('단어를 추측하세요', 'Guess the secret word')}`,
+            s.lastEvent
+          )}
+          ${s.hintShown ? `<div class="banner banner-info" style="margin-bottom:8px;">💡 ${t('카테고리 힌트', 'Category Hint')}: <strong>${esc(s.target.c)}</strong></div>` : ''}
+          <div style="margin-bottom:8px;">
+            <input class="input-box" id="hwInput" value="${esc(s.query)}" placeholder="${t('단어 검색 (예: 사과, Apple, Bus...)', 'Search word (e.g. Apple, Bus, Ocean...)')}">
           </div>
-          <div style="display:flex;gap:8px;margin-bottom:8px;">
-            <input class="input-box" id="hwInput" value="${esc(s.query)}" placeholder="${t('단어 검색 (예: 사과, 바다, 버스...)', 'Search word (e.g. Apple, Bus...)')}">
-          </div>
-          <div class="btn-row" style="margin-bottom:6px;">
-            ${filtered.map(w => `<button class="btn btn-secondary" style="flex:0 1 auto;min-width:82px;min-height:38px;padding:6px 10px;font-size:0.82rem;" data-hw-pick="${esc(w.ko)}">${esc(w.ko)} <span style="opacity:.65;font-size:.72rem;">${esc(w.en)}</span></button>`).join('')}
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
-            <button class="mini-link" id="hwHint">${t('카테고리 힌트 듣기', 'Speak Category Hint')}</button>
+          <div class="btn-row" id="hwSuggestions" style="margin-bottom:8px;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <button class="mini-link" id="hwHint">💡 ${t('카테고리 힌트 보기', 'Show Category Hint')}</button>
             <button class="mini-link" id="hwGiveUp">${t('포기 & 정답 보기', 'Reveal Answer')}</button>
           </div>
         `}
       </div>
       <div class="panel">
-        <div class="panel-title"><span>${t('유사도 기록 (높은 순)', 'Guess History (Sorted)')}</span></div>
+        <div class="panel-title"><span>${t('유사도 기록 (높은 순)', 'Guess History (Highest First)')}</span></div>
         <div class="log-list">
-          ${s.guesses.length === 0 ? `<div class="secret-hidden">${t('단어를 선택하면 0~100 유사도를 음성으로 알려줍니다.', 'Pick a word to hear its 0–100 similarity score.')}</div>` :
+          ${s.guesses.length === 0 ? `<div class="secret-hidden">${t('단어를 선택하면 0~100 유사도를 계산합니다.', 'Pick a word to see its 0–100 similarity score.')}</div>` :
             s.guesses.slice().sort((a,b)=>b.sim-a.sim).map(g => `
               <div class="log-item">
-                <span><strong>${esc(g.word.ko)}</strong> <span style="opacity:.65">(${esc(g.word.en)})</span> · <span style="font-size:.74rem;color:var(--text-muted)">${esc(g.who)}</span></span>
-                <span class="${g.sim>=80?'badge-pass':g.sim>=50?'badge-warn':''}">${g.sim}점</span>
+                <span><strong>${esc(g.word.en)}</strong> <span style="opacity:.65">(${esc(g.word.ko)})</span> · <span style="font-size:.74rem;color:var(--text-muted)">${esc(g.who)}</span></span>
+                <span class="${g.sim>=80?'badge-pass':g.sim>=50?'badge-warn':''}">${g.sim} / 100</span>
               </div>
             `).join('')}
         </div>
       </div>
     `;
 
-    el.querySelector('#hwModeRace').onclick = () => { sfx('tap'); initHiddenWord(); gState.mode='race'; renderGameView(); };
-    el.querySelector('#hwModeSetter').onclick = () => { sfx('tap'); initHiddenWord(); gState.mode='setter'; renderGameView(); };
+    function submitWord(w) {
+      const sim = calcWordSim(s.target, w);
+      const who = s.mode === 'race' ? pName(s.turn) : appState.p2Name;
+      s.guesses.push({ word: w, sim, who });
+      s.query = '';
+      s.lastEvent = `${esc(who)} ${t('추측','guessed')} <strong>${esc(w.en)} (${esc(w.ko)})</strong> → <strong>${sim} / 100</strong>`;
+      refreshHwPicks();
+      if (sim === 100) {
+        s.won = s.mode === 'race' ? s.turn : 'p2';
+        addWin(s.won);
+        speak(`정답! ${w.ko}!`, `Correct! ${w.en}!`);
+      } else {
+        sfx('tap');
+        speak(`${w.ko}, 유사도 ${sim}점`, `${w.en}, similarity ${sim}`);
+        if (s.mode === 'race') s.turn = s.turn === 'p1' ? 'p2' : 'p1';
+      }
+      renderGameView();
+    }
+
+    function renderSuggestions() {
+      const box = el.querySelector('#hwSuggestions');
+      if (!box) return;
+      const list = getMatches(s.query);
+      if (list.length === 0) {
+        box.innerHTML = `<div class="secret-hidden">${t('일치하는 단어가 없습니다.', 'No matching word in offline dictionary.')}</div>`;
+        return;
+      }
+      box.innerHTML = list.map(w => `
+        <button class="btn btn-secondary" style="flex:0 1 auto;min-width:90px;min-height:38px;padding:6px 10px;font-size:0.82rem;" data-hw-pick="${esc(w.ko)}">
+          ${esc(w.en)} <span style="opacity:.65;font-size:.74rem;">${esc(w.ko)}</span>
+        </button>
+      `).join('');
+      box.querySelectorAll('[data-hw-pick]').forEach(b => {
+        b.onclick = () => {
+          const w = WORD_BANK.find(x => x.ko === b.getAttribute('data-hw-pick'));
+          if (w) submitWord(w);
+        };
+      });
+    }
+    renderSuggestions();
+
+    el.querySelector('#hwModeRace').onclick = () => { sfx('tap'); initHiddenWord('race'); renderGameView(); };
+    el.querySelector('#hwModeSetter').onclick = () => { sfx('tap'); initHiddenWord('setter'); renderGameView(); };
+    const tSec = el.querySelector('#hwToggleSecret');
+    if (tSec) tSec.onclick = () => { sfx('tap'); peekState.p1 = !peekState.p1; renderGameView(); };
     const inp = el.querySelector('#hwInput');
     if (inp) {
-      inp.focus();
-      inp.setSelectionRange(inp.value.length, inp.value.length);
-      inp.addEventListener('input', () => { s.query = inp.value; renderGameView(); });
+      inp.addEventListener('input', () => {
+        s.query = inp.value;
+        renderSuggestions();
+      });
     }
-    el.querySelectorAll('[data-hw-pick]').forEach(b => {
-      b.onclick = () => {
-        const w = WORD_BANK.find(x => x.ko === b.getAttribute('data-hw-pick'));
-        if (!w) return;
-        const sim = calcWordSim(s.target, w);
-        const who = s.mode === 'race' ? (s.turn === 'p1' ? appState.p1Name : appState.p2Name) : appState.p2Name;
-        s.guesses.push({ word: w, sim, who });
-        s.query = '';
-        if (sim === 100) {
-          s.won = s.mode === 'race' ? s.turn : 'p2';
-          addWin(s.won);
-          speak(`정답! ${w.ko}!`, `Correct! ${w.en}!`);
-        } else {
-          sfx('tap');
-          speak(`${w.ko}, 유사도 ${sim}점`, `${w.en}, similarity ${sim}`);
-          if (s.mode === 'race') s.turn = s.turn === 'p1' ? 'p2' : 'p1';
-        }
-        renderGameView();
-      };
-    });
     const hintBtn = el.querySelector('#hwHint');
-    if (hintBtn) hintBtn.onclick = () => speak(`카테고리 힌트: ${s.target.c}`, `Category hint: ${s.target.c}`);
+    if (hintBtn) hintBtn.onclick = () => {
+      s.hintShown = true;
+      speak(`카테고리 힌트: ${s.target.c}`, `Category hint: ${s.target.c}`);
+      renderGameView();
+    };
     const giveUp = el.querySelector('#hwGiveUp');
     if (giveUp) giveUp.onclick = () => {
       sfx('bad');
@@ -1199,7 +991,7 @@
       renderGameView();
     };
     const newBtn = el.querySelector('#hwNew');
-    if (newBtn) newBtn.onclick = () => { sfx('tap'); initHiddenWord(); renderGameView(); };
+    if (newBtn) newBtn.onclick = () => { sfx('tap'); initHiddenWord(s.mode); renderGameView(); };
   }
 
   // ---------- 2. CLOCK-FACE SONAR HUNT ----------
@@ -1209,9 +1001,10 @@
       maxRounds: 8,
       runnerPos: randInt(1, 12),
       stayedUsed: false,
-      phase: 'move', // 'move' (P1 moves), 'scan' (P2 places 2 sensors), 'over'
+      phase: 'move', // 'move', 'scan', 'over'
       sensors: [],
       log: [],
+      lastEvent: '',
       winner: null
     };
     resetPeeks();
@@ -1222,20 +1015,20 @@
   }
   function renderClockSonar(el) {
     const s = gState;
-    const hidePos = appState.ioMode !== 'va';
+    const needCurtain = appState.ioMode !== 'va';
+    const showRunnerOnClock = (appState.ioMode === 'va') || s.phase === 'over' || (appState.ioMode === 'vv' && peekState.p1);
     const validMoves = [];
     for (let h = 1; h <= 12; h++) {
       const d = clockDist(s.runnerPos, h);
       if (d === 1 || d === 2 || (d === 0 && !s.stayedUsed)) validMoves.push(h);
     }
 
-    // Build SVG clock
     let clockNodes = '';
     for (let h = 1; h <= 12; h++) {
       const ang = ((h - 3) * 30) * Math.PI / 180;
       const x = 110 + 82 * Math.cos(ang);
       const y = 110 + 82 * Math.sin(ang);
-      const isRunner = (!hidePos || s.phase === 'over' || peekState.p1) && s.runnerPos === h;
+      const isRunner = showRunnerOnClock && s.runnerPos === h;
       const isSensor = s.sensors.includes(h);
       const fill = isRunner ? '#e8a838' : isSensor ? '#58b878' : '#30251e';
       const stroke = isRunner ? '#fff' : isSensor ? '#bdf2cd' : '#5e4a3c';
@@ -1249,10 +1042,21 @@
           <span>${t('라운드', 'Round')} ${s.round} / ${s.maxRounds}</span>
           <span class="pill-tag">${t('도망자', 'Runner')}: ${esc(appState.p1Name)}</span>
         </div>
+
+        ${s.phase !== 'over' ? renderTurnBanner(
+          s.phase === 'move' ? t('1단계 · 도망자 이동', 'Step 1 · Runner Moves') : t('2단계 · 추적자 소나 스캔', 'Step 2 · Hunter Scans'),
+          s.phase === 'move'
+            ? (needCurtain && !peekState.p1
+                ? `${t('폰을 넘기세요 →', 'Pass phone to')} ${esc(appState.p1Name)} (${t('도망자','Runner')})`
+                : `${esc(appState.p1Name)}: ${t('1~2칸 이동할 시간을 고르세요', 'Pick an hour 1–2 steps away')}`)
+            : `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(appState.p2Name)}: ${t('센서 2개를 선택하세요', 'Select 2 sensor hours')} (${s.sensors.length}/2)`,
+          s.lastEvent
+        ) : ''}
+
         <div class="clock-wrap">
-          <svg width="220" height="220" viewBox="0 0 220 220">
+          <svg width="210" height="210" viewBox="0 0 220 220">
             <circle cx="110" cy="110" r="100" fill="#261d17" stroke="#4a3a2f" stroke-width="2"/>
-            <text x="110" y="115" text-anchor="middle" fill="#b8a898" font-size="12" font-weight="700">${s.phase==='move'?t('도망자 이동','Runner Move'):s.phase==='scan'?t('센서 2개 배치','Place 2 Sensors'):t('게임 종료','Finished')}</text>
+            <text x="110" y="115" text-anchor="middle" fill="#b8a898" font-size="12" font-weight="700">${s.phase==='move'?t('도망자 이동','Runner Move'):s.phase==='scan'?t('센서 2개 선택','Pick 2 Sensors'):t('종료','Game Over')}</text>
             ${clockNodes}
           </svg>
         </div>
@@ -1263,44 +1067,47 @@
           </div>
           <button class="btn btn-primary btn-block" id="csRestart">${t('다시 하기', 'Play Again')}</button>
         ` : s.phase === 'move' ? `
-          ${hidePos ? `
-            <div style="margin-bottom:8px;">
-              ${appState.ioMode === 'aa'
-                ? `<button class="btn btn-primary btn-block" id="csSpeakPos">🎧 ${esc(appState.p1Name)} ${t('현재 위치 듣기', 'Hear Current Hour')}</button>`
-                : `<button class="btn btn-secondary btn-block" id="csPeekPos">👁 ${peekState.p1 ? t('위치 숨기기', 'Hide Position') : t('도망자 위치 확인', 'Peek Runner Position')}</button>`}
+          ${(appState.ioMode === 'vv' && !peekState.p1) ? `
+            <button class="btn btn-primary btn-block" id="csPeekPos">👁 ${esc(appState.p1Name)}: ${t('내 위치 확인 및 이동하기', 'Tap to Reveal Position & Move')}</button>
+          ` : (appState.ioMode === 'aa' && !peekState.p1) ? `
+            <div class="btn-row">
+              <button class="btn btn-primary" id="csSpeakPos">🎧 ${t('현재 위치 듣기', 'Hear Current Hour')}</button>
+              <button class="btn btn-secondary" id="csPeekPos">${t('이동 버튼 열기', 'Open Move Pad')}</button>
             </div>
-          ` : `<div style="text-align:center;font-size:.86rem;margin-bottom:8px;">${t('현재 위치', 'Current')}: <strong style="color:var(--accent)">${s.runnerPos}${t('시', '')}</strong> · ${t('1~2칸 이동 선택', 'Move 1–2 hours')} ${!s.stayedUsed ? t('(제자리 1회 가능)', '(1 stay left)') : ''}</div>`}
-          <div class="num-grid">
-            ${Array.from({length:12},(_,i)=>i+1).map(h => {
-              const ok = validMoves.includes(h);
-              return `<button class="num-btn ${ok?'':'used'}" data-cs-move="${h}">${h}</button>`;
-            }).join('')}
-          </div>
+          ` : `
+            <div style="text-align:center;font-size:.84rem;margin-bottom:8px;color:var(--text-muted);">
+              ${appState.ioMode !== 'aa' ? `${t('현재 위치', 'Current')}: <strong style="color:var(--accent)">${s.runnerPos}</strong> · ` : ''}
+              ${!s.stayedUsed ? t('1~2칸 이동 (제자리 1회 가능)', 'Move 1–2 steps (1 stay left)') : t('1~2칸 이동 (제자리 사용 완료)', 'Move 1–2 steps (stay used)')}
+            </div>
+            <div class="num-grid">
+              ${Array.from({length:12},(_,i)=>i+1).map(h => {
+                const ok = validMoves.includes(h);
+                return `<button class="num-btn ${ok?'':'used'}" data-cs-move="${h}">${h}</button>`;
+              }).join('')}
+            </div>
+          `}
         ` : `
-          <div style="text-align:center;font-size:.86rem;margin-bottom:8px;">
-            ${esc(appState.p2Name)}: ${t('센서 2개를 말하고 탭하세요', 'Call out 2 sensor hours & tap')} (${s.sensors.length}/2)
-          </div>
           <div class="num-grid" style="margin-bottom:10px;">
             ${Array.from({length:12},(_,i)=>i+1).map(h => `
               <button class="num-btn ${s.sensors.includes(h)?'selected':''}" data-cs-sensor="${h}">${h}</button>
             `).join('')}
           </div>
-          <button class="btn btn-green btn-block" id="csFire" ${s.sensors.length!==2?'disabled':''}>📡 ${t('소나 스캔 & 음성 발표', 'Scan & Announce Distances')}</button>
+          <button class="btn btn-green btn-block" id="csFire" ${s.sensors.length!==2?'disabled':''}>📡 ${t('소나 스캔 실행', 'Run Sonar Scan')}</button>
         `}
       </div>
       <div class="panel">
         <div class="panel-title"><span>${t('스캔 기록', 'Sonar Log')}</span></div>
         <div class="log-list">
           ${s.log.length === 0 ? `<div class="secret-hidden">${t('아직 스캔 기록이 없습니다.', 'No scans yet.')}</div>` :
-            s.log.slice().reverse().map(item => `<div class="log-item"><span>R${item.r}: ${item.s1}${t('시','h')} &amp; ${item.s2}${t('시','h')}</span><span class="badge-warn">${t('거리','Dist')} ${item.d1} / ${item.d2}</span></div>`).join('')}
+            s.log.slice().reverse().map(item => `<div class="log-item"><span>R${item.r}: ${item.s1} &amp; ${item.s2}</span><span class="badge-warn">${t('거리','Dist')} ${item.d1} / ${item.d2}</span></div>`).join('')}
         </div>
       </div>
     `;
 
     const sp = el.querySelector('#csSpeakPos');
-    if (sp) sp.onclick = () => speak(`현재 위치는 ${s.runnerPos}시입니다.`, `You are at ${s.runnerPos} o'clock.`);
+    if (sp) sp.onclick = () => speak(`현재 위치는 ${s.runnerPos}시입니다.`, `You are at ${s.runnerPos} o'clock.`, true);
     const pk = el.querySelector('#csPeekPos');
-    if (pk) pk.onclick = () => { sfx('tap'); peekState.p1 = !peekState.p1; renderGameView(); };
+    if (pk) pk.onclick = () => { sfx('tap'); peekState.p1 = true; renderGameView(); };
 
     el.querySelectorAll('[data-cs-move]').forEach(b => {
       b.onclick = () => {
@@ -1309,7 +1116,8 @@
         s.runnerPos = h;
         s.phase = 'scan';
         s.sensors = [];
-        peekState.p1 = false;
+        resetPeeks();
+        s.lastEvent = `${esc(appState.p1Name)} ${t('이동 완료!', 'locked a move.')}`;
         sfx('lock');
         speak(`도망자 이동 완료. 센서 2개를 선택하세요.`, `Runner moved. Pick 2 sensors.`);
         renderGameView();
@@ -1332,6 +1140,7 @@
       const d1 = clockDist(s1, s.runnerPos);
       const d2 = clockDist(s2, s.runnerPos);
       s.log.push({ r: s.round, s1, s2, d1, d2 });
+      s.lastEvent = `${t('직전 스캔', 'Last Scan')} (R${s.round}): <strong>${s1}h → ${t('거리','dist')} ${d1}</strong> · <strong>${s2}h → ${t('거리','dist')} ${d2}</strong>`;
       if (d1 === 0 || d2 === 0) {
         s.phase = 'over';
         s.winner = 'p2';
@@ -1348,6 +1157,7 @@
         s.round += 1;
         s.phase = 'move';
         s.sensors = [];
+        resetPeeks();
       }
       renderGameView();
     };
@@ -1368,7 +1178,8 @@
       p2Score: 0,
       p1Bid: null,
       phase: 'p1', // 'p1', 'p2', 'reveal', 'over'
-      lastResult: null
+      lastResult: '',
+      log: []
     };
   }
   function renderGoofspiel(el) {
@@ -1380,49 +1191,62 @@
       <div class="panel">
         <div class="stat-row" style="margin-bottom:8px;">
           <span>${esc(appState.p1Name)}: <strong style="color:var(--accent)">${s.p1Score}</strong></span>
-          <span class="pill-tag">${t('라운드','R')} ${Math.min(s.round+1,8)}/8</span>
+          <span class="pill-tag">${t('라운드','Round')} ${Math.min(s.round+1,8)}/8</span>
           <span>${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Score}</strong></span>
         </div>
 
         ${s.phase === 'over' ? `
           <div class="banner banner-win" style="margin-bottom:10px;">
-            ${s.p1Score > s.p2Score ? esc(appState.p1Name) + t(' 승리!',' Wins!') : s.p2Score > s.p1Score ? esc(appState.p2Name) + t(' 승리!',' Wins!') : t('무승부!','Tie Game!')} (${s.p1Score} : ${s.p2Score})
+            🏆 ${s.p1Score > s.p2Score ? esc(appState.p1Name) + t(' 승리!',' Wins!') : s.p2Score > s.p1Score ? esc(appState.p2Name) + t(' 승리!',' Wins!') : t('무승부!','Tie Game!')} (${s.p1Score} : ${s.p2Score})
+            ${s.carry > 0 ? `<div style="font-size:.78rem;margin-top:4px;opacity:.85;">(${s.carry} ${t('점 동점 미배정','unclaimed from final tie')})</div>` : ''}
           </div>
           <button class="btn btn-primary btn-block" id="gsRestart">${t('새 게임', 'Play Again')}</button>
         ` : `
-          <div class="banner banner-info" style="margin-bottom:12px;">
+          <div class="banner banner-info" style="margin-bottom:10px;">
             🏆 ${t('이번 경매 점수', 'Current Prize Pot')}: <strong style="font-size:1.3rem;">${pot}</strong>
             ${s.carry > 0 ? ` <span style="font-size:.8rem;">(${prize} + ${t('이월','carry')} ${s.carry})</span>` : ''}
           </div>
 
           ${s.phase === 'p1' ? `
-            <div style="font-size:.86rem;margin-bottom:8px;">
-              <strong>${esc(appState.p1Name)}</strong>: ${t('비밀 입찰 카드를 선택해 잠그세요.', 'Lock your secret bid card.')}
-              <button class="mini-link" id="gsSpeakPot">🎧 ${t('상태 읽기', 'Read State')}</button>
-            </div>
+            ${renderTurnBanner(
+              t('1단계 · 비밀 입찰', 'Step 1 · Secret Bid'),
+              `${esc(appState.p1Name)}: ${t('상금에 입찰할 카드를 탭해 잠그세요', 'Tap a card to lock your bid secretly')}`,
+              ''
+            )}
+            ${!isPeekMode() ? `<div style="margin-bottom:8px;"><button class="mini-link" id="gsSpeakPot">🎧 ${t('상금 및 남은 패 읽기', 'Read Pot & P2 Cards')}</button></div>` : ''}
             <div class="num-grid">
               ${[1,2,3,4,5,6,7,8].map(n => `<button class="num-btn ${s.p1Hand.includes(n)?'':'used'}" data-gs-p1="${n}">${n}</button>`).join('')}
             </div>
           ` : s.phase === 'p2' ? `
-            <div style="font-size:.86rem;margin-bottom:8px;">
-              🔒 ${esc(appState.p1Name)} ${t('잠금 완료!', 'locked in!')} — <strong>${esc(appState.p2Name)}</strong> ${t('카드를 말하거나 선택하세요.', 'speak or tap your card.')}
-              <button class="mini-link" id="gsSpeakP2Hand">🎧 ${t('남은 패 듣기', 'Hear P2 Cards')}</button>
-            </div>
+            ${renderTurnBanner(
+              t('2단계 · 상대 입찰', 'Step 2 · Opponent Bid'),
+              `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(appState.p2Name)}: ${t('입찰 카드를 선택하세요', 'Select your bid card')}`,
+              `🔒 ${esc(appState.p1Name)} ${t('입찰 잠금 완료', 'locked in a secret bid.')}`
+            )}
+            ${!isPeekMode() ? `<div style="margin-bottom:8px;"><button class="mini-link" id="gsSpeakP2Hand">🎧 ${t('남은 패 듣기', 'Hear P2 Cards')}</button></div>` : ''}
             <div class="num-grid">
               ${[1,2,3,4,5,6,7,8].map(n => `<button class="num-btn ${s.p2Hand.includes(n)?'':'used'}" data-gs-p2="${n}">${n}</button>`).join('')}
             </div>
           ` : `
             <div class="banner banner-win" style="margin-bottom:10px;">${s.lastResult}</div>
-            <button class="btn btn-primary btn-block" id="gsNext">${t('다음 라운드', 'Next Round')}</button>
+            <button class="btn btn-primary btn-block" id="gsNext">${s.round >= 7 ? t('최종 결과 보기', 'See Final Result') : t('다음 라운드', 'Next Round')}</button>
           `}
         `}
       </div>
+      ${s.log.length > 0 ? `
+        <div class="panel">
+          <div class="panel-title"><span>${t('경매 기록', 'Auction Log')}</span></div>
+          <div class="log-list">
+            ${s.log.slice().reverse().map(x => `<div class="log-item"><span>${x}</span></div>`).join('')}
+          </div>
+        </div>
+      ` : ''}
     `;
 
     const spPot = el.querySelector('#gsSpeakPot');
-    if (spPot) spPot.onclick = () => speak(`이번 상금은 ${pot}점입니다. ${appState.p2Name} 남은 카드는 ${s.p2Hand.join(', ')}입니다.`, `Prize pot is ${pot}. ${appState.p2Name} cards left: ${s.p2Hand.join(', ')}.`);
+    if (spPot) spPot.onclick = () => speak(`이번 상금은 ${pot}점입니다. ${appState.p2Name} 남은 카드는 ${s.p2Hand.join(', ')}입니다.`, `Prize pot is ${pot}. ${appState.p2Name} cards left: ${s.p2Hand.join(', ')}.`, true);
     const spP2 = el.querySelector('#gsSpeakP2Hand');
-    if (spP2) spP2.onclick = () => speak(`남은 카드: ${s.p2Hand.join(', ')}`, `Remaining cards: ${s.p2Hand.join(', ')}`);
+    if (spP2) spP2.onclick = () => speak(`남은 카드: ${s.p2Hand.join(', ')}`, `Remaining cards: ${s.p2Hand.join(', ')}`, true);
 
     el.querySelectorAll('[data-gs-p1]').forEach(b => {
       b.onclick = () => {
@@ -1451,9 +1275,10 @@
           speak(`${appState.p1Name} ${s.p1Bid}, ${appState.p2Name} ${p2Bid}. ${appState.p2Name} ${pot}점 획득!`, `${appState.p2Name} ${p2Bid} beats ${s.p1Bid} for ${pot} points.`);
         } else {
           s.carry = pot;
-          s.lastResult = `${t('동점!','Tie!')} (${s.p1Bid} vs ${p2Bid}) → ${pot}${t('점 이월',' carries over')}`;
+          s.lastResult = `${t('동점!','Tie!')} (${s.p1Bid} vs ${p2Bid}) → ${pot} ${t('점 이월','carries over')}`;
           speak(`둘 다 ${s.p1Bid}! 동점으로 ${pot}점 이월됩니다.`, `Both played ${s.p1Bid}! ${pot} carries over.`);
         }
+        s.log.push(`R${s.round+1} (Pot ${pot}): ${s.lastResult}`);
         sfx('tap');
         s.phase = 'reveal';
         renderGameView();
@@ -1481,18 +1306,10 @@
   // ---------- 4. ONE-CARD BLUFF ----------
   function initOneCard() {
     gState = {
-      p1Chips: 15,
-      p2Chips: 15,
-      pot: 0,
-      round: 0,
-      upsetRule: true, // 1 beats 10
-      p1Card: null,
-      p2Card: null,
-      actor: 'p1',
-      toCall: 0,
-      checkedOnce: false,
-      phase: 'ready', // 'ready', 'bet', 'showdown', 'over'
-      msg: ''
+      p1Chips: 15, p2Chips: 15, pot: 0, round: 0,
+      p1Card: null, p2Card: null,
+      actor: 'p1', toCall: 0, checkedOnce: false,
+      phase: 'bet', msg: '', lastEvent: ''
     };
     startOneCardHand();
   }
@@ -1505,22 +1322,21 @@
     }
     const deck = shuffle([1,2,3,4,5,6,7,8,9,10]);
     s.round += 1;
-    s.p1Chips -= 1;
-    s.p2Chips -= 1;
-    s.pot = 2;
-    s.p1Card = deck[0];
-    s.p2Card = deck[1];
+    s.p1Chips -= 1; s.p2Chips -= 1; s.pot = 2;
+    s.p1Card = deck[0]; s.p2Card = deck[1];
     s.actor = s.round % 2 === 1 ? 'p1' : 'p2';
-    s.toCall = 0;
-    s.checkedOnce = false;
-    s.phase = 'bet';
-    s.msg = '';
+    s.toCall = 0; s.checkedOnce = false;
+    s.phase = 'bet'; s.msg = '';
+    s.lastEvent = `${t('핸드','Hand')} #${s.round} — ${t('앤티 1칩씩 투입 (팟 2)', '1-chip ante posted (Pot: 2)')}`;
     resetPeeks();
   }
   function renderOneCard(el) {
     const s = gState;
-    const actName = s.actor === 'p1' ? appState.p1Name : appState.p2Name;
+    const actName = pName(s.actor);
     const actChips = s.actor === 'p1' ? s.p1Chips : s.p2Chips;
+    const oppChips = s.actor === 'p1' ? s.p2Chips : s.p1Chips;
+    const maxBet = Math.min(actChips, oppChips);
+    const maxRaiseExtra = Math.min(2, Math.max(0, actChips - s.toCall), oppChips);
 
     el.innerHTML = `
       <div class="panel">
@@ -1529,33 +1345,38 @@
           <span class="pill-tag">Pot: ${s.pot}</span>
           <span>${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Chips}</strong> 🪙</span>
         </div>
+
         ${s.phase === 'over' ? `
           <div class="banner banner-win" style="margin-bottom:10px;">🏆 ${esc(s.p1Chips > 0 ? appState.p1Name : appState.p2Name)} ${t('최종 승리!', 'Wins the Match!')}</div>
           <button class="btn btn-primary btn-block" id="ocRestart">${t('새 매치', 'New Match')}</button>
         ` : `
+          ${s.phase === 'bet' ? renderTurnBanner(
+            t('베팅 차례', 'Betting Turn'),
+            `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(actName)}${s.toCall > 0 ? ` (${t('콜 비용','To Call')}: ${s.toCall})` : ''}`,
+            s.lastEvent
+          ) : ''}
+
           <div style="margin-bottom:12px;">
             ${s.phase === 'showdown'
               ? `<div class="banner banner-win">${s.msg}</div>`
               : renderSecretBoxes(
                   `🃏 ${s.p1Card}`, `당신의 카드는 ${s.p1Card}입니다.`, `Your card is ${s.p1Card}.`,
-                  `🃏 ${s.p2Card}`, `당신의 카드는 ${s.p2Card}입니다.`, `Your card is ${s.p2Card}.`
+                  `🃏 ${s.p2Card}`, `당신의 카드는 ${s.p2Card}입니다.`, `Your card is ${s.p2Card}.`,
+                  s.actor
                 )}
           </div>
+
           ${s.phase === 'bet' ? `
-            <div style="font-size:.86rem;margin-bottom:8px;text-align:center;">
-              ${t('행동 차례', 'Action')}: <strong style="color:var(--accent)">${esc(actName)}</strong>
-              ${s.toCall > 0 ? ` · ${t('콜 비용','To Call')}: <strong>${s.toCall}</strong>` : ''}
-            </div>
             <div class="btn-row">
               ${s.toCall === 0 ? `
                 <button class="btn btn-secondary" id="ocCheck">${t('체크', 'Check')}</button>
-                <button class="btn btn-primary" data-oc-bet="1">${t('베팅 1', 'Bet 1')}</button>
-                <button class="btn btn-primary" data-oc-bet="2" ${actChips<2?'disabled':''}>${t('베팅 2', 'Bet 2')}</button>
-                <button class="btn btn-primary" data-oc-bet="3" ${actChips<3?'disabled':''}>${t('베팅 3', 'Bet 3')}</button>
+                <button class="btn btn-primary" data-oc-bet="1" ${maxBet<1?'disabled':''}>${t('베팅 1', 'Bet 1')}</button>
+                <button class="btn btn-primary" data-oc-bet="2" ${maxBet<2?'disabled':''}>${t('베팅 2', 'Bet 2')}</button>
+                <button class="btn btn-primary" data-oc-bet="3" ${maxBet<3?'disabled':''}>${t('베팅 3', 'Bet 3')}</button>
               ` : `
                 <button class="btn btn-red" id="ocFold">${t('폴드', 'Fold')}</button>
                 <button class="btn btn-green" id="ocCall">${t('콜', 'Call')} (${Math.min(s.toCall, actChips)})</button>
-                <button class="btn btn-primary" id="ocRaise" ${actChips <= s.toCall ? 'disabled' : ''}>${t('레이즈 +2', 'Raise +2')}</button>
+                <button class="btn btn-primary" id="ocRaise" ${maxRaiseExtra <= 0 ? 'disabled' : ''}>${t('레이즈', 'Raise')} +${maxRaiseExtra || 2}</button>
               `}
             </div>
           ` : `
@@ -1563,7 +1384,7 @@
           `}
         `}
         <div style="margin-top:10px;font-size:.76rem;color:var(--text-muted);text-align:center;">
-          ${t('규칙: 높은 숫자 승리 · 단, 1은 10을 이김!', 'Rule: Higher card wins · 1 beats 10!')}
+          ${t('규칙: 높은 숫자 승리 · 단, 1은 10을 이김!', 'Rule: Higher card wins · Exception: 1 beats 10!')}
         </div>
       </div>
     `;
@@ -1575,9 +1396,10 @@
       else if (s.p2Card === 1 && s.p1Card === 10) winner = 'p2';
       else if (s.p1Card > s.p2Card) winner = 'p1';
       else if (s.p2Card > s.p1Card) winner = 'p2';
-      if (winner === 'p1') { s.p1Chips += s.pot; s.msg = `${esc(appState.p1Name)} (${s.p1Card}) vs ${esc(appState.p2Name)} (${s.p2Card}) → ${esc(appState.p1Name)} +${s.pot}!`; }
-      else { s.p2Chips += s.pot; s.msg = `${esc(appState.p1Name)} (${s.p1Card}) vs ${esc(appState.p2Name)} (${s.p2Card}) → ${esc(appState.p2Name)} +${s.pot}!`; }
+      if (winner === 'p1') { s.p1Chips += s.pot; s.msg = `${esc(appState.p1Name)} (${s.p1Card}) beats ${esc(appState.p2Name)} (${s.p2Card}) → +${s.pot}`; }
+      else { s.p2Chips += s.pot; s.msg = `${esc(appState.p2Name)} (${s.p2Card}) beats ${esc(appState.p1Name)} (${s.p1Card}) → +${s.pot}`; }
       s.phase = 'showdown';
+      resetPeeks();
       sfx('win');
       speak(`쇼다운! ${appState.p1Name} ${s.p1Card}, ${appState.p2Name} ${s.p2Card}.`, `Showdown! ${s.p1Card} versus ${s.p2Card}.`);
       renderGameView();
@@ -1586,16 +1408,25 @@
     const chk = el.querySelector('#ocCheck');
     if (chk) chk.onclick = () => {
       sfx('tap');
+      resetPeeks();
       if (s.checkedOnce) resolveShowdown();
-      else { s.checkedOnce = true; s.actor = s.actor === 'p1' ? 'p2' : 'p1'; renderGameView(); }
+      else {
+        s.lastEvent = `${esc(actName)} ${t('체크함', 'checked.')}`;
+        s.checkedOnce = true;
+        s.actor = s.actor === 'p1' ? 'p2' : 'p1';
+        renderGameView();
+      }
     };
     el.querySelectorAll('[data-oc-bet]').forEach(b => {
       b.onclick = () => {
-        const amt = Math.min(Number(b.getAttribute('data-oc-bet')), actChips);
+        const amt = Math.min(Number(b.getAttribute('data-oc-bet')), maxBet);
+        if (amt <= 0) return;
         if (s.actor === 'p1') s.p1Chips -= amt; else s.p2Chips -= amt;
         s.pot += amt;
         s.toCall = amt;
+        s.lastEvent = `${esc(actName)} ${t('베팅', 'bet')} <strong>${amt}</strong>.`;
         s.actor = s.actor === 'p1' ? 'p2' : 'p1';
+        resetPeeks();
         sfx('lock');
         renderGameView();
       };
@@ -1604,8 +1435,9 @@
     if (fold) fold.onclick = () => {
       const winKey = s.actor === 'p1' ? 'p2' : 'p1';
       if (winKey === 'p1') s.p1Chips += s.pot; else s.p2Chips += s.pot;
-      s.msg = `${esc(actName)} ${t('폴드!','folded!')} ${esc(winKey==='p1'?appState.p1Name:appState.p2Name)} +${s.pot}`;
+      s.msg = `${esc(actName)} ${t('폴드!','folded!')} ${esc(pName(winKey))} +${s.pot}`;
       s.phase = 'showdown';
+      resetPeeks();
       sfx('tap');
       renderGameView();
     };
@@ -1618,12 +1450,15 @@
     };
     const raise = el.querySelector('#ocRaise');
     if (raise) raise.onclick = () => {
-      const extra = Math.min(2, actChips - s.toCall);
+      const extra = maxRaiseExtra;
+      if (extra <= 0) return;
       const total = s.toCall + extra;
       if (s.actor === 'p1') s.p1Chips -= total; else s.p2Chips -= total;
       s.pot += total;
       s.toCall = extra;
+      s.lastEvent = `${esc(actName)} ${t('레이즈', 'raised by')} <strong>+${extra}</strong>.`;
       s.actor = s.actor === 'p1' ? 'p2' : 'p1';
+      resetPeeks();
       sfx('lock');
       renderGameView();
     };
@@ -1636,12 +1471,10 @@
   // ---------- 5. THREE-LANE BLITZ ----------
   function initThreeLane() {
     gState = {
-      round: 1,
-      maxRounds: 6,
-      lanes: [0, 0, 0], // -3 (P2 win) to +3 (P1 win)
-      p1Energy: 20,
-      p2Energy: 20,
-      phase: 'p1', // 'p1', 'p2', 'reveal', 'over'
+      round: 1, maxRounds: 6,
+      lanes: [0, 0, 0],
+      p1Energy: 20, p2Energy: 20,
+      phase: 'p1',
       p1Pick: { lane: 0, bid: 1 },
       p2Pick: { lane: 0, bid: 1 },
       summary: ''
@@ -1669,7 +1502,9 @@
     }
 
     const activePick = s.phase === 'p1' ? s.p1Pick : s.p2Pick;
-    const maxBid = Math.min(8, s.phase === 'p1' ? s.p1Energy : s.p2Energy);
+    const curEnergy = s.phase === 'p1' ? s.p1Energy : s.p2Energy;
+    const maxBid = Math.min(8, curEnergy);
+    if (activePick.bid > maxBid) activePick.bid = maxBid;
 
     el.innerHTML = `
       <div class="panel">
@@ -1679,7 +1514,7 @@
           <span>${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Energy}⚡</strong></span>
         </div>
         ${renderLaneBars()}
-        <button class="mini-link" id="tlRecap">🎧 ${t('전선 상황 음성 요약', 'Speak Board Recap')}</button>
+        ${!isPeekMode() ? `<button class="mini-link" id="tlRecap">🎧 ${t('전선 상황 음성 요약', 'Speak Board Recap')}</button>` : ''}
       </div>
 
       <div class="panel">
@@ -1690,15 +1525,18 @@
           <div class="banner banner-info" style="margin-bottom:10px;">${s.summary}</div>
           <button class="btn btn-primary btn-block" id="tlNext">${t('다음 라운드', 'Next Round')}</button>
         ` : `
-          <div style="font-size:.86rem;margin-bottom:8px;">
-            <strong>${esc(s.phase==='p1'?appState.p1Name:appState.p2Name)}</strong>:
-            ${s.phase==='p1' ? t('전선과 에너지를 비밀로 잠그세요.', 'Pick a lane & energy to lock.') : t('전선과 에너지를 말하거나 선택하세요.', 'Speak or select lane & energy.')}
-          </div>
+          ${renderTurnBanner(
+            s.phase === 'p1' ? t('1단계 · 비밀 배치', 'Step 1 · Secret Commit') : t('2단계 · 상대 배치', 'Step 2 · Opponent Commit'),
+            s.phase === 'p1'
+              ? `${esc(appState.p1Name)}: ${t('전선과 에너지를 선택해 잠그세요', 'Pick a lane & energy bid to lock')}`
+              : `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(appState.p2Name)}: ${t('전선과 에너지를 선택하세요', 'Select lane & energy bid')}`,
+            s.phase === 'p2' ? `🔒 ${esc(appState.p1Name)} ${t('잠금 완료', 'locked in.')}` : s.summary
+          )}
           <div class="btn-row" style="margin-bottom:10px;">
             ${[0,1,2].map(l => `<button class="btn ${activePick.lane===l?'btn-primary':'btn-secondary'}" data-tl-lane="${l}">${laneNames[l]}</button>`).join('')}
           </div>
           <div class="num-grid" style="margin-bottom:10px;">
-            ${[1,2,3,4,5,6,7,8].map(n => `<button class="num-btn ${activePick.bid===n?'selected':''} ${n>maxBid?'used':''}" data-tl-bid="${n}">${n}⚡</button>`).join('')}
+            ${[0,1,2,3,4,5,6,7,8].map(n => `<button class="num-btn ${activePick.bid===n?'selected':''} ${n>maxBid?'used':''}" data-tl-bid="${n}">${n}⚡</button>`).join('')}
           </div>
           <button class="btn ${s.phase==='p1'?'btn-primary':'btn-green'} btn-block" id="tlConfirm">
             ${s.phase==='p1' ? '🔒 ' + t('잠그기', 'Lock Move') : '⚔️ ' + t('동시 공개!', 'Reveal Clash!')}
@@ -1707,9 +1545,10 @@
       </div>
     `;
 
-    el.querySelector('#tlRecap').onclick = () => {
+    const rc = el.querySelector('#tlRecap');
+    if (rc) rc.onclick = () => {
       speak(`라운드 ${s.round}. 좌측 ${s.lanes[0]}, 중앙 ${s.lanes[1]}, 우측 ${s.lanes[2]}. ${appState.p2Name} 남은 에너지 ${s.p2Energy}.`,
-            `Round ${s.round}. Left ${s.lanes[0]}, Center ${s.lanes[1]}, Right ${s.lanes[2]}. ${appState.p2Name} has ${s.p2Energy} energy.`);
+            `Round ${s.round}. Left ${s.lanes[0]}, Center ${s.lanes[1]}, Right ${s.lanes[2]}. ${appState.p2Name} has ${s.p2Energy} energy.`, true);
     };
     el.querySelectorAll('[data-tl-lane]').forEach(b => {
       b.onclick = () => { sfx('tap'); activePick.lane = Number(b.getAttribute('data-tl-lane')); renderGameView(); };
@@ -1721,7 +1560,7 @@
     if (conf) conf.onclick = () => {
       if (s.phase === 'p1') {
         s.phase = 'p2';
-        s.p2Pick.bid = Math.min(s.p2Pick.bid, Math.max(1, s.p2Energy));
+        s.p2Pick.bid = Math.min(s.p2Pick.bid, s.p2Energy);
         sfx('lock');
         speak(`잠금 완료. ${appState.p2Name} 전선과 에너지를 말하세요.`, `Locked. ${appState.p2Name}, call your lane and energy.`);
         renderGameView();
@@ -1736,25 +1575,25 @@
             const refund = Math.floor(p2B / 2);
             s.lanes[p1L] = Math.min(3, s.lanes[p1L] + push);
             s.p2Energy += refund;
-            s.summary = `${laneNames[p1L]} ${t('격돌!','Clash!')} ${esc(appState.p1Name)} (${p1B} vs ${p2B}) +${push} · ${esc(appState.p2Name)} ${t('환급','refund')} +${refund}⚡`;
+            s.summary = `${laneNames[p1L]} ${t('격돌!','Clash!')} ${esc(appState.p1Name)} (${p1B} vs ${p2B}) +${push} · ${esc(appState.p2Name)} +${refund}⚡`;
           } else if (p2B > p1B) {
             const push = (p2B - p1B >= 3) ? 2 : 1;
             const refund = Math.floor(p1B / 2);
             s.lanes[p2L] = Math.max(-3, s.lanes[p2L] - push);
             s.p1Energy += refund;
-            s.summary = `${laneNames[p2L]} ${t('격돌!','Clash!')} ${esc(appState.p2Name)} (${p2B} vs ${p1B}) +${push} · ${esc(appState.p1Name)} ${t('환급','refund')} +${refund}⚡`;
+            s.summary = `${laneNames[p2L]} ${t('격돌!','Clash!')} ${esc(appState.p2Name)} (${p2B} vs ${p1B}) +${push} · ${esc(appState.p1Name)} +${refund}⚡`;
           } else {
             s.summary = `${laneNames[p1L]} ${t('동점 상쇄!','Tie!')} (${p1B} vs ${p2B})`;
           }
         } else {
           s.lanes[p1L] = Math.min(3, s.lanes[p1L] + 1);
           s.lanes[p2L] = Math.max(-3, s.lanes[p2L] - 1);
-          s.summary = `${t('전선 회피!','Split!')} ${esc(appState.p1Name)} → ${laneNames[p1L]} (+1), ${esc(appState.p2Name)} → ${laneNames[p2L]} (+1)`;
+          s.summary = `${t('전선 회피!','Split!')} ${esc(appState.p1Name)} → ${laneNames[p1L]} (+1) · ${esc(appState.p2Name)} → ${laneNames[p2L]} (+1)`;
         }
         speak(s.summary, s.summary);
         const p1WonLanes = s.lanes.filter(v => v >= 3).length;
         const p2WonLanes = s.lanes.filter(v => v <= -3).length;
-        if (p1WonLanes >= 2 || p2WonLanes >= 2 || s.round >= s.maxRounds || (s.p1Energy <= 0 && s.p2Energy <= 0)) {
+        if (p1WonLanes >= 2 || p2WonLanes >= 2 || s.round >= s.maxRounds) {
           const p1Lead = s.lanes.filter(v => v > 0).length;
           const p2Lead = s.lanes.filter(v => v < 0).length;
           s.phase = 'over';
@@ -1773,7 +1612,7 @@
       sfx('tap');
       s.round += 1;
       s.phase = 'p1';
-      s.p1Pick.bid = Math.min(s.p1Pick.bid, Math.max(1, s.p1Energy));
+      s.p1Pick.bid = Math.min(Math.max(1, s.p1Pick.bid), s.p1Energy);
       renderGameView();
     };
     const rst = el.querySelector('#tlRestart');
@@ -1783,14 +1622,10 @@
   // ---------- 6. BLIND SPLIT ----------
   function initBlindSplit() {
     gState = {
-      round: 1,
-      maxRounds: 6,
-      p1Score: 0,
-      p2Score: 0,
-      lots: [],
-      pile1: [0, 1],
-      phase: 'split', // 'split', 'choose', 'reveal', 'over'
-      msg: ''
+      round: 1, maxRounds: 6,
+      p1Score: 0, p2Score: 0,
+      lots: [], pile1: [0, 2],
+      phase: 'split', msg: ''
     };
     dealBlindLots();
   }
@@ -1807,6 +1642,7 @@
     const names = ['A','B','C','D'];
     const p1Set = s.pile1;
     const p2Set = [0,1,2,3].filter(i => !p1Set.includes(i));
+    const activeRole = s.phase === 'split' ? splitter : chooser;
 
     el.innerHTML = `
       <div class="panel">
@@ -1822,6 +1658,14 @@
           </div>
           <button class="btn btn-primary btn-block" id="bsRestart">${t('다시 하기', 'Play Again')}</button>
         ` : `
+          ${s.phase !== 'reveal' ? renderTurnBanner(
+            s.phase === 'split' ? t('1단계 · 분배자', 'Step 1 · Splitter') : t('2단계 · 선택자', 'Step 2 · Chooser'),
+            s.phase === 'split'
+              ? `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(splitter))}: ${t('내 상자 확인 후 4개를 두 묶음으로 나누세요', 'Peek your 2 lots, then split all 4 into 2 piles')}`
+              : `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(chooser))}: ${t('내 상자 확인 후 원하는 묶음을 고르세요', 'Peek your 2 lots, then pick a pile')}`,
+            ''
+          ) : ''}
+
           <div style="margin-bottom:12px;">
             ${s.phase === 'reveal'
               ? `<div class="banner banner-win">${s.msg}</div>`
@@ -1831,14 +1675,12 @@
                   `Lot A is ${s.lots[0]}, Lot B is ${s.lots[1]}.`,
                   `C=${s.lots[2]}, D=${s.lots[3]}`,
                   `상자 C는 ${s.lots[2]}점, D는 ${s.lots[3]}점입니다.`,
-                  `Lot C is ${s.lots[2]}, Lot D is ${s.lots[3]}.`
+                  `Lot C is ${s.lots[2]}, Lot D is ${s.lots[3]}.`,
+                  activeRole
                 )}
           </div>
 
           ${s.phase === 'split' ? `
-            <div style="font-size:.86rem;margin-bottom:8px;">
-              ✂️ <strong>${esc(splitter==='p1'?appState.p1Name:appState.p2Name)}</strong> ${t('분배 차례: 묶음 1에 넣을 상자를 고르세요 (1~3개)', 'splits the 4 lots into Pile 1 & Pile 2')}
-            </div>
             <div class="btn-row" style="margin-bottom:10px;">
               ${names.map((n,i) => `<button class="btn ${p1Set.includes(i)?'btn-primary':'btn-secondary'}" data-bs-lot="${i}">${n} (${p1Set.includes(i)?t('묶음1','Pile 1'):t('묶음2','Pile 2')})</button>`).join('')}
             </div>
@@ -1846,9 +1688,6 @@
               ${t('분배 확정', 'Confirm Split')}: [${p1Set.map(i=>names[i]).join(',')}] vs [${p2Set.map(i=>names[i]).join(',')}]
             </button>
           ` : s.phase === 'choose' ? `
-            <div style="font-size:.86rem;margin-bottom:10px;text-align:center;">
-              👆 <strong>${esc(chooser==='p1'?appState.p1Name:appState.p2Name)}</strong> ${t('선택 차례: 어느 묶음을 가져갈까요?', 'chooses which pile to take:')}
-            </div>
             <div class="btn-row">
               <button class="btn btn-primary" id="bsPick1">${t('묶음 1', 'Pile 1')}: ${p1Set.map(i=>names[i]).join(' + ')}</button>
               <button class="btn btn-green" id="bsPick2">${t('묶음 2', 'Pile 2')}: ${p2Set.map(i=>names[i]).join(' + ')}</button>
@@ -1876,6 +1715,7 @@
     const lock = el.querySelector('#bsLockSplit');
     if (lock) lock.onclick = () => {
       s.phase = 'choose';
+      resetPeeks();
       sfx('lock');
       const g1 = p1Set.map(i=>names[i]).join(' '), g2 = p2Set.map(i=>names[i]).join(' ');
       speak(`묶음 1은 ${g1}, 묶음 2는 ${g2}. 어느 쪽을 고르시겠습니까?`, `Pile 1 is ${g1}, Pile 2 is ${g2}. Which pile do you take?`);
@@ -1888,8 +1728,9 @@
       const splitterPts = pickPile1 ? sum2 : sum1;
       if (chooser === 'p1') { s.p1Score += chooserPts; s.p2Score += splitterPts; }
       else { s.p2Score += chooserPts; s.p1Score += splitterPts; }
-      s.msg = `${esc(chooser==='p1'?appState.p1Name:appState.p2Name)} +${chooserPts} · ${esc(splitter==='p1'?appState.p1Name:appState.p2Name)} +${splitterPts}`;
+      s.msg = `${esc(pName(chooser))} +${chooserPts} · ${esc(pName(splitter))} +${splitterPts}`;
       s.phase = 'reveal';
+      resetPeeks();
       sfx('win');
       speak(`결과 공개! 묶음 1은 ${sum1}점, 묶음 2는 ${sum2}점입니다.`, `Reveal! Pile 1 was ${sum1}, Pile 2 was ${sum2}.`);
       renderGameView();
@@ -1926,13 +1767,9 @@
     gState = {
       p1Safe: [idx[0], idx[1]], p1Mine: idx[2],
       p2Safe: [idx[3], idx[4]], p2Mine: idx[5],
-      raided: [],
-      turn: 'p1',
-      target: null,
-      phase: 'pick', // 'pick', 'warn', 'decide', 'over'
-      p1Score: 0,
-      p2Score: 0,
-      log: []
+      raided: [], turn: 'p1', target: null,
+      phase: 'pick', p1Score: 0, p2Score: 0,
+      lastEvent: '', log: []
     };
     resetPeeks();
   }
@@ -1940,6 +1777,7 @@
     const s = gState;
     const raider = s.turn;
     const def = raider === 'p1' ? 'p2' : 'p1';
+    const activeActor = s.phase === 'warn' ? def : raider;
     const placeName = i => appState.lang === 'ko' ? DA_PLACES[i].ko : DA_PLACES[i].en;
     const p1SecretKo = `안전지대: ${placeName(s.p1Safe[0])}, ${placeName(s.p1Safe[1])}. 지뢰: ${placeName(s.p1Mine)}.`;
     const p1SecretEn = `Safe: ${DA_PLACES[s.p1Safe[0]].en}, ${DA_PLACES[s.p1Safe[1]].en}. Mine: ${DA_PLACES[s.p1Mine].en}.`;
@@ -1950,12 +1788,13 @@
       <div class="panel">
         <div class="stat-row" style="margin-bottom:10px;">
           <span>${esc(appState.p1Name)}: <strong style="color:var(--accent)">${s.p1Score}</strong></span>
-          <span class="pill-tag">${9 - s.raided.length} ${t('거점 남음','left')}</span>
+          <span class="pill-tag">${t('침투','Raids')}: ${s.raided.length} / 6</span>
           <span>${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Score}</strong></span>
         </div>
         ${renderSecretBoxes(
           `🏠 ${placeName(s.p1Safe[0])}, ${placeName(s.p1Safe[1])} · 💣 ${placeName(s.p1Mine)}`, p1SecretKo, p1SecretEn,
-          `🏠 ${placeName(s.p2Safe[0])}, ${placeName(s.p2Safe[1])} · 💣 ${placeName(s.p2Mine)}`, p2SecretKo, p2SecretEn
+          `🏠 ${placeName(s.p2Safe[0])}, ${placeName(s.p2Safe[1])} · 💣 ${placeName(s.p2Mine)}`, p2SecretKo, p2SecretEn,
+          activeActor
         )}
       </div>
 
@@ -1966,27 +1805,30 @@
           </div>
           <button class="btn btn-primary btn-block" id="daRestart">${t('다시 하기', 'Play Again')}</button>
         ` : s.phase === 'pick' ? `
-          <div style="font-size:.86rem;margin-bottom:8px;">
-            🎯 <strong>${esc(raider==='p1'?appState.p1Name:appState.p2Name)}</strong> ${t('침투할 거점을 선택하세요:', 'choose a location to raid:')}
-          </div>
+          ${renderTurnBanner(
+            t('1단계 · 침투 선택', 'Step 1 · Choose Raid'),
+            `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(raider))}: ${t('침투할 거점을 선택하세요', 'Tap a location to raid')}`,
+            s.lastEvent
+          )}
           <div class="grid-3x3">
             ${DA_PLACES.map((p,i) => `<button class="cell-btn ${s.raided.includes(i)?'raided':''}" data-da-cell="${i}"><span>${esc(placeName(i))}</span></button>`).join('')}
           </div>
         ` : s.phase === 'warn' ? `
-          <div class="banner banner-info" style="margin-bottom:10px;">
-            ${esc(raider==='p1'?appState.p1Name:appState.p2Name)} → <strong>${esc(placeName(s.target))}</strong>
-          </div>
-          <div style="font-size:.86rem;margin-bottom:10px;text-align:center;">
-            <strong>${esc(def==='p1'?appState.p1Name:appState.p2Name)}</strong>: ${t('그냥 둘까요, 아니면 "지뢰!"라고 경고(블러핑 가능)할까요?', 'Pass or Warn ("That\'s my mine!")?')}
-          </div>
+          ${renderTurnBanner(
+            t('2단계 · 수비자 대응', 'Step 2 · Defender Response'),
+            `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(def))}: ${t('패스하거나 "지뢰!"라고 경고하세요', 'Pass or Warn ("Mine!")')}`,
+            `🎯 ${esc(pName(raider))} → <strong>${esc(placeName(s.target))}</strong>`
+          )}
           <div class="btn-row">
-            <button class="btn btn-secondary" id="daPass">${t('패스 (진입 허용)', 'Pass')}</button>
+            <button class="btn btn-secondary" id="daPass">${t('패스 (진입 허용)', 'Pass (Let Enter)')}</button>
             <button class="btn btn-red" id="daWarn">💣 ${t('경고! "내 지뢰야!"', 'Warn: "Mine!"')}</button>
           </div>
         ` : `
-          <div class="banner banner-danger" style="margin-bottom:10px;">
-            ⚠️ ${esc(def==='p1'?appState.p1Name:appState.p2Name)}: "${t('거기 내 지뢰야!','That is my mine!')}" (${esc(placeName(s.target))})
-          </div>
+          ${renderTurnBanner(
+            t('3단계 · 블러핑 판정', 'Step 3 · Call Bluff or Back Off'),
+            `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(raider))}: ${t('후퇴할까요, 강행할까요?', 'Back off or call the bluff?')}`,
+            `⚠️ ${esc(pName(def))} ${t('경고: "거기 내 지뢰야!"', 'warned: "That is my mine!"')} (${esc(placeName(s.target))})`
+          )}
           <div class="btn-row">
             <button class="btn btn-secondary" id="daBackOff">${t('후퇴 (상대 +1)', 'Back Off (Opp +1)')}</button>
             <button class="btn btn-primary" id="daCallBluff">${t('블러핑 간파! 강행', 'Call Bluff & Enter!')}</button>
@@ -2004,6 +1846,8 @@
     bindSecretEvents(el, renderGameView);
     function finishTurn(msg) {
       s.log.push(msg);
+      s.lastEvent = msg;
+      resetPeeks();
       speak(msg, msg);
       if (s.raided.length >= 6) {
         s.phase = 'over';
@@ -2021,6 +1865,7 @@
         sfx('tap');
         s.target = Number(b.getAttribute('data-da-cell'));
         s.phase = 'warn';
+        resetPeeks();
         speak(`${placeName(s.target)} 침투 선언!`, `Raiding ${DA_PLACES[s.target].en}!`);
         renderGameView();
       };
@@ -2035,15 +1880,15 @@
       else if (oppSafe.includes(s.target)) { delta = 2; label = t('🏠 안전지대 탈취! +2','🏠 Safehouse! +2'); sfx('win'); }
       else sfx('tap');
       if (raider === 'p1') s.p1Score += delta; else s.p2Score += delta;
-      finishTurn(`${esc(raider==='p1'?appState.p1Name:appState.p2Name)} → ${placeName(s.target)}: ${label}`);
+      finishTurn(`${esc(pName(raider))} → ${placeName(s.target)}: ${label}`);
     };
     const warn = el.querySelector('#daWarn');
-    if (warn) warn.onclick = () => { sfx('lock'); s.phase = 'decide'; renderGameView(); };
+    if (warn) warn.onclick = () => { sfx('lock'); resetPeeks(); s.phase = 'decide'; renderGameView(); };
     const back = el.querySelector('#daBackOff');
     if (back) back.onclick = () => {
       if (def === 'p1') s.p1Score += 1; else s.p2Score += 1;
       sfx('tap');
-      finishTurn(`${esc(raider==='p1'?appState.p1Name:appState.p2Name)} ${t('후퇴','backed off')} (${placeName(s.target)}) → ${esc(def==='p1'?appState.p1Name:appState.p2Name)} +1`);
+      finishTurn(`${esc(pName(raider))} ${t('후퇴','backed off')} (${placeName(s.target)}) → ${esc(pName(def))} +1`);
     };
     const callB = el.querySelector('#daCallBluff');
     if (callB) callB.onclick = () => {
@@ -2052,11 +1897,11 @@
       if (s.target === oppMine) {
         if (raider === 'p1') s.p1Score -= 3; else s.p2Score -= 3;
         sfx('bad');
-        finishTurn(`💣 ${placeName(s.target)} ${t('진짜 지뢰!','Real Mine!')} ${esc(raider==='p1'?appState.p1Name:appState.p2Name)} -3`);
+        finishTurn(`💣 ${placeName(s.target)} ${t('진짜 지뢰!','Real Mine!')} ${esc(pName(raider))} -3`);
       } else {
         if (raider === 'p1') s.p1Score += 3; else s.p2Score += 3;
         sfx('win');
-        finishTurn(`🔥 ${placeName(s.target)} ${t('블러핑 간파!','Bluff Caught!')} ${esc(raider==='p1'?appState.p1Name:appState.p2Name)} +3`);
+        finishTurn(`🔥 ${placeName(s.target)} ${t('블러핑 간파!','Bluff Caught!')} ${esc(pName(raider))} +3`);
       }
     };
     const rst = el.querySelector('#daRestart');
@@ -2067,15 +1912,11 @@
   function makeCode3() { return shuffle([1,2,3,4,5,6]).slice(0,3); }
   function initFreqLock() {
     gState = {
-      p1Code: makeCode3(),
-      p2Code: makeCode3(),
+      p1Code: makeCode3(), p2Code: makeCode3(),
       p1Jam: { shift: true, stat: true },
       p2Jam: { shift: true, stat: true },
       staticOn: { p1: false, p2: false },
-      turn: 'p1',
-      probe: [],
-      log: [],
-      winner: null
+      turn: 'p1', probe: [], log: [], lastEvent: '', winner: null
     };
     resetPeeks();
   }
@@ -2098,27 +1939,29 @@
         <div class="panel-title"><span>${t('비밀 3자리 코드 (1~6 중복없음)', 'Secret 3-Digit Codes (1–6 unique)')}</span></div>
         ${renderSecretBoxes(
           s.p1Code.join(' - '), `당신의 코드는 ${s.p1Code.join(', ')}입니다.`, `Your code is ${s.p1Code.join(', ')}.`,
-          s.p2Code.join(' - '), `당신의 코드는 ${s.p2Code.join(', ')}입니다.`, `Your code is ${s.p2Code.join(', ')}.`
+          s.p2Code.join(' - '), `당신의 코드는 ${s.p2Code.join(', ')}입니다.`, `Your code is ${s.p2Code.join(', ')}.`,
+          cur
         )}
       </div>
 
       <div class="panel">
         ${s.winner ? `
           <div class="banner banner-win" style="margin-bottom:10px;">
-            🏆 ${esc(s.winner==='p1'?appState.p1Name:appState.p2Name)} ${t('해독 완료!', 'Cracked the Code!')} (P1: ${s.p1Code.join('')} / P2: ${s.p2Code.join('')})
+            🏆 ${esc(pName(s.winner))} ${t('해독 완료!', 'Cracked the Code!')} (P1: ${s.p1Code.join('')} / P2: ${s.p2Code.join('')})
           </div>
           <button class="btn btn-primary btn-block" id="flRestart">${t('새 게임', 'New Game')}</button>
         ` : `
-          <div style="font-size:.86rem;margin-bottom:8px;">
-            📡 <strong>${esc(cur==='p1'?appState.p1Name:appState.p2Name)}</strong> ${t('차례 — 상대 코드 추리:', 'turn — Probe opponent code:')}
-            <strong style="color:var(--accent);font-size:1rem;">${s.probe.length ? s.probe.join(' - ') : '_ - _ - _'}</strong>
-          </div>
+          ${renderTurnBanner(
+            t('추리 차례', 'Probe Turn'),
+            `${esc(pName(cur))}: ${t('상대 3자리 코드 입력', 'Enter 3-digit probe')}: <strong style="color:var(--accent)">${s.probe.length ? s.probe.join(' - ') : '_ - _ - _'}</strong>`,
+            s.lastEvent
+          )}
           <div class="num-grid" style="margin-bottom:10px;">
             ${[1,2,3,4,5,6].map(n => `<button class="num-btn ${s.probe.includes(n)?'selected':''}" data-fl-num="${n}">${n}</button>`).join('')}
           </div>
           <div class="btn-row" style="margin-bottom:10px;">
             <button class="btn btn-secondary" id="flClear">${t('지우기', 'Clear')}</button>
-            <button class="btn btn-primary" id="flFire" ${s.probe.length!==3?'disabled':''}>${t('스캔 전송', 'Send Probe')}</button>
+            <button class="btn btn-primary" id="flFire" ${s.probe.length!==3?'disabled':''}>📡 ${t('스캔 전송', 'Send Probe')}</button>
           </div>
           <div style="font-size:.76rem;color:var(--text-muted);margin-bottom:6px;">${t('방해 재머 (각 1회, 내 턴에 사용 가능)', '1-Use Jammers (optional before probe)')}:</div>
           <div class="btn-row">
@@ -2155,9 +1998,12 @@
       const code = cur === 'p1' ? s.p1Code : s.p2Code;
       const [i, j] = shuffle([0,1,2]).slice(0,2);
       [code[i], code[j]] = [code[j], code[i]];
+      resetPeeks();
       sfx('lock');
-      s.log.push({ who: cur==='p1'?appState.p1Name:appState.p2Name, guess: '🔀 SHIFT', res: t('코드 2자리 교체됨','Swapped 2 digits') });
-      speak(`${cur==='p1'?appState.p1Name:appState.p2Name} 시프트 사용! 코드 두 자리가 바뀌었습니다.`, `Shift used! Two digits swapped.`);
+      const msg = `${esc(pName(cur))} ${t('시프트 사용! 코드 2자리가 교체되었습니다.', 'used Shift! Two digits of their code were swapped.')}`;
+      s.lastEvent = msg;
+      s.log.push({ who: pName(cur), guess: '🔀 SHIFT', res: t('코드 2자리 교체됨','Swapped 2 digits') });
+      speak(msg, msg);
       renderGameView();
     };
     const st = el.querySelector('#flStatic');
@@ -2165,7 +2011,9 @@
       curJam.stat = false;
       s.staticOn[cur] = true;
       sfx('lock');
-      s.log.push({ who: cur==='p1'?appState.p1Name:appState.p2Name, guess: '⚡ STATIC', res: t('다음 응답 마스킹','Next reply masked') });
+      const msg = `${esc(pName(cur))} ${t('스태틱 가동! 다음 응답이 마스킹됩니다.', 'armed Static! Next reply will be masked.')}`;
+      s.lastEvent = msg;
+      s.log.push({ who: pName(cur), guess: '⚡ STATIC', res: t('다음 응답 마스킹','Next reply masked') });
       speak(`스태틱 가동!`, `Static jammer armed!`);
       renderGameView();
     };
@@ -2173,8 +2021,9 @@
     if (fire) fire.onclick = () => {
       const targetCode = opp === 'p1' ? s.p1Code : s.p2Code;
       const { strikes, balls } = evalProbe(targetCode, s.probe);
-      const whoName = cur === 'p1' ? appState.p1Name : appState.p2Name;
+      const whoName = pName(cur);
       let resStr = `${strikes}S ${balls}B`;
+      resetPeeks();
       if (strikes === 3) {
         s.winner = cur;
         addWin(cur);
@@ -2188,6 +2037,7 @@
         } else {
           speak(`${s.probe.join(' ')}. ${strikes} 스트라이크, ${balls} 볼.`, `${s.probe.join(' ')}. ${strikes} strikes, ${balls} balls.`);
         }
+        s.lastEvent = `${esc(whoName)} ${t('스캔','probed')} <strong>${s.probe.join('-')}</strong> → <strong>${resStr}</strong>`;
         s.log.push({ who: whoName, guess: s.probe.join(''), res: resStr });
         s.probe = [];
         s.turn = opp;
@@ -2204,54 +2054,56 @@
     const picked = shuffle(RULES);
     const rule = picked[0];
     const candidates = shuffle([rule, ...picked.slice(1, 6)]);
-    // Generate 1 initial pass and 1 initial fail example
     let exPass = null, exFail = null;
-    for (let k = 0; k < 200 && (!exPass || !exFail); k++) {
+    for (let k = 0; k < 400 && (!exPass || !exFail); k++) {
       const a = randInt(1,9), b = randInt(1,9), c = randInt(1,9);
       if (rule.fn(a,b,c) && !exPass) exPass = [a,b,c];
       if (!rule.fn(a,b,c) && !exFail) exFail = [a,b,c];
     }
+    if (!exPass) exPass = [1, 2, 3];
+    if (!exFail) exFail = [9, 8, 7];
     gState = {
-      rule,
-      candidates,
-      turn: 'p1',
-      input: [1, 2, 3],
+      rule, candidates, turn: 'p1', input: [1, 2, 3],
       log: [
         { who: 'GM', nums: exPass, ok: true },
         { who: 'GM', nums: exFail, ok: false }
       ],
-      guessing: false,
-      winner: null
+      lastEvent: `${t('초기 힌트', 'Starter Clues')}: <strong>[${exPass.join(',')}] ✓ PASS</strong> · <strong>[${exFail.join(',')}] ✕ FAIL</strong>`,
+      guessing: false, winner: null
     };
   }
   function renderRulebreaker(el) {
     const s = gState;
-    const curName = s.turn === 'p1' ? appState.p1Name : appState.p2Name;
+    const curName = pName(s.turn);
 
     el.innerHTML = `
       <div class="panel">
         <div class="panel-title">
           <span>${t('숨겨진 3숫자 법칙 추리', 'Inductive 3-Number Rule Race')}</span>
-          <button class="mini-link" id="rbRecap">🎧 ${t('최근 기록 읽기', 'Read Last 3')}</button>
+          ${!isPeekMode() ? `<button class="mini-link" id="rbRecap">🎧 ${t('최근 기록 읽기', 'Read Last 3')}</button>` : ''}
         </div>
 
         ${s.winner ? `
           <div class="banner banner-win" style="margin-bottom:10px;">
-            🏆 ${esc(s.winner==='p1'?appState.p1Name:appState.p2Name)} ${t('정답!','Wins!')} — ${esc(appState.lang==='ko'?s.rule.ko:s.rule.en)}
+            🏆 ${esc(pName(s.winner))} ${t('정답!','Wins!')} — ${esc(appState.lang==='ko'?s.rule.ko:s.rule.en)}
           </div>
           <button class="btn btn-primary btn-block" id="rbRestart">${t('새 규칙 시작', 'New Secret Rule')}</button>
         ` : s.guessing ? `
-          <div style="font-size:.86rem;margin-bottom:8px;">
-            🎯 <strong>${esc(curName)}</strong>: ${t('정답 법칙을 고르세요 (오답 시 턴 넘김)', 'Pick the secret rule (wrong guess passes turn)')}
-          </div>
+          ${renderTurnBanner(
+            t('법칙 맞추기', 'Rule Guess'),
+            `${esc(curName)}: ${t('정답 법칙을 고르세요 (오답 시 턴 넘김)', 'Pick the secret rule (wrong guess passes turn)')}`,
+            s.lastEvent
+          )}
           <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px;">
             ${s.candidates.map(c => `<button class="btn btn-secondary" style="justify-content:flex-start;text-align:left;" data-rb-cand="${c.id}">${esc(appState.lang==='ko'?c.ko:c.en)}</button>`).join('')}
           </div>
           <button class="btn btn-secondary btn-block" id="rbCancelGuess">${t('돌아가기', 'Back to Testing')}</button>
         ` : `
-          <div style="font-size:.86rem;margin-bottom:8px;">
-            <strong>${esc(curName)}</strong> ${t('차례 — 숫자 3개 테스트:', 'turn — Test a triple:')}
-          </div>
+          ${renderTurnBanner(
+            t('실험 차례', 'Test Turn'),
+            `${esc(curName)}: ${t('숫자 3개를 조합해 테스트하거나 법칙을 맞추세요', 'Test any 3-number triple or guess the rule')}`,
+            s.lastEvent
+          )}
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
             ${[0,1,2].map(i => `
               <div style="display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--bg-card);padding:8px;border-radius:10px;border:1px solid var(--border);">
@@ -2281,9 +2133,10 @@
       </div>
     `;
 
-    el.querySelector('#rbRecap').onclick = () => {
+    const rcp = el.querySelector('#rbRecap');
+    if (rcp) rcp.onclick = () => {
       const last3 = s.log.slice(-3).map(x => `${x.nums.join(' ')} ${x.ok ? t('통과','Pass') : t('실패','Fail')}`).join('. ');
-      speak(last3, last3);
+      speak(last3, last3, true);
     };
     el.querySelectorAll('[data-rb-adj]').forEach(b => {
       b.onclick = () => {
@@ -2298,6 +2151,7 @@
       const [a,b,c] = s.input;
       const ok = s.rule.fn(a,b,c);
       s.log.push({ who: curName, nums: [a,b,c], ok });
+      s.lastEvent = `${esc(curName)} ${t('테스트','tested')} <strong>[ ${a}, ${b}, ${c} ]</strong> → <strong class="${ok?'badge-pass':'badge-fail'}">${ok ? '✓ PASS' : '✕ FAIL'}</strong>`;
       sfx(ok ? 'lock' : 'bad');
       speak(`${a}, ${b}, ${c}. ${ok ? '통과!' : '실패!'}`, `${a}, ${b}, ${c}. ${ok ? 'Pass!' : 'Fail!'}`);
       s.turn = s.turn === 'p1' ? 'p2' : 'p1';
@@ -2316,6 +2170,7 @@
           speak(`정답! ${curName} 승리!`, `Correct! ${curName} wins!`);
         } else {
           sfx('bad');
+          s.lastEvent = `${esc(curName)} ${t('오답! 턴이 넘어갑니다.', 'guessed wrong! Turn passes.')}`;
           speak(`오답! 턴이 넘어갑니다.`, `Wrong! Turn passes.`);
           s.guessing = false;
           s.turn = s.turn === 'p1' ? 'p2' : 'p1';
@@ -2339,9 +2194,8 @@
     gState = {
       p1Chips: 20, p2Chips: 20, pot: 0, round: 0,
       deck: [], p1Hand: [], p2Hand: [], rule: null,
-      phase: 'bet1', // 'bet1', 'draw1', 'draw2', 'bet2', 'showdown', 'over'
-      actor: 'p1', toCall: 0, checked: false,
-      drawSel: [], msg: ''
+      phase: 'bet1', actor: 'p1', toCall: 0, checked: false,
+      drawSel: [], drawLog: [], lastEvent: '', msg: ''
     };
     startDrawHand();
   }
@@ -2360,13 +2214,17 @@
     s.p1Chips -= 1; s.p2Chips -= 1; s.pot = 2;
     s.phase = 'bet1';
     s.actor = s.round % 2 === 1 ? 'p1' : 'p2';
-    s.toCall = 0; s.checked = false; s.drawSel = []; s.msg = '';
+    s.toCall = 0; s.checked = false; s.drawSel = []; s.drawLog = []; s.msg = '';
+    s.lastEvent = `${t('핸드','Hand')} #${s.round} — ${t('앤티 1칩씩 투입 (팟 2)', '1-chip ante posted (Pot: 2)')}`;
     resetPeeks();
   }
   function renderDrawDuel(el) {
     const s = gState;
-    const actName = s.actor === 'p1' ? appState.p1Name : appState.p2Name;
+    const activeActor = (s.phase === 'draw1') ? 'p1' : (s.phase === 'draw2') ? 'p2' : s.actor;
+    const actName = pName(activeActor);
     const actChips = s.actor === 'p1' ? s.p1Chips : s.p2Chips;
+    const oppChips = s.actor === 'p1' ? s.p2Chips : s.p1Chips;
+    const maxBet = Math.min(actChips, oppChips);
 
     el.innerHTML = `
       <div class="panel">
@@ -2375,6 +2233,7 @@
           <span class="pill-tag">Pot: ${s.pot}</span>
           <span>${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Chips}</strong> 🪙</span>
         </div>
+
         ${s.phase === 'over' ? `
           <div class="banner banner-win" style="margin-bottom:10px;">🏆 ${esc(s.p1Chips>0?appState.p1Name:appState.p2Name)} ${t('최종 승리!','Wins!')}</div>
           <button class="btn btn-primary btn-block" id="ddRestart">${t('새 게임','New Match')}</button>
@@ -2382,32 +2241,37 @@
           <div class="banner banner-info" style="margin-bottom:10px;">
             📜 ${t('이번 라운드 족보','Round Rule')}: <strong>${esc(appState.lang==='ko'?s.rule.ko:s.rule.en)}</strong>
           </div>
+
+          ${s.phase !== 'showdown' ? renderTurnBanner(
+            s.phase==='bet1'?t('1단계 · 1차 베팅','Step 1 · Street 1 Bet')
+              : (s.phase==='draw1'||s.phase==='draw2')?t('2단계 · 카드 교체','Step 2 · Draw Phase')
+              : t('3단계 · 최종 베팅','Step 3 · Final Bet'),
+            `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(actName)}${s.toCall>0 && (s.phase==='bet1'||s.phase==='bet2') ? ` (${t('콜 비용','To Call')}: ${s.toCall})` : ''}`,
+            s.lastEvent + (s.drawLog.length ? `<div style="margin-top:4px;color:var(--accent);">🔄 ${s.drawLog.join(' · ')}</div>` : '')
+          ) : ''}
+
           <div style="margin-bottom:12px;">
             ${s.phase === 'showdown'
               ? `<div class="banner banner-win">${s.msg}</div>`
               : renderSecretBoxes(
                   `[ ${s.p1Hand[0]} , ${s.p1Hand[1]} ]`, `당신의 패는 ${s.p1Hand[0]}와 ${s.p1Hand[1]}입니다.`, `Your hand is ${s.p1Hand[0]} and ${s.p1Hand[1]}.`,
-                  `[ ${s.p2Hand[0]} , ${s.p2Hand[1]} ]`, `당신의 패는 ${s.p2Hand[0]}와 ${s.p2Hand[1]}입니다.`, `Your hand is ${s.p2Hand[0]} and ${s.p2Hand[1]}.`
+                  `[ ${s.p2Hand[0]} , ${s.p2Hand[1]} ]`, `당신의 패는 ${s.p2Hand[0]}와 ${s.p2Hand[1]}입니다.`, `Your hand is ${s.p2Hand[0]} and ${s.p2Hand[1]}.`,
+                  activeActor
                 )}
           </div>
+
           ${(s.phase === 'bet1' || s.phase === 'bet2') ? `
-            <div style="font-size:.86rem;margin-bottom:8px;text-align:center;">
-              ${s.phase==='bet1'?t('1차 베팅','Street 1 Bet'):t('최종 베팅','Final Bet')} · <strong style="color:var(--accent)">${esc(actName)}</strong>
-            </div>
             <div class="btn-row">
               ${s.toCall === 0 ? `
                 <button class="btn btn-secondary" id="ddCheck">${t('체크','Check')}</button>
-                <button class="btn btn-primary" data-dd-bet="1">${t('베팅 1','Bet 1')}</button>
-                <button class="btn btn-primary" data-dd-bet="3" ${actChips<3?'disabled':''}>${t('베팅 3','Bet 3')}</button>
+                <button class="btn btn-primary" data-dd-bet="1" ${maxBet<1?'disabled':''}>${t('베팅 1','Bet 1')}</button>
+                <button class="btn btn-primary" data-dd-bet="3" ${maxBet<3?'disabled':''}>${t('베팅 3','Bet 3')}</button>
               ` : `
                 <button class="btn btn-red" id="ddFold">${t('폴드','Fold')}</button>
                 <button class="btn btn-green" id="ddCall">${t('콜','Call')} (${Math.min(s.toCall,actChips)})</button>
               `}
             </div>
           ` : (s.phase === 'draw1' || s.phase === 'draw2') ? `
-            <div style="font-size:.86rem;margin-bottom:8px;text-align:center;">
-              🔄 <strong>${esc(s.phase==='draw1'?appState.p1Name:appState.p2Name)}</strong> ${t('교체할 슬롯 선택 (0~2장):','choose slots to discard & redraw (0–2):')}
-            </div>
             <div class="btn-row" style="margin-bottom:10px;">
               <button class="btn ${s.drawSel.includes(0)?'btn-primary':'btn-secondary'}" data-dd-slot="0">${t('1번 카드 교체','Swap Card 1')}</button>
               <button class="btn ${s.drawSel.includes(1)?'btn-primary':'btn-secondary'}" data-dd-slot="1">${t('2번 카드 교체','Swap Card 2')}</button>
@@ -2423,8 +2287,11 @@
     bindSecretEvents(el, renderGameView);
     function advanceBet() {
       s.toCall = 0; s.checked = false;
-      if (s.phase === 'bet1') { s.phase = 'draw1'; s.drawSel = []; }
-      else {
+      resetPeeks();
+      if (s.phase === 'bet1') {
+        s.phase = 'draw1'; s.drawSel = [];
+        s.lastEvent = t('1차 베팅 완료 → 드로우 시작', 'Street 1 complete → Draw phase');
+      } else {
         const sc1 = s.rule.score(s.p1Hand), sc2 = s.rule.score(s.p2Hand);
         if (sc1 > sc2) { s.p1Chips += s.pot; s.msg = `${esc(appState.p1Name)} [${s.p1Hand}] > ${esc(appState.p2Name)} [${s.p2Hand}] → +${s.pot}`; }
         else if (sc2 > sc1) { s.p2Chips += s.pot; s.msg = `${esc(appState.p2Name)} [${s.p2Hand}] > ${esc(appState.p1Name)} [${s.p1Hand}] → +${s.pot}`; }
@@ -2437,20 +2304,28 @@
     }
 
     const chk = el.querySelector('#ddCheck');
-    if (chk) chk.onclick = () => { sfx('tap'); if (s.checked) advanceBet(); else { s.checked = true; s.actor = s.actor==='p1'?'p2':'p1'; renderGameView(); } };
+    if (chk) chk.onclick = () => {
+      sfx('tap'); resetPeeks();
+      if (s.checked) advanceBet();
+      else { s.lastEvent = `${esc(actName)} ${t('체크함','checked.')}`; s.checked = true; s.actor = s.actor==='p1'?'p2':'p1'; renderGameView(); }
+    };
     el.querySelectorAll('[data-dd-bet]').forEach(b => {
       b.onclick = () => {
-        const amt = Math.min(Number(b.getAttribute('data-dd-bet')), actChips);
+        const amt = Math.min(Number(b.getAttribute('data-dd-bet')), maxBet);
+        if (amt <= 0) return;
         if (s.actor==='p1') s.p1Chips -= amt; else s.p2Chips -= amt;
-        s.pot += amt; s.toCall = amt; s.actor = s.actor==='p1'?'p2':'p1'; sfx('lock'); renderGameView();
+        s.pot += amt; s.toCall = amt;
+        s.lastEvent = `${esc(actName)} ${t('베팅','bet')} <strong>${amt}</strong>.`;
+        s.actor = s.actor==='p1'?'p2':'p1';
+        resetPeeks(); sfx('lock'); renderGameView();
       };
     });
     const fold = el.querySelector('#ddFold');
     if (fold) fold.onclick = () => {
       const w = s.actor==='p1'?'p2':'p1';
       if (w==='p1') s.p1Chips += s.pot; else s.p2Chips += s.pot;
-      s.msg = `${esc(actName)} ${t('폴드!','folded!')} ${esc(w==='p1'?appState.p1Name:appState.p2Name)} +${s.pot}`;
-      s.phase = 'showdown'; sfx('tap'); renderGameView();
+      s.msg = `${esc(actName)} ${t('폴드!','folded!')} ${esc(pName(w))} +${s.pot}`;
+      s.phase = 'showdown'; resetPeeks(); sfx('tap'); renderGameView();
     };
     const call = el.querySelector('#ddCall');
     if (call) call.onclick = () => {
@@ -2472,6 +2347,9 @@
       const hand = s.phase === 'draw1' ? s.p1Hand : s.p2Hand;
       s.drawSel.forEach(idx => { hand[idx] = s.deck.pop(); });
       const who = s.phase === 'draw1' ? appState.p1Name : appState.p2Name;
+      const dTxt = s.drawSel.length === 0 ? `${esc(who)}: ${t('0장(패스)','Stood pat')}` : `${esc(who)}: ${t(`${s.drawSel.length}장 교체`, `Drew ${s.drawSel.length}`)}`;
+      s.drawLog.push(dTxt);
+      s.lastEvent = dTxt;
       speak(`${who}, ${s.drawSel.length}장 교체했습니다.`, `${who} drew ${s.drawSel.length} cards.`);
       sfx('lock');
       if (s.phase === 'draw1') { s.phase = 'draw2'; s.drawSel = []; }
@@ -2489,12 +2367,9 @@
   function initSpectrum() {
     gState = {
       deck: shuffle(SPECTRUMS),
-      round: 1,
-      maxRounds: 8,
-      score: 0,
-      target: randInt(1, 10),
-      guess: null,
-      phase: 'clue' // 'clue', 'reveal', 'over'
+      round: 1, maxRounds: 8, score: 0,
+      target: randInt(1, 10), guess: null,
+      phase: 'clue' // 'clue', 'guess', 'reveal', 'over'
     };
     resetPeeks();
   }
@@ -2532,32 +2407,41 @@
                 <div class="spectrum-pin" style="left:${(s.guess-1)/9*100}%;background:var(--accent);" title="Guess"></div>
               ` : ''}
             </div>
-            <div style="text-align:center;">
-              <button class="mini-link" id="spSpeakSpec">🎧 ${t('스펙트럼 읽어주기', 'Read Spectrum Aloud')}</button>
-            </div>
+            ${!isPeekMode() ? `<div style="text-align:center;"><button class="mini-link" id="spSpeakSpec">🎧 ${t('스펙트럼 읽어주기', 'Read Spectrum Aloud')}</button></div>` : ''}
           </div>
 
           ${s.phase === 'clue' ? `
+            ${renderTurnBanner(
+              t('1단계 · 출제자 힌트', 'Step 1 · Clue-Giver'),
+              `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(giver))}: ${t('목표 숫자 확인 후 단어 힌트를 말하고 아래 버튼을 누르세요', 'Check the target number, say one clue aloud, then lock & pass')}`,
+              ''
+            )}
             <div style="margin-bottom:12px;">
               ${giver === 'p1'
                 ? renderSecretBoxes(
                     `🎯 ${s.target} / 10`, `목표 숫자는 10점 만점에 ${s.target}입니다.`, `Secret target is ${s.target} out of 10.`,
-                    t('추측 대기 중','Guesser'), `스펙트럼은 1번 ${sp[0]}에서 10번 ${sp[1]}입니다.`, `Spectrum: 1 ${sp[2]} to 10 ${sp[3]}.`
+                    t('추측 대기','Waiting'), `스펙트럼은 1번 ${sp[0]}에서 10번 ${sp[1]}입니다.`, `Spectrum: 1 ${sp[2]} to 10 ${sp[3]}.`,
+                    'p1'
                   )
                 : renderSecretBoxes(
-                    t('추측 대기 중','Guesser'), `당신이 추측할 차례입니다.`, `You are guessing this round.`,
-                    `🎯 ${s.target} / 10`, `스펙트럼 ${sp[0]}에서 ${sp[1]}. 목표 숫자는 ${s.target}입니다.`, `Spectrum ${sp[2]} to ${sp[3]}. Target is ${s.target}.`
+                    t('추측 대기','Waiting'), `당신이 추측할 차례입니다.`, `You are guessing this round.`,
+                    `🎯 ${s.target} / 10`, `스펙트럼 ${sp[0]}에서 ${sp[1]}. 목표 숫자는 ${s.target}입니다.`, `Spectrum ${sp[2]} to ${sp[3]}. Target is ${s.target}.`,
+                    'p2'
                   )}
             </div>
-            <div style="font-size:.86rem;margin-bottom:8px;text-align:center;">
-              <strong>${esc(guesser==='p1'?appState.p1Name:appState.p2Name)}</strong> ${t('추측 (1~10):','guess (1–10):')}
-            </div>
+            <button class="btn btn-primary btn-block" id="spToGuess">🔒 ${t('힌트 완료 → 추측자에게 넘기기', 'Clue Given → Hide & Pass to Guesser')}</button>
+          ` : s.phase === 'guess' ? `
+            ${renderTurnBanner(
+              t('2단계 · 추측자 선택', 'Step 2 · Guesser Picks'),
+              `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(guesser))}: ${t('1~10 중 어디일까요?', 'Pick a number from 1 to 10')}`,
+              `🔒 ${t('목표 숫자 숨김 완료', 'Target is safely hidden.')}`
+            )}
             <div class="num-grid">
               ${[1,2,3,4,5,6,7,8,9,10].map(n => `<button class="num-btn" data-sp-guess="${n}">${n}</button>`).join('')}
             </div>
           ` : `
             <div class="banner ${pts>=2?'banner-win':pts===1?'banner-info':'banner-danger'}" style="margin-bottom:10px;">
-              ${t('목표','Target')}: <strong>${s.target}</strong> · ${t('추측','Guess')}: <strong>${s.guess}</strong> → <strong>+${pts}${t('점',' pts')}</strong>
+              ${t('목표','Target')}: <strong>${s.target}</strong> (Green) · ${t('추측','Guess')}: <strong>${s.guess}</strong> (Gold) → <strong>+${pts}${t('점',' pts')}</strong>
             </div>
             <button class="btn btn-primary btn-block" id="spNext">${t('다음 스펙트럼','Next Spectrum')}</button>
           `}
@@ -2567,7 +2451,14 @@
 
     bindSecretEvents(el, renderGameView);
     const spBtn = el.querySelector('#spSpeakSpec');
-    if (spBtn) spBtn.onclick = () => speak(`1번 ${sp[0]}, 10번 ${sp[1]}.`, `1 is ${sp[2]}, 10 is ${sp[3]}.`);
+    if (spBtn) spBtn.onclick = () => speak(`1번 ${sp[0]}, 10번 ${sp[1]}.`, `1 is ${sp[2]}, 10 is ${sp[3]}.`, true);
+    const toG = el.querySelector('#spToGuess');
+    if (toG) toG.onclick = () => {
+      sfx('lock');
+      resetPeeks();
+      s.phase = 'guess';
+      renderGameView();
+    };
     el.querySelectorAll('[data-sp-guess]').forEach(b => {
       b.onclick = () => {
         s.guess = Number(b.getAttribute('data-sp-guess'));
@@ -2591,27 +2482,201 @@
     if (rst) rst.onclick = () => { sfx('tap'); initSpectrum(); renderGameView(); };
   }
 
-  // ==================== ROUTING & RENDERING ====================
+  // ==================== DETAILED RULES & ROUTING ====================
   const GAME_HANDLERS = {
-    'hidden-word': { init: initHiddenWord, render: renderHiddenWord, rulesKo: '숨겨진 단어를 0~100 유사도 점수를 들으며 추리합니다. 대결 레이스 또는 출제자/추리자 모드를 지원합니다.', rulesEn: 'Deduce the hidden word using 0–100 offline semantic similarity scores.' },
-    'clock-sonar': { init: initClockSonar, render: renderClockSonar, rulesKo: '도망자(P1)는 매 턴 1~2칸 이동(제자리 1회). 추적자(P2)는 센서 2개를 놓아 최단 거리를 듣습니다. 8턴 생존 시 P1 승, 거리 0이면 P2 승.', rulesEn: 'Runner moves 1–2 hours; Hunter places 2 sensors and hears exact shortest-arc distances. Survive 8 turns or catch on distance 0.' },
-    'goofspiel': { init: initGoofspiel, render: renderGoofspiel, rulesKo: '1~8 상금 카드에 각자 1~8 패로 비밀 입찰합니다. 큰 숫자가 상금을 가져가며 동점 시 다음 라운드로 이월됩니다.', rulesEn: 'Bid cards 1–8 for each revealed prize card. Highest bid wins; ties carry the prize pot over.' },
-    'one-card': { init: initOneCard, render: renderOneCard, rulesKo: '각자 1~10 비밀 카드를 1장 받고 베팅합니다. 높은 숫자가 이기지만 1은 10을 이깁니다.', rulesEn: 'Each player gets a hidden 1–10 card and bets. Higher card wins, except 1 beats 10.' },
-    'three-lane': { init: initThreeLane, render: renderThreeLane, rulesKo: '3개 전선 중 1곳과 에너지를 비밀로 선택합니다. 같은 전선이면 높은 쪽이 밀고 진 쪽은 절반 환급, 다른 전선이면 둘 다 +1 전진합니다.', rulesEn: 'Pick 1 lane + energy bid. Same lane: higher bid pushes (+2 if margin ≥ 3) and loser gets half refunded. Different lanes: both push +1.' },
-    'blind-split': { init: initBlindSplit, render: renderBlindSplit, rulesKo: 'P1은 상자 A·B, P2는 상자 C·D의 점수만 압니다. 분배자가 4상자를 두 묶음으로 나누면 상대가 한 묶음을 고릅니다.', rulesEn: 'P1 knows Lots A & B; P2 knows C & D. Splitter divides all 4 into two piles; Chooser picks one.' },
-    'double-agent': { init: initDoubleAgent, render: renderDoubleAgent, rulesKo: '각자 안전지대 2곳(+2)과 지뢰 1곳(-3)을 비밀로 갖습니다. 상대가 침투할 때 "지뢰!"라고 경고(블러핑 가능)할 수 있습니다.', rulesEn: 'Each player holds 2 Safehouses (+2) and 1 Mine (-3). Defenders may Warn ("Mine!") as truth or bluff when raided.' },
-    'freq-lock': { init: initFreqLock, render: renderFreqLock, rulesKo: '1~6 중복 없는 3자리 코드 숫자야구 대결! 각자 1회용 시프트(자리 교체)와 스태틱(피드백 가림) 재머를 보유합니다.', rulesEn: 'Race to crack a 3-digit (1–6) code. Each player has one Shift (swap 2 digits) and one Static (mask reply) jammer.' },
-    'rulebreaker': { init: initRulebreaker, render: renderRulebreaker, rulesKo: '앱이 정한 3숫자 법칙을 PASS/FAIL 실험으로 먼저 찾아내세요. 오답 시 턴이 넘어갑니다.', rulesEn: 'Alternate testing 3-number triples to deduce the app\'s hidden boolean rule first.' },
-    'draw-duel': { init: initDrawDuel, render: renderDrawDuel, rulesKo: '매 핸드 족보가 바뀝니다. 1차 베팅 → 0~2장 드로우(장수 공개) → 최종 베팅 후 쇼다운!', rulesEn: 'Rotating win condition each hand. Bet → Draw 0–2 cards (count announced) → Final Bet → Showdown.' },
-    'spectrum': { init: initSpectrum, render: renderSpectrum, rulesKo: '출제자가 1~10 목표 숫자를 보고 단어 힌트를 1개 말하면 상대가 숫자를 맞춥니다 (정확 +3, ±1 +2, ±2 +1).', rulesEn: 'Clue-Giver sees/hears a 1–10 target on a spectrum and gives one clue; Guesser aims for 1–10.' }
+    'hidden-word': {
+      init: initHiddenWord, render: renderHiddenWord,
+      rulesEn: [
+        'Goal: Find the hidden secret word using 0–100 semantic similarity scores.',
+        'Race Mode: The app picks a secret word. Players alternate guessing words; first to hit 100 wins.',
+        'Setter vs Solver Mode: Player A sees the secret word and Player B tries to deduce it.',
+        'Tip: Use Category Hint if you get stuck.'
+      ],
+      rulesKo: [
+        '목표: 0~100 의미 유사도 점수를 보고 숨겨진 단어를 맞히세요.',
+        '대결 레이스: 앱이 정답을 정하고 두 사람이 번갈아 추측해 먼저 100점을 찾으면 승리합니다.',
+        '출제자 vs 추리자: P1이 정답을 알고, P2가 단어를 추리합니다.',
+        '막힐 때는 카테고리 힌트 버튼을 사용할 수 있습니다.'
+      ]
+    },
+    'clock-sonar': {
+      init: initClockSonar, render: renderClockSonar,
+      rulesEn: [
+        'Roles: Player A is the Runner hiding on hours 1–12; Player B is the Hunter.',
+        'Step 1: Each round, the Runner moves 1 or 2 hours clockwise/counterclockwise (and may stay put once per game).',
+        'Step 2: The Hunter places 2 sonar sensors and learns the exact shortest-arc distance (0–6) from each sensor to the Runner.',
+        'Winning: Distance 0 catches the Runner immediately (Hunter wins). Survive all 8 rounds for the Runner to win.'
+      ],
+      rulesKo: [
+        '역할: P1은 1~12 시계판에 숨는 도망자, P2는 추적자입니다.',
+        '1단계: 도망자는 매 라운드 1~2칸 이동합니다 (게임당 1회 제자리 유지 가능).',
+        '2단계: 추적자는 소나 센서 2개를 놓고 각 센서에서 도망자까지의 최단 거리(0~6)를 확인합니다.',
+        '승리: 거리 0이 나오면 즉시 포획(추적자 승), 8라운드 생존 시 도망자 승리!'
+      ]
+    },
+    'goofspiel': {
+      init: initGoofspiel, render: renderGoofspiel,
+      rulesEn: [
+        'Setup: Prize cards 1–8 are shuffled and revealed one per round. Both players hold bidding cards 1–8.',
+        'Turn: Player A secretly locks a bid card, then Player B selects a bid card. Both reveal simultaneously.',
+        'Scoring: The higher bid wins the prize pot. Ties carry the pot over to the next round!',
+        'Winning: Highest total score after 8 rounds wins.'
+      ],
+      rulesKo: [
+        '준비: 1~8 상금 카드가 매 라운드 1장씩 공개되며, 두 사람은 각자 1~8 입찰 카드를 가집니다.',
+        '진행: P1이 먼저 비밀 입찰을 잠그면 P2가 카드를 내고 동시에 공개합니다.',
+        '점수: 더 큰 숫자를 낸 쪽이 상금을 획득하며, 동점 시 상금이 다음 라운드로 이월됩니다.',
+        '승리: 8라운드 종료 후 총점이 높은 쪽이 승리합니다.'
+      ]
+    },
+    'one-card': {
+      init: initOneCard, render: renderOneCard,
+      rulesEn: [
+        'Setup: Both start with 15 chips and ante 1 chip per hand. Each player gets 1 hidden card (1–10).',
+        'Betting: Alternate Check, Bet (1–3), Fold, Call, or Raise.',
+        'Showdown: Higher card wins the pot — EXCEPT 1 beats 10!',
+        'Winning: First player to win all opponent chips wins the match.'
+      ],
+      rulesKo: [
+        '준비: 각자 15칩으로 시작해 매 핸드 1칩씩 앤티를 내고 1~10 비밀 카드 1장을 받습니다.',
+        '베팅: 체크, 베팅(1~3), 폴드, 콜, 레이즈로 심리전을 펼칩니다.',
+        '쇼다운: 높은 숫자가 이기지만, 예외적으로 1은 10을 이깁니다!',
+        '승리: 상대 칩을 모두 가져오면 승리합니다.'
+      ]
+    },
+    'three-lane': {
+      init: initThreeLane, render: renderThreeLane,
+      rulesEn: [
+        'Goal: Push 2 of 3 lanes (Left, Center, Right) to ±3, or lead more lanes after 6 rounds.',
+        'Turn: Both players start with 20 Energy. Secretly commit 1 lane + an energy bid (0–8).',
+        'Same Lane: Higher bid pushes +1 (+2 if winning by 3+); the loser gets half their bid refunded.',
+        'Different Lanes: Both players push their chosen lane +1 uncontested—even with a 0 or 1 bid!'
+      ],
+      rulesKo: [
+        '목표: 3개 전선(좌/중/우) 중 2곳을 ±3까지 밀거나 6라운드 후 더 많은 전선에서 앞서면 승리합니다.',
+        '진행: 각자 20 에너지로 시작해 매 라운드 1개 전선과 에너지(0~8)를 비밀로 잠급니다.',
+        '같은 전선: 높은 입찰이 +1 전진(3 이상 차이면 +2), 진 쪽은 입찰의 절반을 환급받습니다.',
+        '다른 전선: 입찰 크기와 무관하게 둘 다 선택한 전선에서 +1 전진합니다!'
+      ]
+    },
+    'blind-split': {
+      init: initBlindSplit, render: renderBlindSplit,
+      rulesEn: [
+        'Asymmetric Info: Each round has 4 lots (A, B, C, D) worth 1–9 points. P1 knows A & B; P2 knows C & D.',
+        'Step 1 (Splitter): Divide all 4 lots into Pile 1 and Pile 2 (each pile must have 1–3 lots).',
+        'Step 2 (Chooser): Pick which pile to take; the Splitter gets the remaining pile.',
+        'Winning: Roles alternate over 6 rounds; highest total score wins.'
+      ],
+      rulesKo: [
+        '정보 비대칭: 매 라운드 A·B·C·D 상자(1~9점) 중 P1은 A·B, P2는 C·D의 점수만 압니다.',
+        '1단계(분배자): 4개 상자를 묶음 1과 묶음 2로 나눕니다(각 1~3개).',
+        '2단계(선택자): 원하는 묶음을 선택해 가져가고, 남은 묶음은 분배자가 가집니다.',
+        '승리: 6라운드 동안 역할을 번갈아 진행해 총점이 높은 쪽이 승리합니다.'
+      ]
+    },
+    'double-agent': {
+      init: initDoubleAgent, render: renderDoubleAgent,
+      rulesEn: [
+        'Setup: Across 9 locations, each player secretly holds 2 Safehouses (+2) and 1 Mine (-3).',
+        'Step 1: Raider picks an unraided location to enter.',
+        'Step 2: Defender may Pass (reveal actual value: +2 enemy safehouse, +1 neutral, -3 enemy mine) or Warn ("Mine!") as truth or bluff.',
+        'Step 3: If warned, Raider may Back Off (Defender +1) or Call Bluff (real mine = -3; bluff = Raider +3). Ends after 6 raids.'
+      ],
+      rulesKo: [
+        '준비: 9개 거점 중 각자 안전지대 2곳(+2점)과 지뢰 1곳(-3점)을 비밀로 배정받습니다.',
+        '1단계: 침투자가 거점 1곳을 선택합니다.',
+        '2단계: 수비자는 패스(실제 결과 적용) 또는 "내 지뢰야!" 경고(진실/블러핑 가능)를 선택합니다.',
+        '3단계: 경고 시 침투자는 후퇴(수비자 +1) 또는 강행(진짜 지뢰 -3, 블러핑 간파 +3)을 결정합니다. 총 6회 침투 후 종료.'
+      ]
+    },
+    'freq-lock': {
+      init: initFreqLock, render: renderFreqLock,
+      rulesEn: [
+        'Setup: Each player has a secret 3-digit code (digits 1–6, no repeats).',
+        'Turn: Probe your opponent\'s code to get Strikes (right digit & spot) and Balls (right digit, wrong spot).',
+        'Jammers (1 use each): Shift swaps 2 digits of your own code (announced publicly); Static hides Strikes/Balls on the next probe against you, showing only total matches.',
+        'Winning: First player to score 3 Strikes wins.'
+      ],
+      rulesKo: [
+        '준비: 각자 1~6 중복 없는 3자리 비밀 코드를 받습니다.',
+        '진행: 번갈아 상대 코드를 추리해 스트라이크(자리+숫자 일치)와 볼(숫자만 일치)을 듣습니다.',
+        '재머(각 1회): 시프트는 내 코드 2자리를 교체(공개 알림), 스태틱은 다음 상대 스캔의 스트라이크/볼 구분을 숨깁니다.',
+        '승리: 먼저 3스트라이크를 달성하면 승리합니다.'
+      ]
+    },
+    'rulebreaker': {
+      init: initRulebreaker, render: renderRulebreaker,
+      rulesEn: [
+        'Goal: Be the first to deduce the app\'s hidden boolean rule for 3-number triples (1–9).',
+        'Turn: Either test any 3-number triple to see if it PASSES or FAILS the hidden rule, OR tap Guess Rule to pick from 6 candidates.',
+        'Penalty: A wrong rule guess passes your turn to your opponent.'
+      ],
+      rulesKo: [
+        '목표: 앱이 숨긴 3숫자(1~9) 법칙을 먼저 찾아내세요.',
+        '진행: 내 턴에 숫자 3개를 테스트해 PASS/FAIL을 확인하거나, 법칙 맞추기로 6개 후보 중 정답을 고릅니다.',
+        '페널티: 오답을 고르면 즉시 상대에게 턴이 넘어갑니다.'
+      ]
+    },
+    'draw-duel': {
+      init: initDrawDuel, render: renderDrawDuel,
+      rulesEn: [
+        'Setup: Both start with 20 chips (1-chip ante). Each player receives 2 hidden cards (1–10), and a public Round Rule sets the win condition.',
+        'Street 1: Check/Bet/Call/Fold.',
+        'Draw Phase: Each player swaps 0, 1, or 2 cards (the number of cards swapped is announced publicly!).',
+        'Street 2 & Showdown: Final betting round, then best hand under the Round Rule wins the pot.'
+      ],
+      rulesKo: [
+        '준비: 각자 20칩으로 시작해 1~10 비밀 카드 2장을 받고, 매 라운드 공개되는 족보 규칙으로 승부합니다.',
+        '1차 베팅: 체크/베팅/콜/폴드.',
+        '드로우: 각자 0~2장을 교체합니다(교체 장수는 공개됩니다!).',
+        '최종 베팅 후 쇼다운에서 라운드 족보에 맞는 승자가 팟을 가져갑니다.'
+      ]
+    },
+    'spectrum': {
+      init: initSpectrum, render: renderSpectrum,
+      rulesEn: [
+        'Setup: A bipolar spectrum (1 to 10) is shown. Players alternate as Clue-Giver and Guesser over 8 rounds.',
+        'Step 1: Clue-Giver checks the secret target (1–10), says one word/phrase clue aloud, then taps Hide & Pass.',
+        'Step 2: Guesser picks 1–10. Scoring: Exact = +3, off by 1 = +2, off by 2 = +1.'
+      ],
+      rulesKo: [
+        '준비: 1~10 양극 스펙트럼이 주어지며 8라운드 동안 출제자와 추측자를 번갈아 맡습니다.',
+        '1단계: 출제자가 비밀 목표 숫자(1~10)를 확인하고 단어 힌트 1개를 말한 뒤 넘기기 버튼을 누릅니다.',
+        '2단계: 추측자가 1~10을 고릅니다. 정확 +3점, ±1 차이 +2점, ±2 차이 +1점!'
+      ]
+    }
   };
 
-  let showRulesPanel = false;
+  function openRulesModal() {
+    const id = appState.activeGame;
+    if (!id) return;
+    const meta = GAMES.find(g => g.id === id);
+    const handler = GAME_HANDLERS[id];
+    const titleEl = document.getElementById('rulesModalTitle');
+    const listEl = document.getElementById('rulesModalList');
+    const tipEl = document.getElementById('rulesModalModeTip');
+    const okBtn = document.getElementById('okRulesBtn');
+
+    titleEl.textContent = `${meta.emoji} ${appState.lang === 'ko' ? meta.titleKo : meta.titleEn} — ${t('게임 규칙', 'How to Play')}`;
+    const bullets = appState.lang === 'ko' ? handler.rulesKo : handler.rulesEn;
+    listEl.innerHTML = bullets.map(line => `<li>${esc(line)}</li>`).join('');
+
+    const modeTip = appState.ioMode === 'vv'
+      ? t('현재 모드 (Peek · 화면/화면): 소리 없이 플레이합니다. 매 턴마다 비밀 정보가 자동 숨김 처리되니 화면 상단 안내에 따라 폰을 넘기며 진행하세요.',
+          'Current Mode (Peek · Visual/Visual): No audio needed. Secrets auto-hide on every turn change—follow the gold turn banner to pass the phone.')
+      : appState.ioMode === 'va'
+      ? t('현재 모드 (Asym · 화면/이어폰): P1은 화면을 보고, P2는 이어폰으로 비밀 정보와 진행 음성을 듣습니다.',
+          'Current Mode (Asym · Screen/Earbud): Player 1 reads the screen while Player 2 listens via a single earbud.')
+      : t('현재 모드 (Audio · 이어폰/이어폰): 두 사람 모두 이어폰 음성으로만 비밀 정보를 확인합니다.',
+          'Current Mode (Audio · Both Earbud): Both players receive secret info strictly via earbud TTS.');
+    tipEl.innerHTML = `<strong>${t('플레이 모드 안내', 'Play Mode Tip')}:</strong> ${esc(modeTip)}`;
+    okBtn.textContent = t('확인', 'Got it');
+    document.getElementById('rulesModal').classList.remove('hidden');
+  }
 
   function openGame(id) {
     sfx('tap');
     appState.activeGame = id;
-    showRulesPanel = false;
     GAME_HANDLERS[id].init();
     renderMain();
     window.scrollTo(0, 0);
@@ -2676,17 +2741,16 @@
         <div class="game-header">
           <div class="game-header-left">
             <button class="back-btn" id="backLobbyBtn">← ${t('목록','Lobby')}</button>
-            <strong style="font-size:1rem;">${meta.emoji} ${appState.lang==='ko'?esc(meta.titleKo):esc(meta.titleEn)}</strong>
+            <strong style="font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${meta.emoji} ${appState.lang==='ko'?esc(meta.titleKo):esc(meta.titleEn)}</strong>
           </div>
           <button class="icon-btn" id="toggleRulesBtn">❓ ${t('규칙','Rules')}</button>
         </div>
-        ${showRulesPanel ? `<div class="rules-box"><strong>${t('게임 규칙','How to Play')}:</strong> ${esc(appState.lang==='ko'?handler.rulesKo:handler.rulesEn)}</div>` : ''}
         <div id="gameMount"></div>
       </div>
     `;
 
     main.querySelector('#backLobbyBtn').onclick = () => { sfx('tap'); appState.activeGame = null; renderMain(); };
-    main.querySelector('#toggleRulesBtn').onclick = () => { sfx('tap'); showRulesPanel = !showRulesPanel; renderGameView(); };
+    main.querySelector('#toggleRulesBtn').onclick = () => { sfx('tap'); openRulesModal(); };
     handler.render(main.querySelector('#gameMount'));
   }
 
@@ -2733,7 +2797,15 @@
     };
   });
 
-  // Settings modal
+  // Rules Modal Listeners
+  const rulesModal = document.getElementById('rulesModal');
+  document.getElementById('closeRulesBtn').onclick = () => rulesModal.classList.add('hidden');
+  document.getElementById('okRulesBtn').onclick = () => rulesModal.classList.add('hidden');
+  rulesModal.addEventListener('click', (e) => {
+    if (e.target === rulesModal) rulesModal.classList.add('hidden');
+  });
+
+  // Settings Modal Listeners
   const modal = document.getElementById('settingsModal');
   document.getElementById('settingsBtn').onclick = () => {
     sfx('tap');
@@ -2744,12 +2816,15 @@
     modal.classList.remove('hidden');
   };
   document.getElementById('closeSettingsBtn').onclick = () => modal.classList.add('hidden');
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.classList.add('hidden');
+  });
   document.getElementById('ttsRateSlider').oninput = (e) => {
     document.getElementById('ttsRateVal').textContent = Number(e.target.value).toFixed(2) + 'x';
   };
   document.getElementById('testTtsBtn').onclick = () => {
     appState.ttsRate = Number(document.getElementById('ttsRateSlider').value);
-    speak('이어폰 오디오 테스트입니다. 잘 들리시나요?', 'Earbud audio test. Can you hear this clearly?');
+    speak('이어폰 오디오 테스트입니다. 잘 들리시나요?', 'Earbud audio test. Can you hear this clearly?', true);
   };
   document.getElementById('saveSettingsBtn').onclick = () => {
     appState.p1Name = document.getElementById('p1NameInput').value.trim() || 'Player A';
