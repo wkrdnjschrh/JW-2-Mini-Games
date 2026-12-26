@@ -694,7 +694,7 @@
     { id: 'freq-lock', emoji: '📡', cat: 'deduction', titleKo: '주파수 추적', titleEn: 'Frequency Lock', subKo: '3자리 숫자야구 대결 + 재머 방해 스킬', subEn: 'Competitive 3-digit Mastermind with Jammers', badge: 'Deduction' },
     { id: 'rulebreaker', emoji: '🧠', cat: 'deduction', titleKo: '규칙의 신', titleEn: 'Rulebreaker', subKo: '3개 숫자로 숨겨진 법칙을 먼저 찾는 귀납 추리', subEn: 'Symmetric Zendo-style inductive rule race', badge: 'Logic' },
     { id: 'draw-duel', emoji: '♠️', cat: 'bluff', titleKo: '변칙 드로우 듀얼', titleEn: 'Rotating-Rule Draw', subKo: '매 라운드 바뀌는 족보 + 2장 드로우 블러핑', subEn: '2-card multi-street draw bluff with rotating win rules', badge: 'Bluff' },
-    { id: 'spectrum', emoji: '🌈', cat: 'word', titleKo: '스펙트럼 듀얼', titleEn: 'Spectrum Duel', subKo: '1~10 감각 스펙트럼 연상 퀴즈 (웨이브렝스)', subEn: '1–10 Wavelength-style word association', badge: 'Word' }
+    { id: 'spectrum', emoji: '🌈', cat: 'word', titleKo: '스펙트럼', titleEn: 'Spectrum', subKo: '1~10 협동 감각 스펙트럼 퀴즈 (120개 주제)', subEn: 'Co-op 1–10 Wavelength-style word sync (120 scales)', badge: 'Co-op' }
   ];
 
   // ==================== DATA: HIDDEN WORD ====================
@@ -786,7 +786,7 @@
     return Math.min(97, Math.max(2, Math.round(cos * 78 + catBonus)));
   }
 
-  // ==================== DATA: SPECTRUM DUEL ====================
+  // ==================== DATA: SPECTRUM (120 SCALES) ====================
   const SPECTRUMS = [
     ['싸구려', '고급', 'Cheap', 'Luxurious'],
     ['무해함', '치명적', 'Harmless', 'Deadly'],
@@ -795,14 +795,14 @@
     ['가벼움', '무거움', 'Light', 'Heavy'],
     ['과소평가됨', '과대평가됨', 'Underrated', 'Overrated'],
     ['필수품', '사치품', 'Essential', 'Luxury'],
-    ['아침에 어울림', '새벽에 어울림', 'Morning Vibe', '3AM Vibe'],
+    ['아침에 어울림', '새벽 3시 감성', 'Morning Vibe', '3AM Vibe'],
     ['귀여움', '무서움', 'Cute', 'Scary'],
     ['지루함', '짜릿함', 'Boring', 'Thrilling'],
-    ['건강함', '몸에 나쁨', 'Healthy', 'Unhealthy'],
-    ['차가움', '뜨거움', 'Freezing', 'Boiling'],
+    ['건강식', '몸에 해로움', 'Healthy', 'Unhealthy'],
+    ['얼음장 같음', '펄펄 끓음', 'Freezing', 'Boiling'],
     ['단순함', '복잡함', 'Simple', 'Complex'],
     ['흔함', '희귀함', 'Common', 'Rare'],
-    ['짧은 유행', '영원한 클래식', 'Fad', 'Timeless Classic'],
+    ['짧은 유행', '영원한 클래식', 'Short Fad', 'Timeless Classic'],
     ['혼자 하기 좋음', '여럿이 하기 좋음', 'Solo Activity', 'Group Activity'],
     ['실용적', '감성적', 'Practical', 'Sentimental'],
     ['느림', '빠름', 'Slow', 'Fast'],
@@ -810,14 +810,104 @@
     ['어린이 취향', '어른 취향', 'For Kids', 'For Adults'],
     ['휴양지 느낌', '대도시 느낌', 'Resort Vibe', 'Big City Vibe'],
     ['운빨', '실력빨', 'Pure Luck', 'Pure Skill'],
-    ['착한 악당', '진짜 악당', 'Lovable Villain', 'Pure Evil'],
-    ['안 먹어도 됨', '없으면 못 삼', 'Skip Forever', 'Cannot Live Without'],
-    ['좋은 선물', '최악의 선물', 'Great Gift', 'Terrible Gift'],
-    ['작음', '거대함', 'Tiny', 'Massive'],
-    ['냄새 좋음', '냄새 최악', 'Smells Amazing', 'Smells Awful'],
+    ['미워할 수 없는 악당', '순수 악', 'Lovable Villain', 'Pure Evil'],
+    ['평생 안 먹어도 됨', '없으면 못 삼', 'Skip Forever', 'Cannot Live Without'],
+    ['최악의 선물', '최고의 선물', 'Terrible Gift', 'Great Gift'],
+    ['아주 작음', '거대함', 'Tiny', 'Massive'],
+    ['냄새 최악', '냄새 최고', 'Smells Awful', 'Smells Amazing'],
     ['합법 같지만 불법', '불법 같지만 합법', 'Feels Legal', 'Feels Illegal'],
     ['안전함', '위험함', 'Safe', 'Risky'],
-    ['평범한 이름', '멋진 이름', 'Plain Name', 'Cool Name']
+    ['평범한 이름', '멋진 이름', 'Plain Name', 'Cool Name'],
+    ['건조함', '축축함', 'Dry', 'Wet'],
+    ['지저분함', '깔끔함', 'Messy', 'Spotless'],
+    ['달콤함', '매콤함', 'Sweet', 'Spicy'],
+    ['싱거움', '자극적임', 'Bland', 'Intense'],
+    ['아침 식사', '야식', 'Breakfast Food', 'Late-Night Snack'],
+    ['집밥 느낌', '외식 느낌', 'Homemade', 'Restaurant-Only'],
+    ['싸구려 간식', '미슐랭 요리', 'Junk Food', 'Fine Dining'],
+    ['여름 느낌', '겨울 느낌', 'Summer Vibe', 'Winter Vibe'],
+    ['실내 활동', '야외 활동', 'Indoor', 'Outdoor'],
+    ['시골 감성', '도시 감성', 'Rural', 'Urban'],
+    ['현지인 맛집', '관광객 함정', 'Local Gem', 'Tourist Trap'],
+    ['당일치기', '한 달 살기', 'Day Trip', 'Month-Long Stay'],
+    ['배낭여행', '호캉스', 'Backpacking', 'Luxury Resort'],
+    ['가성비', '플렉스', 'Budget-Friendly', 'Splurge'],
+    ['단거리용', '장거리용', 'Short Haul', 'Long Haul'],
+    ['잠이 옴', '잠이 확 깸', 'Puts You to Sleep', 'Wakes You Up'],
+    ['스트레스 쌓임', '힐링됨', 'Stressful', 'Relaxing'],
+    ['시간 낭비', '생산적임', 'Waste of Time', 'Productive'],
+    ['배우기 쉬움', '마스터하기 어려움', 'Easy to Learn', 'Hard to Master'],
+    ['초보자용', '고인물용', 'Beginner', 'Expert-Only'],
+    ['일시적', '영구적', 'Temporary', 'Permanent'],
+    ['예측 가능함', '예측 불가능함', 'Predictable', 'Unpredictable'],
+    ['논리적', '직관적', 'Logical', 'Intuitive'],
+    ['이과 감성', '문과 감성', 'STEM', 'Humanities'],
+    ['사실', '의견', 'Fact', 'Opinion'],
+    ['현실적', '판타지', 'Realistic', 'Fantasy'],
+    ['역사적', '현대적', 'Historical', 'Modern'],
+    ['유명함', '무명', 'Famous', 'Obscure'],
+    ['대중적', '매니악함', 'Mainstream', 'Niche'],
+    ['진지함', '우스꽝스러움', 'Serious', 'Ridiculous'],
+    ['슬픔', '행복함', 'Sad', 'Joyful'],
+    ['어색함', '자연스러움', 'Awkward', 'Natural'],
+    ['부끄러움', '자랑스러움', 'Embarrassing', 'Proud'],
+    ['예의 바름', '무례함', 'Polite', 'Rude'],
+    ['내향적', '외향적', 'Introverted', 'Extroverted'],
+    ['계획형 (J)', '즉흥형 (P)', 'Strict Planner', 'Spontaneous'],
+    ['완벽주의', '대충주의', 'Perfectionist', 'Wing It'],
+    ['낙관적', '비관적', 'Optimistic', 'Pessimistic'],
+    ['용감함', '겁쟁이', 'Brave', 'Cowardly'],
+    ['겸손함', '허세 가득', 'Humble', 'Show-Off'],
+    ['천재적', '바보 같음', 'Genius', 'Foolish'],
+    ['신뢰감 있음', '수상함', 'Trustworthy', 'Suspicious'],
+    ['친근함', '위압적임', 'Approachable', 'Intimidating'],
+    ['유치함', '성숙함', 'Childish', 'Mature'],
+    ['촌스러움', '세련됨', 'Tacky', 'Stylish'],
+    ['캐주얼', '포멀', 'Casual', 'Formal'],
+    ['미니멀', '화려함', 'Minimalist', 'Extravagant'],
+    ['투박함', '정교함', 'Clunky', 'Sleek'],
+    ['약함', '튼튼함', 'Fragile', 'Indestructible'],
+    ['일회용', '평생템', 'Disposable', 'Buy-It-For-Life'],
+    ['없어도 됨', '삶의 질 수직상승', 'Unnecessary', 'Life-Changing'],
+    ['돈 아까움', '돈값 함', 'Rip-Off', 'Worth Every Penny'],
+    ['작은 사치', '큰 결심', 'Small Treat', 'Major Purchase'],
+    ['사기 쉬움', '구하기 어려움', 'Easy to Buy', 'Hard to Find'],
+    ['비밀로 해야 함', '자랑하고 싶음', 'Keep Secret', 'Brag About'],
+    ['혼자 알기 아까움', '나만 알고 싶음', 'Share Widely', 'Gatekeep'],
+    ['첫인상 좋음', '볼수록 매력', 'Great First Impression', 'Grows on You'],
+    ['초반이 재밌음', '결말이 미침', 'Strong Start', 'Great Ending'],
+    ['킬링타임용', '인생작', 'Guilty Pleasure', 'Masterpiece'],
+    ['한 번 보면 충분', 'N회차 필수', 'Watch Once', 'Endlessly Replayable'],
+    ['배경음악용', '집중 감상용', 'Background Noise', 'Full Attention'],
+    ['슬로우 템포', '하이 텐션', 'Chill', 'High Energy'],
+    ['가족과 함께', '연인과 함께', 'Family-Friendly', 'Date Night'],
+    ['첫 데이트용', '오래된 커플용', 'First Date', 'Long-Term Couple'],
+    ['직장 동료와', '절친과', 'Coworker Topic', 'Best-Friend Topic'],
+    ['소소한 행복', '인생 대사건', 'Small Win', 'Life Milestone'],
+    ['일상적', '비현실적', 'Everyday', 'Surreal'],
+    ['자연산', '인공적', 'Natural', 'Artificial'],
+    ['친환경', '환경 파괴', 'Eco-Friendly', 'Polluting'],
+    ['동물원 동물', '반려동물', 'Wild Animal', 'House Pet'],
+    ['느긋한 동물', '사나운 동물', 'Docile', 'Fierce'],
+    ['주인공 재질', '조연 재질', 'Main Character', 'Side Character'],
+    ['영웅', '악당', 'Hero', 'Villain'],
+    ['초능력 같음', '기본 소양', 'Superpower', 'Basic Skill'],
+    ['운명', '우연', 'Destiny', 'Coincidence'],
+    ['기억에 안 남음', '평생 기억남', 'Forgettable', 'Unforgettable'],
+    ['기다리기 지루함', '기다림도 즐거움', 'Hated Wait', 'Worth the Wait'],
+    ['금방 질림', '중독성 강함', 'Gets Old Fast', 'Addictive'],
+    ['호불호 갈림', '만장일치 호감', 'Polarizing', 'Universally Loved'],
+    ['과거로 가고 싶음', '미래로 가고 싶음', 'Nostalgic Past', 'Distant Future'],
+    ['월요일 느낌', '금요일 밤 느낌', 'Monday Morning', 'Friday Night'],
+    ['시험 전날', '종강 직후', 'Night Before Exam', 'Right After Finals'],
+    ['공항 출발 전', '집에 도착했을 때', 'Airport Departure', 'Back Home'],
+    ['창가 자리', '복도 자리', 'Window Seat', 'Aisle Seat'],
+    ['아이스 음료', '뜨거운 음료', 'Iced Drink', 'Hot Drink'],
+    ['바삭함', '쫄깃함', 'Crispy', 'Chewy'],
+    ['한 입 거리', '배 터짐', 'Bite-Sized', 'Food Coma'],
+    ['손으로 먹기', '포크와 나이프', 'Finger Food', 'Fork & Knife'],
+    ['초고속 결단', '밤새 고민', 'Snap Decision', 'Overthink Forever'],
+    ['작은 실수', '돌이킬 수 없음', 'Minor Slip', 'Point of No Return']
   ];
 
   // ==================== DATA: RULEBREAKER RULES ====================
@@ -2483,10 +2573,25 @@
     if (rst) rst.onclick = () => { sfx('tap'); initDrawDuel(); renderGameView(); };
   }
 
-  // ---------- 11. SPECTRUM DUEL ----------
+  // ---------- 11. SPECTRUM (CO-OP) ----------
+  const SPECTRUM_DECK_KEY = 'jw2_spectrum_deck_v1';
+  function drawSpectrumBatch(count) {
+    let pool = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(SPECTRUM_DECK_KEY) || '[]');
+      if (Array.isArray(saved)) pool = saved.filter(i => Number.isInteger(i) && i >= 0 && i < SPECTRUMS.length);
+    } catch (e) {}
+    const batch = [];
+    while (batch.length < count) {
+      if (pool.length === 0) pool = shuffle(SPECTRUMS.map((_, i) => i));
+      batch.push(pool.pop());
+    }
+    try { localStorage.setItem(SPECTRUM_DECK_KEY, JSON.stringify(pool)); } catch (e) {}
+    return batch.map(i => SPECTRUMS[i]);
+  }
   function initSpectrum() {
     gState = {
-      deck: shuffle(SPECTRUMS),
+      deck: drawSpectrumBatch(8),
       round: 1, maxRounds: 8, score: 0,
       target: randInt(1, 10), guess: null,
       phase: 'clue' // 'clue', 'guess', 'reveal', 'over'
@@ -2502,76 +2607,87 @@
     const guesser = giver === 'p1' ? 'p2' : 'p1';
     const diff = s.guess !== null ? Math.abs(s.guess - s.target) : null;
     const pts = diff === 0 ? 3 : diff === 1 ? 2 : diff === 2 ? 1 : 0;
+    const mode = appState.ioMode;
+    const giverUsesAudio = mode === 'aa' || (mode === 'va' && giver === 'p2');
+    const targetVisible = s.phase === 'reveal' || (s.phase === 'clue' && ((mode === 'va' && giver === 'p1') || (mode === 'vv' && peekState[giver])));
 
     el.innerHTML = `
       <div class="panel">
         <div class="stat-row" style="margin-bottom:10px;">
           <span class="pill-tag">R${s.round}/${s.maxRounds}</span>
-          <span>${t('합산 점수','Team Score')}: <strong style="color:var(--accent);font-size:1.05rem;">${s.score}</strong> / ${s.maxRounds*3}</span>
+          <span>${t('팀 점수','Team Score')}: <strong style="color:var(--accent);font-size:1.05rem;">${s.score}</strong> / ${s.maxRounds*3}</span>
         </div>
 
         ${s.phase === 'over' ? `
           <div class="banner banner-win" style="margin-bottom:10px;">
-            🌈 ${t('최종 점수','Final Score')}: <strong>${s.score} / ${s.maxRounds*3}</strong>
+            🌈 ${t('최종 팀 점수','Final Team Score')}: <strong>${s.score} / ${s.maxRounds*3}</strong>
           </div>
-          <button class="btn btn-primary btn-block" id="spRestart">${t('새 세션 시작','Play Again')}</button>
+          <button class="btn btn-primary btn-block" id="spRestart">${t('새 8라운드 시작','New 8 Rounds')}</button>
         ` : `
           <div class="panel" style="background:var(--bg-card);margin-bottom:12px;">
-            <div class="stat-row" style="font-weight:800;font-size:.98rem;">
+            <div class="stat-row" style="font-weight:800;font-size:.96rem;">
               <span style="color:var(--blue)">1 · ${esc(leftLbl)}</span>
               <span style="color:var(--red)">${esc(rightLbl)} · 10</span>
             </div>
             <div class="spectrum-bar">
-              ${s.phase === 'reveal' ? `
-                <div class="spectrum-pin" style="left:${(s.target-1)/9*100}%;background:var(--green);" title="Target"></div>
-                <div class="spectrum-pin" style="left:${(s.guess-1)/9*100}%;background:var(--accent);" title="Guess"></div>
-              ` : ''}
+              ${targetVisible ? `<div class="spectrum-pin" style="left:${(s.target-1)/9*100}%;background:var(--green);" title="Target"></div>` : ''}
+              ${s.phase === 'reveal' ? `<div class="spectrum-pin" style="left:${(s.guess-1)/9*100}%;background:var(--accent);" title="Guess"></div>` : ''}
             </div>
-            ${!isPeekMode() ? `<div style="text-align:center;"><button class="mini-link" id="spSpeakSpec">🎧 ${t('스펙트럼 읽어주기', 'Read Spectrum Aloud')}</button></div>` : ''}
+            <div class="stat-row" style="font-size:.74rem;color:var(--text-muted);">
+              <span>1</span>
+              ${!isPeekMode() ? `<button class="mini-link" id="spSpeakSpec" style="padding:0;">🎧 ${t('주제 읽기','Read Scale')}</button>` : '<span>5 · 6</span>'}
+              <span>10</span>
+            </div>
           </div>
 
           ${s.phase === 'clue' ? `
-            ${renderTurnBanner(
-              t('1단계 · 출제자 힌트', 'Step 1 · Clue-Giver'),
-              `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(giver))}: ${t('목표 숫자 확인 후 단어 힌트를 말하고 아래 버튼을 누르세요', 'Check the target number, say one clue aloud, then lock & pass')}`,
-              ''
-            )}
-            <div style="margin-bottom:12px;">
-              ${giver === 'p1'
-                ? renderSecretBoxes(
-                    `🎯 ${s.target} / 10`, `목표 숫자는 10점 만점에 ${s.target}입니다.`, `Secret target is ${s.target} out of 10.`,
-                    t('추측 대기','Waiting'), `스펙트럼은 1번 ${sp[0]}에서 10번 ${sp[1]}입니다.`, `Spectrum: 1 ${sp[2]} to 10 ${sp[3]}.`,
-                    'p1'
-                  )
-                : renderSecretBoxes(
-                    t('추측 대기','Waiting'), `당신이 추측할 차례입니다.`, `You are guessing this round.`,
-                    `🎯 ${s.target} / 10`, `스펙트럼 ${sp[0]}에서 ${sp[1]}. 목표 숫자는 ${s.target}입니다.`, `Spectrum ${sp[2]} to ${sp[3]}. Target is ${s.target}.`,
-                    'p2'
-                  )}
+            <div class="stat-row" style="margin-bottom:10px;font-size:.86rem;">
+              <span>${t('출제자','Clue')}: <strong style="color:var(--accent)">${esc(pName(giver))}</strong></span>
+              <span style="color:var(--text-muted)">${t('추측자','Guess')}: ${esc(pName(guesser))}</span>
             </div>
-            <button class="btn btn-primary btn-block" id="spToGuess">🔒 ${t('힌트 완료 → 추측자에게 넘기기', 'Clue Given → Hide & Pass to Guesser')}</button>
+            ${giverUsesAudio ? `
+              <div class="btn-row">
+                <button class="btn btn-green" id="spHearTarget">🎧 ${t('목표 듣기','Hear Target')}</button>
+                <button class="btn btn-primary" id="spToGuess">${t('추측 시작 →','Guess →')}</button>
+              </div>
+            ` : (mode === 'vv' && !peekState[giver]) ? `
+              <button class="btn btn-primary btn-block" id="spPeekTarget">👁 ${esc(pName(giver))}: ${t('목표 보기','See Target')}</button>
+            ` : `
+              <div style="text-align:center;margin-bottom:12px;">
+                <span style="display:inline-block;padding:8px 18px;border-radius:12px;background:var(--green-soft);border:1.5px solid var(--green);font-size:1.35rem;font-weight:800;color:#bdf2cd;">🎯 ${s.target} / 10</span>
+              </div>
+              <button class="btn btn-primary btn-block" id="spToGuess">
+                ${mode === 'vv' ? `🔒 ${t('숨기고 넘기기 → ','Hide & Pass → ')}${esc(pName(guesser))}` : `${t('추측 시작 →','Start Guess →')}`}
+              </button>
+            `}
           ` : s.phase === 'guess' ? `
-            ${renderTurnBanner(
-              t('2단계 · 추측자 선택', 'Step 2 · Guesser Picks'),
-              `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(guesser))}: ${t('1~10 중 어디일까요?', 'Pick a number from 1 to 10')}`,
-              `🔒 ${t('목표 숫자 숨김 완료', 'Target is safely hidden.')}`
-            )}
-            <div class="num-grid">
+            <div style="text-align:center;font-weight:700;font-size:.94rem;margin-bottom:10px;">
+              <span style="color:var(--accent)">${esc(pName(guesser))}</span>: ${t('1~10 선택','Pick 1–10')}
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;">
               ${[1,2,3,4,5,6,7,8,9,10].map(n => `<button class="num-btn" data-sp-guess="${n}">${n}</button>`).join('')}
             </div>
           ` : `
             <div class="banner ${pts>=2?'banner-win':pts===1?'banner-info':'banner-danger'}" style="margin-bottom:10px;">
-              ${t('목표','Target')}: <strong>${s.target}</strong> (Green) · ${t('추측','Guess')}: <strong>${s.guess}</strong> (Gold) → <strong>+${pts}${t('점',' pts')}</strong>
+              ${t('목표','Target')} <strong>${s.target}</strong> · ${t('추측','Guess')} <strong>${s.guess}</strong> → <strong>+${pts}${t('점',' pts')}</strong>
             </div>
-            <button class="btn btn-primary btn-block" id="spNext">${t('다음 스펙트럼','Next Spectrum')}</button>
+            <button class="btn btn-primary btn-block" id="spNext">${s.round >= s.maxRounds ? t('최종 점수 보기','Final Score') : t('다음 →','Next →')}</button>
           `}
         `}
       </div>
     `;
 
-    bindSecretEvents(el, renderGameView);
     const spBtn = el.querySelector('#spSpeakSpec');
     if (spBtn) spBtn.onclick = () => speak(`1번 ${sp[0]}, 10번 ${sp[1]}.`, `1 is ${sp[2]}, 10 is ${sp[3]}.`, true);
+    const hearBtn = el.querySelector('#spHearTarget');
+    if (hearBtn) hearBtn.onclick = () => speak(`1번 ${sp[0]}, 10번 ${sp[1]}. 목표 숫자는 ${s.target}입니다.`, `1 is ${sp[2]}, 10 is ${sp[3]}. Target is ${s.target}.`, true);
+    const peekBtn = el.querySelector('#spPeekTarget');
+    if (peekBtn) peekBtn.onclick = () => {
+      sfx('tap');
+      peekState = { p1: false, p2: false };
+      peekState[giver] = true;
+      renderGameView();
+    };
     const toG = el.querySelector('#spToGuess');
     if (toG) toG.onclick = () => {
       sfx('lock');
@@ -2587,7 +2703,7 @@
         s.score += p;
         s.phase = 'reveal';
         sfx(p >= 2 ? 'win' : p === 1 ? 'lock' : 'bad');
-        speak(`목표는 ${s.target}, 추측은 ${s.guess}! ${p}점 획득!`, `Target ${s.target}, guess ${s.guess}! Plus ${p} points!`);
+        speak(`목표 ${s.target}, 추측 ${s.guess}! ${p}점!`, `Target ${s.target}, guess ${s.guess}! Plus ${p} points!`);
         renderGameView();
       };
     });
@@ -2755,13 +2871,13 @@
     'spectrum': {
       init: initSpectrum, render: renderSpectrum,
       rulesEn: [
-        'Setup: A bipolar spectrum (1 to 10) is shown. Players alternate as Clue-Giver and Guesser over 8 rounds.',
-        'Step 1: Clue-Giver checks the secret target (1–10), says one word/phrase clue aloud, then taps Hide & Pass.',
-        'Step 2: Guesser picks 1–10. Scoring: Exact = +3, off by 1 = +2, off by 2 = +1.'
+        'Co-op Goal: Work together over 8 rounds to maximize your shared Team Score (out of 24) across 120 non-repeating scales.',
+        'Step 1: Clue-Giver views or hears the secret target (1–10), says one clue aloud, and passes to the Guesser.',
+        'Step 2: Guesser picks 1–10. Exact = +3, off by 1 = +2, off by 2 = +1.'
       ],
       rulesKo: [
-        '준비: 1~10 양극 스펙트럼이 주어지며 8라운드 동안 출제자와 추측자를 번갈아 맡습니다.',
-        '1단계: 출제자가 비밀 목표 숫자(1~10)를 확인하고 단어 힌트 1개를 말한 뒤 넘기기 버튼을 누릅니다.',
+        '협동 목표: 120개의 중복 없는 주제로 8라운드 동안 함께 최고 팀 점수(24점 만점)에 도전합니다.',
+        '1단계: 출제자가 목표 숫자(1~10)를 확인하고 단어 힌트 1개를 말한 뒤 추측자에게 넘깁니다.',
         '2단계: 추측자가 1~10을 고릅니다. 정확 +3점, ±1 차이 +2점, ±2 차이 +1점!'
       ]
     }
