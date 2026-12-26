@@ -307,7 +307,7 @@
   }
   .cell-btn.raided { opacity: 0.4; pointer-events: none; text-decoration: line-through; }
 
-  /* Lane Bars */
+  /* Lane Bars & Final Round */
   .lane-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
   .lane-track { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
   .lane-pip {
@@ -317,6 +317,22 @@
   .lane-pip.marker { background: var(--accent); color: #1b1410; border-color: var(--accent); }
   .lane-pip.p1-win { background: var(--blue-soft); border-color: var(--blue); }
   .lane-pip.p2-win { background: var(--green-soft); border-color: var(--green); }
+  .lane-btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .lane-btn-grid > .btn { min-width: 0; padding: 10px 6px; white-space: nowrap; font-size: 0.86rem; }
+  .panel.final-round {
+    border-color: var(--red);
+    background: linear-gradient(180deg, rgba(222, 99, 88, 0.22), rgba(42, 22, 20, 0.96));
+    box-shadow: 0 0 0 1px rgba(222, 99, 88, 0.35), 0 8px 24px rgba(222, 99, 88, 0.18);
+  }
+  .panel.final-round .turn-banner {
+    background: linear-gradient(135deg, rgba(222, 99, 88, 0.28), rgba(222, 99, 88, 0.08));
+    border-color: var(--red);
+  }
+  .panel.final-round .turn-step { color: #ff9c94; }
+  .final-round-pill {
+    display: inline-block; padding: 4px 10px; border-radius: 999px;
+    background: var(--red); color: #fff; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.03em;
+  }
 
   /* Modals */
   .modal-backdrop {
@@ -1485,6 +1501,8 @@
   function renderThreeLane(el) {
     const s = gState;
     const laneNames = appState.lang === 'ko' ? ['좌측 (Left)', '중앙 (Center)', '우측 (Right)'] : ['Left', 'Center', 'Right'];
+    const laneBtnNames = appState.lang === 'ko' ? ['좌측', '중앙', '우측'] : ['Left', 'Center', 'Right'];
+    const isFinalRound = s.round === s.maxRounds && s.phase !== 'over';
 
     function renderLaneBars() {
       return s.lanes.map((val, idx) => `
@@ -1515,9 +1533,11 @@
     const ready = outOfEnergy ? true : (activePick.lane !== null && activePick.bid !== null && activePick.bid >= 1);
 
     el.innerHTML = `
-      <div class="panel">
+      <div class="panel ${isFinalRound ? 'final-round' : ''}">
         <div class="stat-row" style="margin-bottom:10px;">
-          <span class="pill-tag">R${s.round}/${s.maxRounds}</span>
+          ${isFinalRound
+            ? `<span class="final-round-pill">🔥 ${t('마지막 라운드', 'FINAL ROUND')} · ${s.round}/${s.maxRounds}</span>`
+            : `<span class="pill-tag">R${s.round}/${s.maxRounds}</span>`}
           ${s.phase === 'over'
             ? `<span style="font-size:.82rem;">${esc(appState.p1Name)}: <strong style="color:var(--blue)">${s.p1Energy}⚡</strong> · ${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Energy}⚡</strong></span>`
             : `<span class="pill-tag">🔒 ${t('입찰 & 에너지 비공개', 'Bids & Energy Hidden')}</span>`}
@@ -1526,7 +1546,7 @@
         ${!isPeekMode() ? `<button class="mini-link" id="tlRecap">🎧 ${t('전선 상황 음성 요약', 'Speak Board Recap')}</button>` : ''}
       </div>
 
-      <div class="panel">
+      <div class="panel ${isFinalRound ? 'final-round' : ''}">
         ${s.phase === 'over' ? `
           <div class="banner banner-win" style="margin-bottom:10px;">${s.summary}</div>
           <button class="btn btn-primary btn-block" id="tlRestart">${t('다시 하기', 'Play Again')}</button>
@@ -1535,7 +1555,7 @@
           <button class="btn btn-primary btn-block" id="tlNext">${t('다음 라운드', 'Next Round')}</button>
         ` : `
           ${renderTurnBanner(
-            s.phase === 'p1' ? t('1단계 · 비밀 배치', 'Step 1 · Secret Commit') : t('2단계 · 상대 배치', 'Step 2 · Opponent Commit'),
+            (isFinalRound ? '🔥 ' + t('마지막 라운드 · ', 'FINAL ROUND · ') : '') + (s.phase === 'p1' ? t('1단계 · 비밀 배치', 'Step 1 · Secret Commit') : t('2단계 · 상대 배치', 'Step 2 · Opponent Commit')),
             s.phase === 'p1'
               ? `${needCurtain && !isRevealed ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(appState.p1Name)}: ${t('전선과 에너지를 선택해 잠그세요', 'Pick a lane & energy bid to lock')}`
               : `${needCurtain && !isRevealed ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(appState.p2Name)}: ${t('전선과 에너지를 선택하세요', 'Select lane & energy bid')}`,
@@ -1563,8 +1583,8 @@
                 ⏭ ${t('패스 (0⚡ · 전진 없음)', 'Pass (0⚡ — No Push)')}
               </button>
             ` : `
-              <div class="btn-row" style="margin-bottom:10px;">
-                ${[0,1,2].map(l => `<button class="btn ${activePick.lane===l?'btn-primary':'btn-secondary'}" data-tl-lane="${l}">${laneNames[l]}</button>`).join('')}
+              <div class="lane-btn-grid">
+                ${[0,1,2].map(l => `<button class="btn ${activePick.lane===l?'btn-primary':'btn-secondary'}" data-tl-lane="${l}">${laneBtnNames[l]}</button>`).join('')}
               </div>
               <div class="num-grid" style="margin-bottom:10px;">
                 ${[1,2,3,4,5,6,7,8].map(n => {
@@ -2785,15 +2805,6 @@
   function renderLobby(main) {
     const filtered = appState.filter === 'all' ? GAMES : GAMES.filter(g => g.cat === appState.filter);
     main.innerHTML = `
-      <div class="score-strip">
-        <div class="score-pair">
-          <span class="score-pill">${esc(appState.p1Name)} <span class="num">${appState.scores.p1}</span></span>
-          <span style="opacity:.4">vs</span>
-          <span class="score-pill">${esc(appState.p2Name)} <span class="num">${appState.scores.p2}</span></span>
-        </div>
-        <span style="font-size:.74rem;color:var(--green);font-weight:700;">● 100% Offline</span>
-      </div>
-
       <div class="filter-row">
         ${[
           ['all', t('전체 (11)','All (11)')],
