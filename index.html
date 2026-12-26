@@ -1475,8 +1475,8 @@
       lanes: [0, 0, 0],
       p1Energy: 20, p2Energy: 20,
       phase: 'p1',
-      p1Pick: { lane: 0, bid: 1 },
-      p2Pick: { lane: 0, bid: 1 },
+      p1Pick: { lane: null, bid: null },
+      p2Pick: { lane: null, bid: null },
       summary: ''
     };
   }
@@ -1504,7 +1504,8 @@
     const activePick = s.phase === 'p1' ? s.p1Pick : s.p2Pick;
     const curEnergy = s.phase === 'p1' ? s.p1Energy : s.p2Energy;
     const maxBid = Math.min(8, curEnergy);
-    if (activePick.bid > maxBid) activePick.bid = maxBid;
+    if (activePick.bid !== null && activePick.bid > maxBid) activePick.bid = maxBid;
+    const ready = activePick.lane !== null && activePick.bid !== null;
 
     el.innerHTML = `
       <div class="panel">
@@ -1538,7 +1539,7 @@
           <div class="num-grid" style="margin-bottom:10px;">
             ${[0,1,2,3,4,5,6,7,8].map(n => `<button class="num-btn ${activePick.bid===n?'selected':''} ${n>maxBid?'used':''}" data-tl-bid="${n}">${n}⚡</button>`).join('')}
           </div>
-          <button class="btn ${s.phase==='p1'?'btn-primary':'btn-green'} btn-block" id="tlConfirm">
+          <button class="btn ${s.phase==='p1'?'btn-primary':'btn-green'} btn-block" id="tlConfirm" ${ready?'':'disabled'}>
             ${s.phase==='p1' ? '🔒 ' + t('잠그기', 'Lock Move') : '⚔️ ' + t('동시 공개!', 'Reveal Clash!')}
           </button>
         `}
@@ -1558,9 +1559,10 @@
     });
     const conf = el.querySelector('#tlConfirm');
     if (conf) conf.onclick = () => {
+      if (!ready) return;
       if (s.phase === 'p1') {
         s.phase = 'p2';
-        s.p2Pick.bid = Math.min(s.p2Pick.bid, s.p2Energy);
+        s.p2Pick = { lane: null, bid: null };
         sfx('lock');
         speak(`잠금 완료. ${appState.p2Name} 전선과 에너지를 말하세요.`, `Locked. ${appState.p2Name}, call your lane and energy.`);
         renderGameView();
@@ -1612,7 +1614,8 @@
       sfx('tap');
       s.round += 1;
       s.phase = 'p1';
-      s.p1Pick.bid = Math.min(Math.max(1, s.p1Pick.bid), s.p1Energy);
+      s.p1Pick = { lane: null, bid: null };
+      s.p2Pick = { lane: null, bid: null };
       renderGameView();
     };
     const rst = el.querySelector('#tlRestart');
