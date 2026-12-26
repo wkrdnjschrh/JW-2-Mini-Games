@@ -1477,8 +1477,10 @@
       phase: 'p1',
       p1Pick: { lane: null, bid: null },
       p2Pick: { lane: null, bid: null },
-      summary: ''
+      summary: '',
+      log: []
     };
+    resetPeeks();
   }
   function renderThreeLane(el) {
     const s = gState;
@@ -1501,18 +1503,24 @@
       `).join('');
     }
 
+    const isTurnPhase = s.phase === 'p1' || s.phase === 'p2';
     const activePick = s.phase === 'p1' ? s.p1Pick : s.p2Pick;
     const curEnergy = s.phase === 'p1' ? s.p1Energy : s.p2Energy;
     const maxBid = Math.min(8, curEnergy);
-    if (activePick.bid !== null && activePick.bid > maxBid) activePick.bid = maxBid;
-    const ready = activePick.lane !== null && activePick.bid !== null;
+    const isAsymP2 = appState.ioMode === 'va' && s.phase === 'p2';
+    const needCurtain = isTurnPhase && (appState.ioMode === 'vv' || appState.ioMode === 'aa');
+    const isRevealed = !needCurtain || Boolean(peekState[s.phase]);
+    const outOfEnergy = curEnergy <= 0;
+    if (!outOfEnergy && !isAsymP2 && activePick.bid !== null && activePick.bid > maxBid) activePick.bid = null;
+    const ready = outOfEnergy ? true : (activePick.lane !== null && activePick.bid !== null && activePick.bid >= 1);
 
     el.innerHTML = `
       <div class="panel">
         <div class="stat-row" style="margin-bottom:10px;">
-          <span>${esc(appState.p1Name)}: <strong style="color:var(--blue)">${s.p1Energy}⚡</strong></span>
           <span class="pill-tag">R${s.round}/${s.maxRounds}</span>
-          <span>${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Energy}⚡</strong></span>
+          ${s.phase === 'over'
+            ? `<span style="font-size:.82rem;">${esc(appState.p1Name)}: <strong style="color:var(--blue)">${s.p1Energy}⚡</strong> · ${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Energy}⚡</strong></span>`
+            : `<span class="pill-tag">🔒 ${t('입찰 & 에너지 비공개', 'Bids & Energy Hidden')}</span>`}
         </div>
         ${renderLaneBars()}
         ${!isPeekMode() ? `<button class="mini-link" id="tlRecap">🎧 ${t('전선 상황 음성 요약', 'Speak Board Recap')}</button>` : ''}
@@ -1529,27 +1537,77 @@
           ${renderTurnBanner(
             s.phase === 'p1' ? t('1단계 · 비밀 배치', 'Step 1 · Secret Commit') : t('2단계 · 상대 배치', 'Step 2 · Opponent Commit'),
             s.phase === 'p1'
-              ? `${esc(appState.p1Name)}: ${t('전선과 에너지를 선택해 잠그세요', 'Pick a lane & energy bid to lock')}`
-              : `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(appState.p2Name)}: ${t('전선과 에너지를 선택하세요', 'Select lane & energy bid')}`,
+              ? `${needCurtain && !isRevealed ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(appState.p1Name)}: ${t('전선과 에너지를 선택해 잠그세요', 'Pick a lane & energy bid to lock')}`
+              : `${needCurtain && !isRevealed ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(appState.p2Name)}: ${t('전선과 에너지를 선택하세요', 'Select lane & energy bid')}`,
             s.phase === 'p2' ? `🔒 ${esc(appState.p1Name)} ${t('잠금 완료', 'locked in.')}` : s.summary
           )}
-          <div class="btn-row" style="margin-bottom:10px;">
-            ${[0,1,2].map(l => `<button class="btn ${activePick.lane===l?'btn-primary':'btn-secondary'}" data-tl-lane="${l}">${laneNames[l]}</button>`).join('')}
-          </div>
-          <div class="num-grid" style="margin-bottom:10px;">
-            ${[0,1,2,3,4,5,6,7,8].map(n => `<button class="num-btn ${activePick.bid===n?'selected':''} ${n>maxBid?'used':''}" data-tl-bid="${n}">${n}⚡</button>`).join('')}
-          </div>
-          <button class="btn ${s.phase==='p1'?'btn-primary':'btn-green'} btn-block" id="tlConfirm" ${ready?'':'disabled'}>
-            ${s.phase==='p1' ? '🔒 ' + t('잠그기', 'Lock Move') : '⚔️ ' + t('동시 공개!', 'Reveal Clash!')}
-          </button>
+
+          ${!isRevealed ? (
+            appState.ioMode === 'vv'
+              ? `<button class="btn ${s.phase==='p1'?'btn-primary':'btn-green'} btn-block" id="tlRevealControls">👁 ${esc(pName(s.phase))}: ${t('내 에너지 확인 & 배치하기', 'Tap to View Energy & Pick Move')}</button>`
+              : `<div class="btn-row">
+                   <button class="btn btn-primary" id="tlSpeakEnergy">🎧 ${t('내 에너지 듣기', 'Hear My Energy')}</button>
+                   <button class="btn btn-secondary" id="tlRevealControls">${t('선택 버튼 열기', 'Open Move Pad')}</button>
+                 </div>`
+          ) : `
+            <div class="stat-row" style="margin-bottom:10px;padding:8px 10px;background:var(--bg-card);border-radius:9px;border:1px solid var(--border);">
+              <span>⚡ ${esc(pName(s.phase))} ${t('남은 에너지', 'Energy')}</span>
+              ${(appState.ioMode === 'aa' || isAsymP2)
+                ? `<button class="mini-link" id="tlSpeakEnergy">🎧 ${t('이어폰으로 듣기', 'Hear via Earbud')}</button>`
+                : `<strong style="color:var(--accent);font-size:1rem;">${curEnergy}⚡</strong>`}
+            </div>
+
+            ${outOfEnergy && !isAsymP2 ? `
+              <div class="banner banner-danger" style="margin-bottom:10px;">${t('남은 에너지가 0⚡입니다. 이번 라운드는 패스해야 합니다 (전선 전진 없음).', '0⚡ remaining — you must Pass this round (no lane push).')}</div>
+              <button class="btn ${s.phase==='p1'?'btn-primary':'btn-green'} btn-block" id="tlPass">
+                ⏭ ${t('패스 (0⚡ · 전진 없음)', 'Pass (0⚡ — No Push)')}
+              </button>
+            ` : `
+              <div class="btn-row" style="margin-bottom:10px;">
+                ${[0,1,2].map(l => `<button class="btn ${activePick.lane===l?'btn-primary':'btn-secondary'}" data-tl-lane="${l}">${laneNames[l]}</button>`).join('')}
+              </div>
+              <div class="num-grid" style="margin-bottom:10px;">
+                ${[1,2,3,4,5,6,7,8].map(n => {
+                  const dis = !isAsymP2 && n > maxBid;
+                  return `<button class="num-btn ${activePick.bid===n?'selected':''} ${dis?'used':''}" data-tl-bid="${n}">${n}⚡</button>`;
+                }).join('')}
+              </div>
+              ${isAsymP2 ? `<button class="btn btn-secondary btn-block" id="tlPass" style="margin-bottom:8px;">⏭ ${t('0⚡ 패스 (에너지 소진 시에만)', 'Pass (0⚡ — Only if out of energy)')}</button>` : ''}
+              <button class="btn ${s.phase==='p1'?'btn-primary':'btn-green'} btn-block" id="tlConfirm" ${ready?'':'disabled'}>
+                ${s.phase==='p1' ? '🔒 ' + t('잠그기', 'Lock Move') : '⚔️ ' + t('동시 공개!', 'Reveal Clash!')}
+              </button>
+            `}
+          `}
         `}
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>${t('라운드 결과 기록', 'Round Outcome Log')}</span></div>
+        <div class="log-list">
+          ${s.log.length === 0
+            ? `<div class="secret-hidden">${t('아직 완료된 라운드가 없습니다.', 'No rounds resolved yet.')}</div>`
+            : s.log.slice().reverse().map(item => `<div class="log-item"><span><strong>R${item.r}</strong> · ${item.text}</span></div>`).join('')}
+        </div>
       </div>
     `;
 
     const rc = el.querySelector('#tlRecap');
     if (rc) rc.onclick = () => {
-      speak(`라운드 ${s.round}. 좌측 ${s.lanes[0]}, 중앙 ${s.lanes[1]}, 우측 ${s.lanes[2]}. ${appState.p2Name} 남은 에너지 ${s.p2Energy}.`,
-            `Round ${s.round}. Left ${s.lanes[0]}, Center ${s.lanes[1]}, Right ${s.lanes[2]}. ${appState.p2Name} has ${s.p2Energy} energy.`, true);
+      speak(`라운드 ${s.round}. 좌측 ${s.lanes[0]}, 중앙 ${s.lanes[1]}, 우측 ${s.lanes[2]}.`,
+            `Round ${s.round}. Left ${s.lanes[0]}, Center ${s.lanes[1]}, Right ${s.lanes[2]}.`, true);
+    };
+    const spEn = el.querySelector('#tlSpeakEnergy');
+    if (spEn) spEn.onclick = () => {
+      const who = pName(s.phase);
+      speak(`${who}, 남은 에너지는 ${curEnergy}입니다.${curEnergy === 0 ? ' 에너지가 없어 패스해야 합니다.' : ''}`,
+            `${who}, you have ${curEnergy} energy remaining.${curEnergy === 0 ? ' You must pass.' : ''}`, true);
+    };
+    const revBtn = el.querySelector('#tlRevealControls');
+    if (revBtn) revBtn.onclick = () => {
+      sfx('tap');
+      peekState = { p1: false, p2: false };
+      peekState[s.phase] = true;
+      renderGameView();
     };
     el.querySelectorAll('[data-tl-lane]').forEach(b => {
       b.onclick = () => { sfx('tap'); activePick.lane = Number(b.getAttribute('data-tl-lane')); renderGameView(); };
@@ -1557,42 +1615,75 @@
     el.querySelectorAll('[data-tl-bid]').forEach(b => {
       b.onclick = () => { sfx('tap'); activePick.bid = Number(b.getAttribute('data-tl-bid')); renderGameView(); };
     });
-    const conf = el.querySelector('#tlConfirm');
-    if (conf) conf.onclick = () => {
-      if (!ready) return;
+
+    function commitThreeLaneMove(isPassMove) {
+      if (isPassMove) {
+        if (curEnergy > 0) {
+          sfx('bad');
+          speak(`남은 에너지가 있어 패스할 수 없습니다. 최소 1 에너지를 입찰하세요.`,
+                `You still have energy and cannot pass. Bid at least 1 energy.`, true);
+          showToast(t('에너지가 남아 있어 패스할 수 없습니다.', 'Cannot pass while you still have energy.'));
+          return;
+        }
+        activePick.lane = -1;
+        activePick.bid = 0;
+      } else {
+        if (activePick.lane === null || activePick.bid === null || activePick.bid < 1) return;
+        if (activePick.bid > curEnergy) {
+          sfx('bad');
+          speak(`에너지가 부족합니다. 현재 남은 에너지는 ${curEnergy}입니다.`,
+                `Not enough energy. You have ${curEnergy} energy remaining.`, true);
+          showToast(t('에너지가 부족합니다. 더 낮게 입찰하세요.', 'Not enough energy. Pick a lower bid.'));
+          return;
+        }
+      }
+
       if (s.phase === 'p1') {
         s.phase = 'p2';
         s.p2Pick = { lane: null, bid: null };
+        resetPeeks();
         sfx('lock');
-        speak(`잠금 완료. ${appState.p2Name} 전선과 에너지를 말하세요.`, `Locked. ${appState.p2Name}, call your lane and energy.`);
+        speak(`잠금 완료. ${appState.p2Name} 차례입니다.`, `Locked. ${appState.p2Name}, your turn.`);
         renderGameView();
       } else {
         const p1L = s.p1Pick.lane, p1B = Math.min(s.p1Pick.bid, s.p1Energy);
         const p2L = s.p2Pick.lane, p2B = Math.min(s.p2Pick.bid, s.p2Energy);
         s.p1Energy -= p1B;
         s.p2Energy -= p2B;
-        if (p1L === p2L) {
+        let outcome = '';
+        if (p1B === 0 && p2B === 0) {
+          outcome = t('양측 모두 패스 — 전선 변동 없음.', 'Both players passed — no lane movement.');
+        } else if (p1B === 0) {
+          s.lanes[p2L] = Math.max(-3, s.lanes[p2L] - 1);
+          outcome = `${esc(appState.p2Name)} → ${laneNames[p2L]} (+1) · ${esc(appState.p1Name)} ${t('패스', 'passed')}`;
+        } else if (p2B === 0) {
+          s.lanes[p1L] = Math.min(3, s.lanes[p1L] + 1);
+          outcome = `${esc(appState.p1Name)} → ${laneNames[p1L]} (+1) · ${esc(appState.p2Name)} ${t('패스', 'passed')}`;
+        } else if (p1L === p2L) {
           if (p1B > p2B) {
             const push = (p1B - p2B >= 3) ? 2 : 1;
             const refund = Math.floor(p2B / 2);
             s.lanes[p1L] = Math.min(3, s.lanes[p1L] + push);
             s.p2Energy += refund;
-            s.summary = `${laneNames[p1L]} ${t('격돌!','Clash!')} ${esc(appState.p1Name)} (${p1B} vs ${p2B}) +${push} · ${esc(appState.p2Name)} +${refund}⚡`;
+            outcome = `${laneNames[p1L]} ${t('격돌!','Clash!')} ${esc(appState.p1Name)} +${push}`;
           } else if (p2B > p1B) {
             const push = (p2B - p1B >= 3) ? 2 : 1;
             const refund = Math.floor(p1B / 2);
             s.lanes[p2L] = Math.max(-3, s.lanes[p2L] - push);
             s.p1Energy += refund;
-            s.summary = `${laneNames[p2L]} ${t('격돌!','Clash!')} ${esc(appState.p2Name)} (${p2B} vs ${p1B}) +${push} · ${esc(appState.p1Name)} +${refund}⚡`;
+            outcome = `${laneNames[p2L]} ${t('격돌!','Clash!')} ${esc(appState.p2Name)} +${push}`;
           } else {
-            s.summary = `${laneNames[p1L]} ${t('동점 상쇄!','Tie!')} (${p1B} vs ${p2B})`;
+            outcome = `${laneNames[p1L]} ${t('격돌! 동점 상쇄 (변동 없음)','Clash! Exact Tie (No movement)')}`;
           }
         } else {
           s.lanes[p1L] = Math.min(3, s.lanes[p1L] + 1);
           s.lanes[p2L] = Math.max(-3, s.lanes[p2L] - 1);
-          s.summary = `${t('전선 회피!','Split!')} ${esc(appState.p1Name)} → ${laneNames[p1L]} (+1) · ${esc(appState.p2Name)} → ${laneNames[p2L]} (+1)`;
+          outcome = `${t('전선 분산!','Split!')} ${esc(appState.p1Name)} → ${laneNames[p1L]} (+1) · ${esc(appState.p2Name)} → ${laneNames[p2L]} (+1)`;
         }
-        speak(s.summary, s.summary);
+        s.log.push({ r: s.round, text: outcome });
+        s.summary = outcome;
+        resetPeeks();
+        speak(outcome, outcome);
         const p1WonLanes = s.lanes.filter(v => v >= 3).length;
         const p2WonLanes = s.lanes.filter(v => v <= -3).length;
         if (p1WonLanes >= 2 || p2WonLanes >= 2 || s.round >= s.maxRounds) {
@@ -1608,7 +1699,12 @@
         }
         renderGameView();
       }
-    };
+    }
+
+    const passBtn = el.querySelector('#tlPass');
+    if (passBtn) passBtn.onclick = () => commitThreeLaneMove(true);
+    const conf = el.querySelector('#tlConfirm');
+    if (conf) conf.onclick = () => commitThreeLaneMove(false);
     const nxt = el.querySelector('#tlNext');
     if (nxt) nxt.onclick = () => {
       sfx('tap');
@@ -1616,6 +1712,7 @@
       s.phase = 'p1';
       s.p1Pick = { lane: null, bid: null };
       s.p2Pick = { lane: null, bid: null };
+      resetPeeks();
       renderGameView();
     };
     const rst = el.querySelector('#tlRestart');
@@ -2550,16 +2647,16 @@
     'three-lane': {
       init: initThreeLane, render: renderThreeLane,
       rulesEn: [
-        'Goal: Push 2 of 3 lanes (Left, Center, Right) to ±3, or lead more lanes after 6 rounds.',
-        'Turn: Both players start with 20 Energy. Secretly commit 1 lane + an energy bid (0–8).',
-        'Same Lane: Higher bid pushes +1 (+2 if winning by 3+); the loser gets half their bid refunded.',
-        'Different Lanes: Both players push their chosen lane +1 uncontested—even with a 0 or 1 bid!'
+        'Goal: Hold ±3 on 2 of 3 lanes simultaneously (reaching ±3 on one lane does not lock it), or lead more lanes after 6 rounds.',
+        'Turn: Start with 20 Energy. Secretly commit 1 lane + a bid of 1–8 Energy (minimum 1⚡ to push; if at 0⚡, you must Pass with no push).',
+        'Same Lane: Higher bid pushes +1 (+2 if winning by 3+); the loser secretly receives half their bid back (rounded down). Ties cancel out.',
+        'Hidden Info: Bids, refunds, and opponent\'s remaining energy stay hidden—only lane outcomes are revealed each round.'
       ],
       rulesKo: [
-        '목표: 3개 전선(좌/중/우) 중 2곳을 ±3까지 밀거나 6라운드 후 더 많은 전선에서 앞서면 승리합니다.',
-        '진행: 각자 20 에너지로 시작해 매 라운드 1개 전선과 에너지(0~8)를 비밀로 잠급니다.',
-        '같은 전선: 높은 입찰이 +1 전진(3 이상 차이면 +2), 진 쪽은 입찰의 절반을 환급받습니다.',
-        '다른 전선: 입찰 크기와 무관하게 둘 다 선택한 전선에서 +1 전진합니다!'
+        '목표: 3개 전선 중 2곳을 동시에 ±3으로 만들거나(1곳만 ±3이어도 다시 밀릴 수 있음), 6라운드 후 더 많은 전선에서 앞서면 승리합니다.',
+        '진행: 각자 20 에너지로 시작해 매 라운드 1개 전선과 에너지(1~8⚡)를 비밀로 잠급니다. 최소 1⚡ 이상 입찰해야 전진하며, 0⚡일 때만 패스(전진 없음)합니다.',
+        '같은 전선: 높은 입찰이 +1 전진(3 이상 차이면 +2), 진 쪽은 입찰의 절반(내림)을 비밀로 환급받습니다. 동점은 상쇄됩니다.',
+        '비공개 정보: 입찰액, 환급량, 상대 남은 에너지는 모두 비공개이며 매 라운드 전선 결과만 공개됩니다.'
       ]
     },
     'blind-split': {
