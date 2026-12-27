@@ -912,26 +912,68 @@
     ['작은 실수', '돌이킬 수 없음', 'Minor Slip', 'Point of No Return']
   ];
 
-  // ==================== DATA: RULEBREAKER RULES ====================
+  // ==================== DATA: RULEBREAKER RULES (50) ====================
+  const RB_DECK_KEY = 'jw2_rulebreaker_deck_v1';
   const RULES = [
+    // Ordering & Position
     { id:'inc', ko:'엄격히 증가 (a < b < c)', en:'Strictly increasing (a < b < c)', fn:(a,b,c)=>a<b&&b<c },
     { id:'dec', ko:'엄격히 감소 (a > b > c)', en:'Strictly decreasing (a > b > c)', fn:(a,b,c)=>a>b&&b>c },
-    { id:'sumeven', ko:'세 수의 합이 짝수', en:'Sum of all 3 is even', fn:(a,b,c)=>(a+b+c)%2===0 },
-    { id:'sumodd', ko:'세 수의 합이 홀수', en:'Sum of all 3 is odd', fn:(a,b,c)=>(a+b+c)%2===1 },
-    { id:'sum15', ko:'세 수의 합이 15 이상', en:'Sum is 15 or more', fn:(a,b,c)=>(a+b+c)>=15 },
-    { id:'sum10', ko:'세 수의 합이 10 이하', en:'Sum is 10 or less', fn:(a,b,c)=>(a+b+c)<=10 },
+    { id:'nondec', ko:'비감소 순서 (a ≤ b ≤ c)', en:'Non-decreasing (a ≤ b ≤ c)', fn:(a,b,c)=>a<=b&&b<=c },
+    { id:'noninc', ko:'비증가 순서 (a ≥ b ≥ c)', en:'Non-increasing (a ≥ b ≥ c)', fn:(a,b,c)=>a>=b&&b>=c },
     { id:'midmax', ko:'가운데 수가 가장 큼 (b > a, b > c)', en:'Middle is strictly largest', fn:(a,b,c)=>b>a&&b>c },
     { id:'midmin', ko:'가운데 수가 가장 작음 (b < a, b < c)', en:'Middle is strictly smallest', fn:(a,b,c)=>b<a&&b<c },
+    { id:'firstbig', ko:'첫째 > 셋째 (a > c)', en:'First is greater than Third (a > c)', fn:(a,b,c)=>a>c },
+    { id:'thirdbig', ko:'셋째 > 첫째 (c > a)', en:'Third is greater than First (c > a)', fn:(a,b,c)=>c>a },
+    { id:'ab_gt', ko:'첫째 > 가운데 (a > b)', en:'First is greater than Middle (a > b)', fn:(a,b,c)=>a>b },
+    { id:'bc_gt', ko:'가운데 > 셋째 (b > c)', en:'Middle is greater than Third (b > c)', fn:(a,b,c)=>b>c },
+    { id:'firstmax', ko:'첫째가 가장 큼 (a > b, a > c)', en:'First is strictly largest', fn:(a,b,c)=>a>b&&a>c },
+    { id:'lastmax', ko:'셋째가 가장 큼 (c > a, c > b)', en:'Third is strictly largest', fn:(a,b,c)=>c>a&&c>b },
+
+    // Parity & Divisibility
+    { id:'sumeven', ko:'세 수의 합이 짝수', en:'Sum of all 3 is even', fn:(a,b,c)=>(a+b+c)%2===0 },
+    { id:'sumodd', ko:'세 수의 합이 홀수', en:'Sum of all 3 is odd', fn:(a,b,c)=>(a+b+c)%2===1 },
+    { id:'sum3mul', ko:'세 수의 합이 3의 배수', en:'Sum of all 3 is a multiple of 3', fn:(a,b,c)=>(a+b+c)%3===0 },
+    { id:'sum4mul', ko:'세 수의 합이 4의 배수', en:'Sum of all 3 is a multiple of 4', fn:(a,b,c)=>(a+b+c)%4===0 },
+    { id:'sum5mul', ko:'세 수의 합이 5의 배수', en:'Sum of all 3 is a multiple of 5', fn:(a,b,c)=>(a+b+c)%5===0 },
+    { id:'twoeven', ko:'짝수가 2개 이상 포함', en:'At least two even numbers', fn:(a,b,c)=>((a%2===0)+(b%2===0)+(c%2===0))>=2 },
+    { id:'twoodd', ko:'홀수가 2개 이상 포함', en:'At least two odd numbers', fn:(a,b,c)=>((a%2===1)+(b%2===1)+(c%2===1))>=2 },
+    { id:'samepar', ko:'세 수의 홀짝이 모두 같음', en:'All three share the same parity', fn:(a,b,c)=>(a%2===b%2)&&(b%2===c%2) },
+    { id:'altpar', ko:'홀짝이 번갈아 나옴 (홀-짝-홀 또는 짝-홀-짝)', en:'Alternating parity (O-E-O or E-O-E)', fn:(a,b,c)=>(a%2!==b%2)&&(b%2!==c%2) },
+    { id:'has3mul', ko:'3의 배수(3, 6, 9)가 1개 이상', en:'Contains a multiple of 3 (3, 6, 9)', fn:(a,b,c)=>a%3===0||b%3===0||c%3===0 },
+    { id:'two3mul', ko:'3의 배수(3, 6, 9)가 2개 이상', en:'At least two multiples of 3', fn:(a,b,c)=>((a%3===0)+(b%3===0)+(c%3===0))>=2 },
+    { id:'has4mul', ko:'4의 배수(4, 8)가 1개 이상', en:'Contains a multiple of 4 (4 or 8)', fn:(a,b,c)=>a%4===0||b%4===0||c%4===0 },
+    { id:'prododd', ko:'세 수의 곱이 홀수 (모두 홀수)', en:'Product of all 3 is odd', fn:(a,b,c)=>(a*b*c)%2===1 },
+
+    // Sums & Pairwise Relations
+    { id:'sum15', ko:'세 수의 합이 15 이상', en:'Sum is 15 or more', fn:(a,b,c)=>(a+b+c)>=15 },
+    { id:'sum18', ko:'세 수의 합이 18 이상', en:'Sum is 18 or more', fn:(a,b,c)=>(a+b+c)>=18 },
+    { id:'sum10', ko:'세 수의 합이 10 이하', en:'Sum is 10 or less', fn:(a,b,c)=>(a+b+c)<=10 },
+    { id:'sum12', ko:'세 수의 합이 12 이하', en:'Sum is 12 or less', fn:(a,b,c)=>(a+b+c)<=12 },
+    { id:'summid', ko:'세 수의 합이 12~18 사이', en:'Sum is between 12 and 18 (inclusive)', fn:(a,b,c)=>(a+b+c)>=12&&(a+b+c)<=18 },
+    { id:'endsum', ko:'첫째 + 셋째 > 가운데 (a + c > b)', en:'First + Third > Middle (a + c > b)', fn:(a,b,c)=>(a+c)>b },
+    { id:'ab_gt_c', ko:'첫째 + 가운데 > 셋째 (a + b > c)', en:'First + Middle > Third (a + b > c)', fn:(a,b,c)=>(a+b)>c },
+    { id:'bc_gt_a', ko:'가운데 + 셋째 > 첫째 (b + c > a)', en:'Middle + Third > First (b + c > a)', fn:(a,b,c)=>(b+c)>a },
+    { id:'triangle', ko:'삼각형 가능 (가장 큰 수 < 나머지 둘의 합)', en:'Forms a valid triangle (max < sum of other 2)', fn:(a,b,c)=>a+b>c&&a+c>b&&b+c>a },
+    { id:'ab10', ko:'첫째 + 가운데 ≥ 10', en:'First + Middle ≥ 10', fn:(a,b,c)=>(a+b)>=10 },
+    { id:'bc10', ko:'가운데 + 셋째 ≥ 10', en:'Middle + Third ≥ 10', fn:(a,b,c)=>(b+c)>=10 },
+    { id:'ac_prod20', ko:'첫째 × 셋째 ≥ 20', en:'First × Third ≥ 20', fn:(a,b,c)=>(a*c)>=20 },
+    { id:'mid_avg', ko:'가운데 수가 평균(합÷3)보다 큼', en:'Middle is greater than the average', fn:(a,b,c)=>3*b>(a+b+c) },
+
+    // Spread, Gaps & Duplicates
     { id:'alldiff', ko:'세 숫자가 모두 다름', en:'All three digits are different', fn:(a,b,c)=>a!==b&&b!==c&&a!==c },
     { id:'hasdup', ko:'같은 숫자가 2개 이상 포함', en:'Contains at least one duplicate', fn:(a,b,c)=>a===b||b===c||a===c },
-    { id:'has3mul', ko:'3의 배수(3, 6, 9)가 하나 이상 포함', en:'Contains a multiple of 3', fn:(a,b,c)=>a%3===0||b%3===0||c%3===0 },
-    { id:'alleven', ko:'짝수가 2개 이상 포함', en:'At least two even numbers', fn:(a,b,c)=>((a%2===0)+(b%2===0)+(c%2===0))>=2 },
-    { id:'allodd', ko:'홀수가 2개 이상 포함', en:'At least two odd numbers', fn:(a,b,c)=>((a%2===1)+(b%2===1)+(c%2===1))>=2 },
-    { id:'endsum', ko:'첫째 + 셋째 > 가운데', en:'First + Third > Middle', fn:(a,b,c)=>(a+c)>b },
-    { id:'spread3', ko:'최댓값 - 최솟값 ≤ 3', en:'Max minus Min ≤ 3', fn:(a,b,c)=>(Math.max(a,b,c)-Math.min(a,b,c))<=3 },
-    { id:'spread5', ko:'최댓값 - 최솟값 ≥ 5', en:'Max minus Min ≥ 5', fn:(a,b,c)=>(Math.max(a,b,c)-Math.min(a,b,c))>=5 },
-    { id:'firstbig', ko:'첫 번째 수가 마지막 수보다 큼 (a > c)', en:'First is greater than Third (a > c)', fn:(a,b,c)=>a>c },
-    { id:'has5', ko:'5 이상인 수가 2개 이상', en:'At least two numbers are ≥ 5', fn:(a,b,c)=>((a>=5)+(b>=5)+(c>=5))>=2 }
+    { id:'adjdup', ko:'이웃한 두 수가 같음 (a=b 또는 b=c)', en:'Two adjacent digits are equal', fn:(a,b,c)=>a===b||b===c },
+    { id:'spread3', ko:'최댓값 − 최솟값 ≤ 3', en:'Max minus Min ≤ 3', fn:(a,b,c)=>(Math.max(a,b,c)-Math.min(a,b,c))<=3 },
+    { id:'spread5', ko:'최댓값 − 최솟값 ≥ 5', en:'Max minus Min ≥ 5', fn:(a,b,c)=>(Math.max(a,b,c)-Math.min(a,b,c))>=5 },
+    { id:'gap_ab2', ko:'첫째와 가운데 차이 ≤ 2 (|a − b| ≤ 2)', en:'|First − Middle| ≤ 2', fn:(a,b,c)=>Math.abs(a-b)<=2 },
+    { id:'gap_bc2', ko:'가운데와 셋째 차이 ≤ 2 (|b − c| ≤ 2)', en:'|Middle − Third| ≤ 2', fn:(a,b,c)=>Math.abs(b-c)<=2 },
+    { id:'consec', ko:'연속된 숫자 쌍 포함 (차이 1인 두 수 존재)', en:'Contains a consecutive pair (difference of 1)', fn:(a,b,c)=>Math.abs(a-b)===1||Math.abs(b-c)===1||Math.abs(a-c)===1 },
+
+    // Thresholds & Special Sets
+    { id:'two_ge5', ko:'5 이상인 수가 2개 이상', en:'At least two numbers are ≥ 5', fn:(a,b,c)=>((a>=5)+(b>=5)+(c>=5))>=2 },
+    { id:'two_le4', ko:'4 이하인 수가 2개 이상', en:'At least two numbers are ≤ 4', fn:(a,b,c)=>((a<=4)+(b<=4)+(c<=4))>=2 },
+    { id:'two_prime', ko:'소수(2, 3, 5, 7)가 2개 이상', en:'At least two primes (2, 3, 5, 7)', fn:(a,b,c)=>{ const p=n=>n===2||n===3||n===5||n===7; return (p(a)+p(b)+p(c))>=2; } },
+    { id:'all_le6', ko:'세 수 모두 6 이하', en:'All three numbers are ≤ 6', fn:(a,b,c)=>a<=6&&b<=6&&c<=6 }
   ];
 
   // ==================== HELPERS ====================
@@ -2726,17 +2768,21 @@
 
   // ---------- 9. RULEBREAKER ----------
   function initRulebreaker() {
-    const picked = shuffle(RULES);
-    const rule = picked[0];
-    const candidates = shuffle([rule, ...picked.slice(1, 6)]);
+    const rule = drawNonRepeatBatch(RB_DECK_KEY, RULES, 1)[0];
     let exPass = null, exFail = null;
-    for (let k = 0; k < 400 && (!exPass || !exFail); k++) {
+    for (let k = 0; k < 600 && (!exPass || !exFail); k++) {
       const a = randInt(1,9), b = randInt(1,9), c = randInt(1,9);
       if (rule.fn(a,b,c) && !exPass) exPass = [a,b,c];
       if (!rule.fn(a,b,c) && !exFail) exFail = [a,b,c];
     }
     if (!exPass) exPass = [1, 2, 3];
     if (!exFail) exFail = [9, 8, 7];
+    // Pick 5 distractors, prioritizing rules that also match the starter clues so Turn-0 guessing isn't trivial
+    const others = shuffle(RULES.filter(r => r.id !== rule.id));
+    const plausible = others.filter(r => r.fn(...exPass) && !r.fn(...exFail));
+    const fallback = others.filter(r => !(r.fn(...exPass) && !r.fn(...exFail)));
+    const distractors = [...plausible, ...fallback].slice(0, 5);
+    const candidates = shuffle([rule, ...distractors]);
     gState = {
       rule, candidates, turn: 'p1', input: [1, 2, 3],
       log: [
