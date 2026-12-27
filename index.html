@@ -684,7 +684,7 @@
 
   // ==================== GAME CATALOG ====================
   const GAMES = [
-    { id: 'hidden-word', emoji: '🔎', cat: 'word', titleKo: '히든 워드', titleEn: 'Hidden Word', subKo: '오프라인 의미 유사도 추리 (데블스 플랜 스타일)', subEn: 'Offline semantic similarity word deduction', badge: 'Word' },
+    { id: 'hidden-word', emoji: '🔎', cat: 'word', titleKo: '히든 워드', titleEn: 'Hidden Word', subKo: '온라인 AI + 오프라인 의미 유사도 단어 추리 (협동/커스텀)', subEn: 'Online AI + offline semantic word deduction (Co-op)', badge: 'Co-op' },
     { id: 'ito', emoji: '🔢', cat: 'word', titleKo: '이토 (숫자 싱크)', titleEn: 'Ito (Number Sync)', subKo: '1~100 비밀 숫자를 테마 비유로 오름차순 정렬 (협동)', subEn: 'Co-op 1–100 number ordering via theme clues', badge: 'Co-op' },
     { id: 'password', emoji: '🔑', cat: 'word', titleKo: '패스워드', titleEn: 'Password', subKo: '단 한 단어 힌트로 비밀어 맞히기 8라운드 (협동)', subEn: 'Co-op 1-word clue guessing (8-word session)', badge: 'Co-op' },
     { id: 'twenty-q', emoji: '❓', cat: 'word', titleKo: '스무고개', titleEn: '20 Questions', subKo: '예/아니오 질문 20번 안에 비밀 주제 추리 (협동)', subEn: 'Co-op Yes/No verbal deduction in 20 questions', badge: 'Co-op' },
@@ -988,19 +988,120 @@
     return a;
   }
 
-  // ---------- 1. HIDDEN WORD ----------
-  function refreshHwPicks() {
-    gState.quickPicks = shuffle(WORD_BANK.filter(w => !gState.guesses.some(g => g.word.ko === w.ko))).slice(0, 6);
+  // ---------- 1. HIDDEN WORD (ONLINE GEMINI EMBEDDINGS + OFFLINE FALLBACK) ----------
+  const HW_API_KEY_STORAGE = 'jw2_gemini_api_key_v1';
+  const HW_SECRET_DECK_KEY = 'jw2_hw_secret_deck_v1';
+  const HW_MEAN_EN = [-0.0406,0.0021,0.018,-0.181,-0.0394,-0.0077,-0.0014,0.0139,0.0361,0.022,0.0185,-0.0277,-0.0444,0.0598,0.3237,-0.0252,-0.0112,0.0099,0.0383,-0.0393,-0.0084,-0.0031,0.0031,-0.0502,0.0129,-0.0318,0.0626,0.03,0.074,-0.0155,0.0012,0.0602,0.0172,0.0187,0.0191,0.0063,0.0799,0.0425,0.0039,0.093,-0.0221,0.0153,0.008,0.0063,0.0075,0.0077,0.0165,-0.0502,0.0304,0.0741,-0.0382,0.0005,0.0127,-0.4294,-0.0061,0.0097,-0.0246,0.004,0.0044,0.0193,-0.0497,0.0657,-0.0256,-0.0554,-0.0063,-0.0599,0.0402,-0.0403,-0.066,0.0229,-0.0268,0.0009,-0.005,0.0544,0.0243,-0.0811,0.05,0.0581,0.023,0.0669,0.019,-0.0272,-0.019,-0.0293,-0.008,-0.0246,-0.0944,-0.0021,-0.0317,-0.0097,0.0018,-0.0074,-0.0039,0.0275,-0.0365,0.0106,-0.0425,-0.0306,-0.0352,-0.017,-0.0565,-0.0343,-0.0608,-0.0229,0.0119,-0.0385,0.0229,-0.0449,-0.0298,0.0623,-0.0311,0.0286,-0.0067,0.0566,0.0334,-0.4324,0.0422,0.0028,-0.022,0.0255,0.011,0.0103,0.0303,0.0844,0.0081,0.0158,0.0649,-0.047,-0.0153,0.0303,0.0417,-0.045,0.0343,0.0541,-0.0219,0.0444,0.0048,-0.0028,0.0072,-0.0137,0.054,0.0612,-0.0152,-0.0014,-0.0179,-0.0329,-0.049,0.0583,0.0201,-0.0274,-0.0331,0.0087,-0.0527,-0.0115,0.038,-0.1933,-0.0348,0.0451,0.0667,0.0019,0.0021,-0.0064,0.0234,0.0031,0.0534,-0.0352,0.009,-0.0098,0.032,0.0216,-0.017,0.0087,0.02,0.07,0.0094,-0.0339,0.0116,-0.0245,-0.0018,0.024,0.0246,-0.0555,-0.0274,-0.014,0.0003,-0.0369,-0.0726,-0.0374,0.0506,-0.0265,0.0035,0.013,0.0107,-0.0357,0.0192,0.0356,0.0227,0.0237,0.0509,-0.0073,-0.0115,0.0644,0.0453,-0.0104,0.0449,-0.0025,-0.0065,-0.0269,-0.0045,0.0449,0.0607,0.0067,0.0448,-0.0113,0.0564,-0.004,-0.0224,0.0251,-0.0423,-0.0345,0.0635,-0.0267,-0.0042,0.0257,-0.0027,0.0076,-0.021,0.0045,-0.0176,0.059,-0.0397,0.0164,-0.0119,-0.0354,0.0236,0.0174,0.0085,0.0411,0.0501,0.0257,-0.0131,-0.0563,0.0598,0.0256,0.0057,-0.0174,-0.0244,0.0312,-0.0338,-0.0046,0.0154,-0.0029,0.0428,-0.0317,-0.0068,-0.0064];
+  const HW_MEAN_KO = [-0.0413,0.0113,0.0265,-0.1918,-0.0267,-0.0207,-0.0154,0.0097,0.0491,0.0285,0.0226,-0.0175,-0.035,0.0448,0.3133,-0.0247,0.0055,0.0111,0.0214,-0.0469,-0.0174,0.0084,0.0094,-0.0356,0.0074,-0.0123,0.0764,0.0302,0.074,-0.0174,-0.0116,0.0598,0.0207,0.0225,0.024,0.0075,0.103,0.0324,0.0024,0.1046,-0.021,0.0092,-0.0052,0.0071,0.0069,-0.0012,0.0104,-0.0561,0.0412,0.0644,-0.0341,-0.0092,0.0094,-0.4344,-0.0151,0.0157,-0.0453,0.0049,0.0026,0.0187,-0.0597,0.0816,-0.033,-0.0608,0.0014,-0.0562,0.0359,-0.0347,-0.0587,0.0058,-0.0135,-0.0068,-0.0035,0.0561,0.0334,-0.0932,0.0523,0.0551,0.0048,0.0521,0.0185,-0.0274,-0.0232,-0.0421,0.0056,-0.0242,-0.1005,-0.0079,-0.037,0.008,0.006,-0.0038,-0.0074,0.026,-0.0333,0.0193,-0.0588,-0.0255,-0.0467,-0.0144,-0.0257,-0.036,-0.0603,-0.0197,0.0218,-0.0235,0.0317,-0.0439,-0.0358,0.0543,-0.0412,0.0182,-0.0019,0.0542,0.0298,-0.4421,0.0219,0.0138,-0.0281,0.0282,0.0106,0.0278,0.0322,0.0898,0.0194,0.0119,0.0615,-0.0383,-0.0118,0.0245,0.0411,-0.0317,-0.0018,0.063,-0.0218,0.0591,0.0049,-0.0003,-0.0221,-0.0001,0.0452,0.0624,-0.0261,0.0035,-0.0205,-0.028,-0.0429,0.077,0.0136,-0.028,-0.0244,0.0102,-0.0553,-0.0065,0.0252,-0.1961,-0.0464,0.0381,0.0536,0.0056,-0.0028,0.0082,0.0265,0.0157,0.0582,-0.0471,0.0062,-0.0144,0.0247,0.0268,-0.0279,0.004,0.0325,0.0522,-0.0097,-0.034,0.0232,-0.0253,-0.0122,0.0141,0.0146,-0.0508,-0.0277,-0.0306,-0.0004,-0.0434,-0.075,-0.0393,0.0605,-0.0224,-0.0042,0.0342,0.0108,-0.0348,0.0313,0.0301,0.0002,0.025,0.0408,0.0085,0.0037,0.0693,0.0298,-0.0051,0.0438,-0.0102,-0.0014,-0.0063,-0.0016,0.0438,0.0479,0.0149,0.0495,-0.034,0.0425,-0.004,-0.0184,0.0154,-0.0438,-0.0344,0.0619,-0.007,-0.0187,0.0177,-0.0017,-0.0252,-0.0161,-0.022,-0.0224,0.0501,-0.0414,0.003,0.0179,-0.0202,0.0149,0.0179,0.0241,0.0644,0.0534,0.0196,-0.0312,-0.0437,0.0501,0.0384,0.021,-0.0319,-0.0266,0.0412,-0.0279,-0.0024,0.0056,-0.0077,0.0368,-0.0157,-0.0071,-0.0037];
+  const hwVecCache = {};
+
+  function getHwApiKey() {
+    try { return (localStorage.getItem(HW_API_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
   }
-  function initHiddenWord(subMode) {
+  function setHwApiKey(k) {
+    try {
+      const clean = (k || '').trim();
+      if (clean) localStorage.setItem(HW_API_KEY_STORAGE, clean);
+      else localStorage.removeItem(HW_API_KEY_STORAGE);
+    } catch (e) {}
+  }
+  function isHangulText(str) {
+    return /[\uAC00-\uD7A3]/.test(str || '');
+  }
+  function getHwOnlinePool() {
+    const seen = new Set();
+    const out = [];
+    for (const w of WORD_BANK) {
+      const key = w.en.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push({ ko: w.ko, en: w.en, catKo: w.c, catEn: w.c });
+      }
+    }
+    if (typeof TWENTYQ_BANK !== 'undefined') {
+      for (const [ko, en, catKo, catEn] of TWENTYQ_BANK) {
+        const key = en.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push({ ko, en, catKo, catEn });
+        }
+      }
+    }
+    return out;
+  }
+  async function hwEmbedWord(word, apiKey) {
+    const normKey = word.trim().toLowerCase();
+    if (hwVecCache[normKey]) return hwVecCache[normKey];
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent?key=${encodeURIComponent(apiKey)}`;
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'models/gemini-embedding-001',
+        taskType: 'SEMANTIC_SIMILARITY',
+        outputDimensionality: 256,
+        content: { parts: [{ text: word.trim() }] }
+      })
+    });
+    if (!resp.ok) {
+      const errText = await resp.text().catch(() => '');
+      throw new Error(`HTTP ${resp.status}${errText ? ': ' + errText.slice(0, 120) : ''}`);
+    }
+    const data = await resp.json();
+    const vals = data && data.embedding && data.embedding.values;
+    if (!Array.isArray(vals) || vals.length !== 256) throw new Error('Invalid embedding response');
+    let norm = 0;
+    for (let i = 0; i < vals.length; i++) norm += vals[i] * vals[i];
+    norm = Math.sqrt(norm) || 1;
+    const unit = vals.map(v => v / norm);
+    hwVecCache[normKey] = unit;
+    return unit;
+  }
+  function hwCenteredSim(u1, u2, useKo) {
+    const m = useKo ? HW_MEAN_KO : HW_MEAN_EN;
+    let dot = 0, n1 = 0, n2 = 0;
+    for (let i = 0; i < 256; i++) {
+      const r1 = u1[i] - m[i];
+      const r2 = u2[i] - m[i];
+      dot += r1 * r2;
+      n1 += r1 * r1;
+      n2 += r2 * r2;
+    }
+    const denom = Math.sqrt(n1) * Math.sqrt(n2);
+    if (!denom) return 0;
+    return Math.round((dot / denom) * 10000) / 100;
+  }
+  function refreshHwPicks() {
+    gState.quickPicks = shuffle(WORD_BANK.filter(w => !gState.guesses.some(g => g.key === w.en.toLowerCase()))).slice(0, 6);
+  }
+  function initHiddenWord(subMode, engineMode, prevStreak = 0) {
+    const savedKey = getHwApiKey();
+    const wantOnline = engineMode ? (engineMode === 'online') : (!!savedKey && navigator.onLine !== false);
+    const mode = subMode || 'coop'; // 'coop' | 'custom'
+    let target = null;
+    if (mode === 'coop') {
+      if (wantOnline) {
+        const pool = getHwOnlinePool();
+        target = drawNonRepeatBatch(HW_SECRET_DECK_KEY, pool, 1)[0];
+      } else {
+        const w = WORD_BANK[randInt(0, WORD_BANK.length - 1)];
+        target = { ko: w.ko, en: w.en, catKo: w.c, catEn: w.c, offlineRef: w };
+      }
+    }
     gState = {
-      mode: subMode || 'race',
-      target: WORD_BANK[randInt(0, WORD_BANK.length - 1)],
-      turn: 'p1',
-      guesses: [],
-      won: null,
+      mode,
+      online: wantOnline,
+      editingKey: wantOnline && !savedKey,
+      target, // { ko, en, catKo, catEn, custom?: true, offlineRef?: obj } or null if waiting for custom secret
+      guesses: [], // { label, key, sim }
+      won: false,
+      gaveUp: false,
+      streak: prevStreak,
       query: '',
+      customDraft: '',
       hintShown: false,
+      loading: false,
+      errorMsg: '',
       lastEvent: '',
       quickPicks: []
     };
@@ -1009,9 +1110,20 @@
   }
   function renderHiddenWord(el) {
     const s = gState;
-    const curName = pName(s.turn);
+    const apiKey = getHwApiKey();
+    const isOnlineReady = s.online && !!apiKey && !s.editingKey;
+    const needsCustomSetup = s.mode === 'custom' && !s.target;
 
-    function getMatches(q) {
+    function targetLabel(tgt) {
+      if (!tgt) return '';
+      if (tgt.custom) return tgt.en;
+      return `${tgt.en} (${tgt.ko})`;
+    }
+    function targetCat(tgt) {
+      if (!tgt || tgt.custom) return '';
+      return appState.lang === 'ko' ? (tgt.catKo || tgt.catEn || '') : (tgt.catEn || tgt.catKo || '');
+    }
+    function getOfflineMatches(q) {
       const trim = q.trim().toLowerCase();
       if (!trim) return s.quickPicks;
       return WORD_BANK.filter(w => w.ko.includes(trim) || w.en.toLowerCase().includes(trim)).slice(0, 8);
@@ -1019,87 +1131,279 @@
 
     el.innerHTML = `
       <div class="panel">
-        <div class="panel-title">
-          <span>${t('모드 선택', 'Sub-Mode')}</span>
-          <span class="pill-tag">${s.guesses.length} ${t('시도', 'tries')}</span>
-        </div>
-        <div class="btn-row" style="margin-bottom:10px;">
-          <button class="btn ${s.mode==='race'?'btn-primary':'btn-secondary'}" id="hwModeRace">${t('대결 레이스 (앱 출제)', 'Race (App Picks)')}</button>
-          <button class="btn ${s.mode==='setter'?'btn-primary':'btn-secondary'}" id="hwModeSetter">${t('출제자 vs 추리자', 'Setter vs Solver')}</button>
+        <div class="stat-row" style="margin-bottom:10px;">
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="chip ${s.online?'active':''}" id="hwEngOnline" style="padding:5px 10px;font-size:12px;">🌐 ${t('온라인 AI','Online AI')}</button>
+            <button class="chip ${!s.online?'active':''}" id="hwEngOffline" style="padding:5px 10px;font-size:12px;">✈️ ${t('오프라인','Offline')}</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            ${s.online && apiKey ? `<button class="mini-link" id="hwKeyToggle" title="API Key">🔑</button>` : ''}
+            <span class="pill-tag">${s.guesses.length} ${t('시도','tries')} · 🔥${s.streak}</span>
+          </div>
         </div>
 
-        ${s.mode === 'setter' && !s.won ? `
-          <div style="margin-bottom:10px;">
-            ${isPeekMode() ? (
-              peekState.p1
-                ? `<div class="banner banner-info" style="margin-bottom:6px;">${t('정답 단어', 'Secret Word')}: <strong>${esc(s.target.en)} (${esc(s.target.ko)})</strong></div>
-                   <button class="btn btn-secondary btn-block" id="hwToggleSecret">🙈 ${t('정답 숨기기', 'Hide Secret Word')}</button>`
-                : `<button class="btn btn-primary btn-block" id="hwToggleSecret">👁 ${esc(appState.p1Name)}: ${t('정답 단어 확인', 'Peek Secret Word')}</button>`
-            ) : `<div class="banner banner-info">${t('정답 단어', 'Secret Word')}: <strong>${esc(s.target.en)} (${esc(s.target.ko)})</strong></div>`}
+        ${s.online && (s.editingKey || !apiKey) ? `
+          <div style="background:rgba(124,156,255,0.10);border:1px solid rgba(124,156,255,0.35);border-radius:12px;padding:12px;margin-bottom:10px;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:6px;">🔑 ${t('Gemini API 키 1회 설정 (기기 로컬 저장)','One-Time Gemini API Key (Saved Locally)')}</div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${t('온라인 모드에서 모든 한국어·영어 단어를 실시간 채점합니다. 저장 후 이 창은 숨겨집니다.','Scores any English or Korean word via Gemini embeddings. Hides automatically once saved.')}</div>
+            <input class="input-box" type="password" id="hwKeyInput" value="${esc(apiKey)}" placeholder="AIza... / AQ..." style="margin-bottom:8px;">
+            <div class="btn-row">
+              <button class="btn btn-primary" id="hwKeySave">${t('저장하고 연결','Save & Connect')}</button>
+              ${apiKey ? `<button class="btn btn-secondary" id="hwKeyCancel">${t('취소','Cancel')}</button>` : `<button class="btn btn-secondary" id="hwKeyUseOffline">✈️ ${t('오프라인으로 하기','Use Offline')}</button>`}
+            </div>
+            ${apiKey ? `<div style="text-align:right;margin-top:6px;"><button class="mini-link" id="hwKeyClear">${t('저장된 키 삭제','Clear Saved Key')}</button></div>` : ''}
           </div>
-        ` : ''}
-
-        ${s.won ? `
-          <div class="banner banner-win" style="margin-bottom:10px;">
-            🎉 ${s.won === 'none' ? t('정답 공개', 'Answer Revealed') : esc(pName(s.won)) + t(' 정답!', ' found it!')} — <strong>${esc(s.target.en)} (${esc(s.target.ko)})</strong>
-          </div>
-          <button class="btn btn-primary btn-block" id="hwNew">${t('새 단어 시작', 'New Secret Word')}</button>
         ` : `
-          ${renderTurnBanner(
-            s.mode === 'race' ? t('번갈아 추측', 'Alternating Turns') : t('추리자 차례', 'Solver Turn'),
-            s.mode === 'race' ? `${esc(curName)}: ${t('단어를 검색하거나 탭하세요', 'Search or pick a word to guess')}` : `${esc(appState.p2Name)}: ${t('단어를 추측하세요', 'Guess the secret word')}`,
-            s.lastEvent
-          )}
-          ${s.hintShown ? `<div class="banner banner-info" style="margin-bottom:8px;">💡 ${t('카테고리 힌트', 'Category Hint')}: <strong>${esc(s.target.c)}</strong></div>` : ''}
-          <div style="margin-bottom:8px;">
-            <input class="input-box" id="hwInput" value="${esc(s.query)}" placeholder="${t('단어 검색 (예: 사과, Apple, Bus...)', 'Search word (e.g. Apple, Bus, Ocean...)')}">
+          <div class="btn-row" style="margin-bottom:10px;">
+            <button class="btn ${s.mode==='coop'?'btn-primary':'btn-secondary'}" id="hwModeCoop">🤝 ${t('협동 (앱 출제)','Co-op (App Secret)')}</button>
+            <button class="btn ${s.mode==='custom'?'btn-primary':'btn-secondary'}" id="hwModeCustom">✍️ ${t('직접 출제','Custom Secret')}</button>
           </div>
-          <div class="btn-row" id="hwSuggestions" style="margin-bottom:8px;"></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <button class="mini-link" id="hwHint">💡 ${t('카테고리 힌트 보기', 'Show Category Hint')}</button>
-            <button class="mini-link" id="hwGiveUp">${t('포기 & 정답 보기', 'Reveal Answer')}</button>
-          </div>
+
+          ${needsCustomSetup ? `
+            ${renderTurnBanner(
+              t('출제자 설정', 'Set Secret Word'),
+              `${esc(appState.p1Name)}: ${s.online ? t('아무 한국어·영어 비밀 단어를 입력하세요','Type any English or Korean secret word') : t('오프라인 사전에서 비밀 단어를 고르세요','Pick a secret word from the offline bank')}`,
+              ''
+            )}
+            ${s.online ? `
+              <div style="display:flex;gap:8px;margin-bottom:8px;">
+                <input class="input-box" type="password" id="hwCustomInput" value="${esc(s.customDraft)}" placeholder="${t('예: 화산, telescope, 고양이...','e.g. volcano, 사과, piano...')}" style="flex:1;">
+                <button class="btn btn-primary" id="hwCustomLock">${t('확정','Lock')}</button>
+              </div>
+              <button class="btn btn-secondary btn-block" id="hwCustomRandom">🎲 ${t('랜덤 비밀 단어 뽑기','Pick Random Secret')}</button>
+            ` : `
+              <button class="btn btn-primary btn-block" id="hwCustomRandom">🎲 ${t('오프라인 랜덤 단어 뽑기','Pick Random Offline Secret')}</button>
+            `}
+          ` : `
+            ${s.mode === 'custom' && !s.won && !s.gaveUp ? `
+              <div style="margin-bottom:10px;">
+                ${peekState.p1
+                  ? `<div class="banner banner-info" style="margin-bottom:6px;">${t('비밀 단어','Secret')}: <strong>${esc(targetLabel(s.target))}</strong></div>
+                     <button class="btn btn-secondary btn-block" id="hwToggleSecret">🙈 ${t('비밀 단어 숨기기','Hide Secret')}</button>`
+                  : `<button class="btn btn-secondary btn-block" id="hwToggleSecret">👁 ${esc(appState.p1Name)}: ${t('비밀 단어 살짝 보기','Peek Secret Word')}</button>`
+                }
+              </div>
+            ` : ''}
+
+            ${s.won || s.gaveUp ? `
+              <div class="banner ${s.won ? 'banner-win' : 'banner-danger'}" style="margin-bottom:10px;">
+                ${s.won ? `🎉 ${t('정답!','Solved!')} (${s.guesses.length}${t('번 시도',' tries')})` : `🏳️ ${t('정답 공개','Answer Revealed')}`} — <strong>${esc(targetLabel(s.target))}</strong>
+              </div>
+              <button class="btn btn-primary btn-block" id="hwNew">${t('새 단어 시작','New Secret Word')} →</button>
+            ` : `
+              ${renderTurnBanner(
+                s.online ? t('온라인 의미 유사도 (−100 ~ 100)','Online Centered Similarity (−100 to 100)') : t('오프라인 사전 모드 (0 ~ 100)','Offline Dictionary Mode (0 to 100)'),
+                s.online ? t('아무 단어나 입력해 100점에 가까워지세요!','Type any EN/KR word and follow the gradient to 100!') : t('오프라인 단어 목록에서 검색하거나 탭하세요','Search or tap a word from the offline list'),
+                s.lastEvent
+              )}
+              ${s.errorMsg ? `
+                <div class="banner banner-danger" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span>⚠️ ${esc(s.errorMsg)}</span>
+                  <button class="mini-link" id="hwFallbackOffline">✈️ ${t('오프라인 전환','Switch Offline')}</button>
+                </div>
+              ` : ''}
+              ${s.hintShown && targetCat(s.target) ? `<div class="banner banner-info" style="margin-bottom:8px;">💡 ${t('카테고리 힌트','Category Hint')}: <strong>${esc(targetCat(s.target))}</strong></div>` : ''}
+
+              ${isOnlineReady ? `
+                <div style="display:flex;gap:8px;margin-bottom:8px;">
+                  <input class="input-box" id="hwInput" value="${esc(s.query)}" placeholder="${t('아무 단어 입력 (예: 사과, volcano...)','Type any word (e.g. volcano, 사과...)')}" ${s.loading?'disabled':''} style="flex:1;">
+                  <button class="btn btn-primary" id="hwSubmit" ${s.loading?'disabled':''}>${s.loading ? '⏳' : t('추측','Guess')}</button>
+                </div>
+              ` : `
+                <div style="margin-bottom:8px;">
+                  <input class="input-box" id="hwInput" value="${esc(s.query)}" placeholder="${t('오프라인 단어 검색...','Search offline word...')}">
+                </div>
+                <div class="btn-row" id="hwSuggestions" style="margin-bottom:8px;"></div>
+              `}
+
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+                ${targetCat(s.target) ? `<button class="mini-link" id="hwHint">💡 ${t('카테고리 힌트','Category Hint')}</button>` : '<span></span>'}
+                <button class="mini-link" id="hwGiveUp">🏳️ ${t('포기 & 정답 보기','Reveal Answer')}</button>
+              </div>
+            `}
+          `}
         `}
       </div>
-      <div class="panel">
-        <div class="panel-title"><span>${t('유사도 기록 (높은 순)', 'Guess History (Highest First)')}</span></div>
-        <div class="log-list">
-          ${s.guesses.length === 0 ? `<div class="secret-hidden">${t('단어를 선택하면 0~100 유사도를 계산합니다.', 'Pick a word to see its 0–100 similarity score.')}</div>` :
-            s.guesses.slice().sort((a,b)=>b.sim-a.sim).map(g => `
-              <div class="log-item">
-                <span><strong>${esc(g.word.en)}</strong> <span style="opacity:.65">(${esc(g.word.ko)})</span> · <span style="font-size:.74rem;color:var(--text-muted)">${esc(g.who)}</span></span>
-                <span class="${g.sim>=80?'badge-pass':g.sim>=50?'badge-warn':''}">${g.sim} / 100</span>
-              </div>
-            `).join('')}
+
+      ${!needsCustomSetup && !(s.online && (s.editingKey || !apiKey)) ? `
+        <div class="panel">
+          <div class="panel-title"><span>${t('유사도 기록 (높은 순)','Guess History (Highest First)')}</span><span>${s.guesses.length}</span></div>
+          <div class="log-list">
+            ${s.guesses.length === 0 ? `<div class="secret-hidden">${s.online ? t('단어를 입력하면 중심 보정 코사인 유사도(~0 무관 → 65+ 근접 → 100 정답)를 계산합니다.','Enter any word to compute centered cosine similarity (~0 unrelated → 65+ close → 100 exact).') : t('단어를 선택하면 0~100 유사도를 계산합니다.','Pick a word to see its 0–100 similarity score.')}</div>` :
+              s.guesses.slice().sort((a,b)=>b.sim-a.sim).map(g => {
+                const hotCls = s.online ? (g.sim>=65?'badge-pass':g.sim>=35?'badge-warn':'') : (g.sim>=80?'badge-pass':g.sim>=50?'badge-warn':'');
+                const simStr = s.online ? g.sim.toFixed(2) : `${g.sim} / 100`;
+                return `
+                  <div class="log-item">
+                    <span><strong>${esc(g.label)}</strong></span>
+                    <span class="${hotCls}">${simStr}</span>
+                  </div>
+                `;
+              }).join('')}
+          </div>
         </div>
-      </div>
+      ` : ''}
     `;
 
-    function submitWord(w) {
-      const sim = calcWordSim(s.target, w);
-      const who = s.mode === 'race' ? pName(s.turn) : appState.p2Name;
-      s.guesses.push({ word: w, sim, who });
+    // Engine & API key handlers
+    const engOn = el.querySelector('#hwEngOnline');
+    if (engOn) engOn.onclick = () => {
+      if (s.online) return;
+      sfx('tap');
+      initHiddenWord(s.mode, 'online', s.streak);
+      renderGameView();
+    };
+    const engOff = el.querySelector('#hwEngOffline');
+    if (engOff) engOff.onclick = () => {
+      if (!s.online) return;
+      sfx('tap');
+      initHiddenWord(s.mode, 'offline', s.streak);
+      renderGameView();
+    };
+    const keyTog = el.querySelector('#hwKeyToggle');
+    if (keyTog) keyTog.onclick = () => { sfx('tap'); s.editingKey = !s.editingKey; renderGameView(); };
+    const keySave = el.querySelector('#hwKeySave');
+    if (keySave) keySave.onclick = () => {
+      const val = (el.querySelector('#hwKeyInput')?.value || '').trim();
+      if (!val) return;
+      setHwApiKey(val);
+      sfx('lock');
+      s.editingKey = false;
+      s.errorMsg = '';
+      if (!s.target && s.mode === 'coop') initHiddenWord('coop', 'online', s.streak);
+      renderGameView();
+    };
+    const keyCancel = el.querySelector('#hwKeyCancel');
+    if (keyCancel) keyCancel.onclick = () => { sfx('tap'); s.editingKey = false; renderGameView(); };
+    const keyOff = el.querySelector('#hwKeyUseOffline');
+    if (keyOff) keyOff.onclick = () => { sfx('tap'); initHiddenWord(s.mode, 'offline', s.streak); renderGameView(); };
+    const keyClr = el.querySelector('#hwKeyClear');
+    if (keyClr) keyClr.onclick = () => { sfx('tap'); setHwApiKey(''); initHiddenWord(s.mode, 'offline', s.streak); renderGameView(); };
+
+    // Sub-mode handlers
+    const mCoop = el.querySelector('#hwModeCoop');
+    if (mCoop) mCoop.onclick = () => { sfx('tap'); initHiddenWord('coop', s.online ? 'online' : 'offline', s.streak); renderGameView(); };
+    const mCust = el.querySelector('#hwModeCustom');
+    if (mCust) mCust.onclick = () => { sfx('tap'); initHiddenWord('custom', s.online ? 'online' : 'offline', s.streak); renderGameView(); };
+
+    // Custom secret handlers
+    const cInp = el.querySelector('#hwCustomInput');
+    if (cInp) {
+      cInp.addEventListener('input', () => { s.customDraft = cInp.value; });
+      cInp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.querySelector('#hwCustomLock')?.click(); } });
+    }
+    const cLock = el.querySelector('#hwCustomLock');
+    if (cLock) cLock.onclick = () => {
+      const txt = (s.customDraft || '').trim();
+      if (!txt) return;
+      sfx('lock');
+      s.target = { ko: txt, en: txt, catKo: '', catEn: '', custom: true };
+      s.customDraft = '';
+      peekState.p1 = false;
+      renderGameView();
+    };
+    const cRand = el.querySelector('#hwCustomRandom');
+    if (cRand) cRand.onclick = () => {
+      sfx('lock');
+      if (s.online) {
+        s.target = drawNonRepeatBatch(HW_SECRET_DECK_KEY, getHwOnlinePool(), 1)[0];
+      } else {
+        const w = WORD_BANK[randInt(0, WORD_BANK.length - 1)];
+        s.target = { ko: w.ko, en: w.en, catKo: w.c, catEn: w.c, offlineRef: w };
+      }
+      peekState.p1 = false;
+      renderGameView();
+    };
+
+    const tSec = el.querySelector('#hwToggleSecret');
+    if (tSec) tSec.onclick = () => { sfx('tap'); peekState.p1 = !peekState.p1; renderGameView(); };
+
+    async function submitOnlineWord(rawGuess) {
+      const clean = (rawGuess || '').trim();
+      if (!clean || s.loading || s.won || s.gaveUp || !s.target) return;
+      const gKey = clean.toLowerCase();
+      if (s.guesses.some(g => g.key === gKey)) {
+        s.errorMsg = t('이미 입력한 단어입니다.', 'You already guessed that word.');
+        sfx('bad');
+        renderGameView();
+        return;
+      }
+      s.errorMsg = '';
+      const exactMatch = gKey === s.target.en.toLowerCase() || gKey === s.target.ko.toLowerCase();
+      if (exactMatch) {
+        s.guesses.push({ label: clean, key: gKey, sim: 100 });
+        s.query = '';
+        s.won = true;
+        s.streak += 1;
+        s.lastEvent = `🎉 <strong>${esc(clean)}</strong> → <strong>100.00</strong>`;
+        sfx('win');
+        speak(`정답! ${clean}!`, `Correct! ${clean}!`);
+        renderGameView();
+        return;
+      }
+
+      s.loading = true;
+      renderGameView();
+      try {
+        const useKo = isHangulText(clean);
+        const secretWordForEmbed = s.target.custom ? s.target.en : (useKo ? s.target.ko : s.target.en);
+        const [vSecret, vGuess] = await Promise.all([
+          hwEmbedWord(secretWordForEmbed, apiKey),
+          hwEmbedWord(clean, apiKey)
+        ]);
+        const sim = hwCenteredSim(vSecret, vGuess, useKo);
+        s.loading = false;
+        s.query = '';
+        s.guesses.push({ label: clean, key: gKey, sim });
+        s.lastEvent = `<strong>${esc(clean)}</strong> → <strong>${sim.toFixed(2)}</strong>`;
+        if (sim >= 99.5) {
+          s.won = true;
+          s.streak += 1;
+          sfx('win');
+          speak(`정답! ${clean}!`, `Correct! ${clean}!`);
+        } else {
+          sfx(sim >= 65 ? 'lock' : 'tap');
+          speak(`${clean}, ${sim.toFixed(1)}점`, `${clean}, ${sim.toFixed(1)}`);
+        }
+      } catch (err) {
+        s.loading = false;
+        s.errorMsg = navigator.onLine === false
+          ? t('오프라인 상태입니다. 오프라인 모드로 전환하세요.', 'No internet connection. Switch to Offline mode.')
+          : t('API 오류: 키 또는 네트워크를 확인하세요.', 'API error: check your key or network.');
+        sfx('bad');
+      }
+      renderGameView();
+      const inpAfter = el.querySelector('#hwInput');
+      if (inpAfter && !s.won) inpAfter.focus();
+    }
+
+    function submitOfflineWord(w) {
+      const gKey = w.en.toLowerCase();
+      if (s.guesses.some(g => g.key === gKey)) return;
+      const tgtRef = s.target.offlineRef || WORD_BANK.find(x => x.en === s.target.en) || WORD_BANK[0];
+      const sim = calcWordSim(tgtRef, w);
+      s.guesses.push({ label: `${w.en} (${w.ko})`, key: gKey, sim });
       s.query = '';
-      s.lastEvent = `${esc(who)} ${t('추측','guessed')} <strong>${esc(w.en)} (${esc(w.ko)})</strong> → <strong>${sim} / 100</strong>`;
+      s.lastEvent = `<strong>${esc(w.en)} (${esc(w.ko)})</strong> → <strong>${sim} / 100</strong>`;
       refreshHwPicks();
       if (sim === 100) {
-        s.won = s.mode === 'race' ? s.turn : 'p2';
-        addWin(s.won);
+        s.won = true;
+        s.streak += 1;
+        sfx('win');
         speak(`정답! ${w.ko}!`, `Correct! ${w.en}!`);
       } else {
-        sfx('tap');
+        sfx(sim >= 80 ? 'lock' : 'tap');
         speak(`${w.ko}, 유사도 ${sim}점`, `${w.en}, similarity ${sim}`);
-        if (s.mode === 'race') s.turn = s.turn === 'p1' ? 'p2' : 'p1';
       }
       renderGameView();
     }
 
-    function renderSuggestions() {
+    function renderOfflineSuggestions() {
       const box = el.querySelector('#hwSuggestions');
       if (!box) return;
-      const list = getMatches(s.query);
+      const list = getOfflineMatches(s.query);
       if (list.length === 0) {
-        box.innerHTML = `<div class="secret-hidden">${t('일치하는 단어가 없습니다.', 'No matching word in offline dictionary.')}</div>`;
+        box.innerHTML = `<div class="secret-hidden">${t('오프라인 사전에 없는 단어입니다.', 'Not in the offline dictionary.')}</div>`;
         return;
       }
       box.innerHTML = list.map(w => `
@@ -1110,38 +1414,47 @@
       box.querySelectorAll('[data-hw-pick]').forEach(b => {
         b.onclick = () => {
           const w = WORD_BANK.find(x => x.ko === b.getAttribute('data-hw-pick'));
-          if (w) submitWord(w);
+          if (w) submitOfflineWord(w);
         };
       });
     }
-    renderSuggestions();
+    if (!isOnlineReady) renderOfflineSuggestions();
 
-    el.querySelector('#hwModeRace').onclick = () => { sfx('tap'); initHiddenWord('race'); renderGameView(); };
-    el.querySelector('#hwModeSetter').onclick = () => { sfx('tap'); initHiddenWord('setter'); renderGameView(); };
-    const tSec = el.querySelector('#hwToggleSecret');
-    if (tSec) tSec.onclick = () => { sfx('tap'); peekState.p1 = !peekState.p1; renderGameView(); };
     const inp = el.querySelector('#hwInput');
     if (inp) {
       inp.addEventListener('input', () => {
         s.query = inp.value;
-        renderSuggestions();
+        if (!isOnlineReady) renderOfflineSuggestions();
       });
+      if (isOnlineReady) {
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); submitOnlineWord(inp.value); }
+        });
+      }
     }
+    const subBtn = el.querySelector('#hwSubmit');
+    if (subBtn) subBtn.onclick = () => submitOnlineWord(el.querySelector('#hwInput')?.value || s.query);
+
+    const fbOff = el.querySelector('#hwFallbackOffline');
+    if (fbOff) fbOff.onclick = () => { sfx('tap'); initHiddenWord(s.mode, 'offline', s.streak); renderGameView(); };
+
     const hintBtn = el.querySelector('#hwHint');
     if (hintBtn) hintBtn.onclick = () => {
       s.hintShown = true;
-      speak(`카테고리 힌트: ${s.target.c}`, `Category hint: ${s.target.c}`);
+      const c = targetCat(s.target);
+      speak(`카테고리 힌트: ${c}`, `Category hint: ${c}`);
       renderGameView();
     };
     const giveUp = el.querySelector('#hwGiveUp');
     if (giveUp) giveUp.onclick = () => {
       sfx('bad');
-      s.won = 'none';
+      s.gaveUp = true;
+      s.streak = 0;
       speak(`정답은 ${s.target.ko}였습니다.`, `The word was ${s.target.en}.`);
       renderGameView();
     };
     const newBtn = el.querySelector('#hwNew');
-    if (newBtn) newBtn.onclick = () => { sfx('tap'); initHiddenWord(s.mode); renderGameView(); };
+    if (newBtn) newBtn.onclick = () => { sfx('tap'); initHiddenWord(s.mode, s.online ? 'online' : 'offline', s.streak); renderGameView(); };
   }
 
   // ---------- SHARED NON-REPEATING DECK HELPER ----------
@@ -3232,18 +3545,18 @@
   // ==================== DETAILED RULES & ROUTING ====================
   const GAME_HANDLERS = {
     'hidden-word': {
-      init: initHiddenWord, render: renderHiddenWord,
+      init: () => initHiddenWord('coop', null, 0), render: renderHiddenWord,
       rulesEn: [
-        'Goal: Find the hidden secret word using 0–100 semantic similarity scores.',
-        'Race Mode: The app picks a secret word. Players alternate guessing words; first to hit 100 wins.',
-        'Setter vs Solver Mode: Player A sees the secret word and Player B tries to deduce it.',
-        'Tip: Use Category Hint if you get stuck.'
+        'Online AI Mode (Recommended): Uses pre-cosine mean-centered Gemini embeddings so you can guess ANY English or Korean word (~0 unrelated → 35–60 warm → 65–85 hot → 100 exact).',
+        'Co-op Mode: Work together to deduce the app\'s secret word (200+ non-repeating bilingual pool) in as few tries as possible.',
+        'Custom Secret Mode: Player A types any custom secret word (or picks random) for Player B to deduce.',
+        'Offline Fallback: Automatically works on planes using the built-in 72-word offline dictionary.'
       ],
       rulesKo: [
-        '목표: 0~100 의미 유사도 점수를 보고 숨겨진 단어를 맞히세요.',
-        '대결 레이스: 앱이 정답을 정하고 두 사람이 번갈아 추측해 먼저 100점을 찾으면 승리합니다.',
-        '출제자 vs 추리자: P1이 정답을 알고, P2가 단어를 추리합니다.',
-        '막힐 때는 카테고리 힌트 버튼을 사용할 수 있습니다.'
+        '온라인 AI 모드(추천): 중심 보정 Gemini 임베딩으로 모든 한국어·영어 단어를 실시간 채점합니다 (~0 무관 → 35~60 근접 → 65~85 매우 근접 → 100 정답).',
+        '협동 모드: 앱이 출제한 비밀 단어(200개+ 중복 방지 풀)를 최소 시도 횟수로 함께 맞히세요.',
+        '직접 출제 모드: P1이 원하는 비밀 단어를 직접 입력(또는 랜덤)하고 P2가 추리합니다.',
+        '오프라인 백업: 비행기 등 오프라인 환경에서는 내장 72단어 사전 모드로 바로 전환할 수 있습니다.'
       ]
     },
     'ito': {
