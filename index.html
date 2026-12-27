@@ -688,7 +688,7 @@
     { id: 'ito', emoji: '🔢', cat: 'word', titleKo: '이토 (숫자 싱크)', titleEn: 'Ito (Number Sync)', subKo: '1~100 비밀 숫자를 테마 비유로 오름차순 정렬 (협동)', subEn: 'Co-op 1–100 number ordering via theme clues', badge: 'Co-op' },
     { id: 'password', emoji: '🔑', cat: 'word', titleKo: '패스워드', titleEn: 'Password', subKo: '단 한 단어 힌트로 비밀어 맞히기 8라운드 (협동)', subEn: 'Co-op 1-word clue guessing (8-word session)', badge: 'Co-op' },
     { id: 'twenty-q', emoji: '❓', cat: 'word', titleKo: '스무고개', titleEn: '20 Questions', subKo: '예/아니오 질문 20번 안에 비밀 주제 추리 (협동)', subEn: 'Co-op Yes/No verbal deduction in 20 questions', badge: 'Co-op' },
-    { id: 'goofspiel', emoji: '🃏', cat: 'tactics', titleKo: '미니 고프스필', titleEn: 'Mini-Goofspiel', subKo: '1~8 비공개 입찰 경매 (동시 제출)', subEn: '1–8 sealed-bid auction with tie carryovers', badge: 'Tactics' },
+    { id: 'goofspiel', emoji: '🃏', cat: 'tactics', titleKo: '미니 고프스필', titleEn: 'Mini-Goofspiel', subKo: '1~9 비공개 입찰 경매 (총 45점 · 동점 이월)', subEn: '1–9 sealed-bid auction (45 pts, tie carryovers)', badge: 'Tactics' },
     { id: 'one-card', emoji: '🎲', cat: 'bluff', titleKo: '원카드 블러핑', titleEn: 'One-Card Bluff', subKo: '1~10 히든 카드 포커 심리전', subEn: '1–10 single-card hidden betting duel', badge: 'Bluff' },
     { id: 'three-lane', emoji: '⚔️', cat: 'tactics', titleKo: '삼로 공방전', titleEn: 'Three-Lane Blitz', subKo: '3개 전선 동시 에너지 배분 + 눈치 싸움', subEn: 'Simultaneous 3-lane tug-of-war resource duel', badge: 'Tactics' },
     { id: 'blind-split', emoji: '⚖️', cat: 'bluff', titleKo: '블라인드 분배전', titleEn: 'Blind Split', subKo: '절반만 아는 정보로 나누고 고르는 게임 이론', subEn: 'Asymmetric I-Cut-You-Choose with hidden lot values', badge: 'Game Theory' },
@@ -2093,11 +2093,11 @@
   // ---------- 3. MINI-GOOFSPIEL ----------
   function initGoofspiel() {
     gState = {
-      prizes: shuffle([1,2,3,4,5,6,7,8]),
+      prizes: shuffle([1,2,3,4,5,6,7,8,9]),
       round: 0,
       carry: 0,
-      p1Hand: [1,2,3,4,5,6,7,8],
-      p2Hand: [1,2,3,4,5,6,7,8],
+      p1Hand: [1,2,3,4,5,6,7,8,9],
+      p2Hand: [1,2,3,4,5,6,7,8,9],
       p1Score: 0,
       p2Score: 0,
       p1Bid: null,
@@ -2115,7 +2115,7 @@
       <div class="panel">
         <div class="stat-row" style="margin-bottom:8px;">
           <span>${esc(appState.p1Name)}: <strong style="color:var(--accent)">${s.p1Score}</strong></span>
-          <span class="pill-tag">${t('라운드','Round')} ${Math.min(s.round+1,8)}/8</span>
+          <span class="pill-tag">${t('라운드','Round')} ${Math.min(s.round+1,9)}/9</span>
           <span>${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Score}</strong></span>
         </div>
 
@@ -2138,8 +2138,8 @@
               ''
             )}
             ${!isPeekMode() ? `<div style="margin-bottom:8px;"><button class="mini-link" id="gsSpeakPot">🎧 ${t('상금 및 남은 패 읽기', 'Read Pot & P2 Cards')}</button></div>` : ''}
-            <div class="num-grid">
-              ${[1,2,3,4,5,6,7,8].map(n => `<button class="num-btn ${s.p1Hand.includes(n)?'':'used'}" data-gs-p1="${n}">${n}</button>`).join('')}
+            <div class="num-grid" style="grid-template-columns:repeat(3,1fr);">
+              ${[1,2,3,4,5,6,7,8,9].map(n => `<button class="num-btn ${s.p1Hand.includes(n)?'':'used'}" data-gs-p1="${n}">${n}</button>`).join('')}
             </div>
           ` : s.phase === 'p2' ? `
             ${renderTurnBanner(
@@ -2148,12 +2148,12 @@
               `🔒 ${esc(appState.p1Name)} ${t('입찰 잠금 완료', 'locked in a secret bid.')}`
             )}
             ${!isPeekMode() ? `<div style="margin-bottom:8px;"><button class="mini-link" id="gsSpeakP2Hand">🎧 ${t('남은 패 듣기', 'Hear P2 Cards')}</button></div>` : ''}
-            <div class="num-grid">
-              ${[1,2,3,4,5,6,7,8].map(n => `<button class="num-btn ${s.p2Hand.includes(n)?'':'used'}" data-gs-p2="${n}">${n}</button>`).join('')}
+            <div class="num-grid" style="grid-template-columns:repeat(3,1fr);">
+              ${[1,2,3,4,5,6,7,8,9].map(n => `<button class="num-btn ${s.p2Hand.includes(n)?'':'used'}" data-gs-p2="${n}">${n}</button>`).join('')}
             </div>
           ` : `
             <div class="banner banner-win" style="margin-bottom:10px;">${s.lastResult}</div>
-            <button class="btn btn-primary btn-block" id="gsNext">${s.round >= 7 ? t('최종 결과 보기', 'See Final Result') : t('다음 라운드', 'Next Round')}</button>
+            <button class="btn btn-primary btn-block" id="gsNext">${s.round >= 8 ? t('최종 결과 보기', 'See Final Result') : t('다음 라운드', 'Next Round')}</button>
           `}
         `}
       </div>
@@ -2213,7 +2213,7 @@
     if (next) next.onclick = () => {
       sfx('tap');
       s.round += 1;
-      if (s.round >= 8) {
+      if (s.round >= 9) {
         s.phase = 'over';
         if (s.p1Score > s.p2Score) addWin('p1');
         else if (s.p2Score > s.p1Score) addWin('p2');
@@ -3607,16 +3607,16 @@
     'goofspiel': {
       init: initGoofspiel, render: renderGoofspiel,
       rulesEn: [
-        'Setup: Prize cards 1–8 are shuffled and revealed one per round. Both players hold bidding cards 1–8.',
+        'Setup: Prize cards 1–9 (45 total points) are shuffled and revealed one per round. Both players hold bidding cards 1–9.',
         'Turn: Player A secretly locks a bid card, then Player B selects a bid card. Both reveal simultaneously.',
         'Scoring: The higher bid wins the prize pot. Ties carry the pot over to the next round!',
-        'Winning: Highest total score after 8 rounds wins.'
+        'Winning: Highest total score after 9 rounds wins (23+ clinches).'
       ],
       rulesKo: [
-        '준비: 1~8 상금 카드가 매 라운드 1장씩 공개되며, 두 사람은 각자 1~8 입찰 카드를 가집니다.',
+        '준비: 1~9 상금 카드(총 45점)가 매 라운드 1장씩 공개되며, 두 사람은 각자 1~9 입찰 카드를 가집니다.',
         '진행: P1이 먼저 비밀 입찰을 잠그면 P2가 카드를 내고 동시에 공개합니다.',
         '점수: 더 큰 숫자를 낸 쪽이 상금을 획득하며, 동점 시 상금이 다음 라운드로 이월됩니다.',
-        '승리: 8라운드 종료 후 총점이 높은 쪽이 승리합니다.'
+        '승리: 9라운드 종료 후 총점이 높은 쪽이 승리합니다(23점 이상 확정).'
       ]
     },
     'one-card': {
