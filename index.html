@@ -681,6 +681,34 @@
     `;
   }
 
+  function renderSingleSecretCard(roleLabel, whoKey, displayHtml, speechKo, speechEn) {
+    const mode = appState.ioMode;
+    const whoName = esc(pName(whoKey));
+    const usesAudio = mode === 'aa' || (mode === 'va' && whoKey === 'p2');
+    let body = '';
+    if (usesAudio) {
+      body = `<div class="secret-hidden">${t('이어폰으로 듣기', 'Listen via earbud')}</div>
+        <button class="btn btn-primary btn-block" data-speak-secret="${whoKey}">🎧 ${t('듣기', 'Play Audio')}</button>`;
+    } else if (mode === 'vv') {
+      body = peekState[whoKey]
+        ? `<div class="secret-val" style="justify-content:center;font-size:1.3rem;">${displayHtml}</div>
+           <button class="btn btn-secondary btn-block" data-peek="${whoKey}">🙈 ${t('숨기기', 'Hide')}</button>`
+        : `<div class="secret-hidden">${t('가려짐 (본인만 탭)', 'Hidden (tap to peek)')}</div>
+           <button class="btn btn-primary btn-block" data-peek="${whoKey}">👁 ${t('확인', 'Peek')}</button>`;
+    } else {
+      body = `<div class="secret-val" style="justify-content:center;font-size:1.3rem;">${displayHtml}</div>`;
+    }
+    window.__secretSpeech = {
+      [whoKey]: () => speak(speechKo, speechEn, true)
+    };
+    return `
+      <div class="secret-box active-actor" style="text-align:center;padding:14px;">
+        <div class="secret-label" style="justify-content:space-between;"><span>${roleLabel}: <strong style="color:var(--text)">${whoName}</strong></span><span>${usesAudio ? '🎧' : '👁'}</span></div>
+        ${body}
+      </div>
+    `;
+  }
+
   function bindSecretEvents(container, rerender) {
     container.querySelectorAll('[data-peek]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1175,9 +1203,9 @@
         </div>
 
         ${s.online && (s.editingKey || !apiKey) ? `
-          <div style="background:rgba(124,156,255,0.10);border:1px solid rgba(124,156,255,0.35);border-radius:12px;padding:12px;margin-bottom:10px;">
+          <div style="background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:12px;margin-bottom:10px;">
             <div style="font-size:13px;font-weight:700;margin-bottom:6px;">🔑 ${t('Gemini API 키 1회 설정 (기기 로컬 저장)','One-Time Gemini API Key (Saved Locally)')}</div>
-            <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${t('온라인 모드에서 모든 한국어·영어 단어를 실시간 채점합니다. 저장 후 이 창은 숨겨집니다.','Scores any English or Korean word via Gemini embeddings. Hides automatically once saved.')}</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">${t('온라인 모드에서 모든 한국어·영어 단어를 실시간 채점합니다. 저장 후 이 창은 숨겨집니다.','Scores any English or Korean word via Gemini embeddings. Hides automatically once saved.')}</div>
             <input class="input-box" type="password" id="hwKeyInput" value="${esc(apiKey)}" placeholder="AIza... / AQ..." style="margin-bottom:8px;">
             <div class="btn-row">
               <button class="btn btn-primary" id="hwKeySave">${t('저장하고 연결','Save & Connect')}</button>
@@ -1651,7 +1679,7 @@
           <span class="pill-tag">${t('라운드','Round')} ${s.round} · ${t('남은 카드','Left')} ${leftTotal}/6</span>
           ${s.phase === 'play' && s.played.length === 0 ? `<button class="mini-link" id="itoReroll">🔄 ${t('테마 변경','New Theme')}</button>` : `<span>1 → 100</span>`}
         </div>
-        <div style="background:linear-gradient(135deg, rgba(124,156,255,0.16), rgba(92,224,168,0.10));border:1px solid rgba(124,156,255,0.38);border-radius:14px;padding:16px 14px;text-align:center;margin-bottom:12px;">
+        <div style="background:linear-gradient(135deg, rgba(232,168,56,0.18), rgba(88,184,120,0.08));border:1px solid var(--accent);border-radius:14px;padding:16px 14px;text-align:center;margin-bottom:12px;">
           <div style="font-size:11px;font-weight:700;letter-spacing:0.6px;color:var(--accent);text-transform:uppercase;margin-bottom:4px;">${t('이번 라운드 테마 (1 = 최저 · 100 = 최고)','Theme (1 = Lowest · 100 = Highest)')}</div>
           <div style="font-size:21px;font-weight:900;line-height:1.3;">${esc(themeText)}</div>
         </div>
@@ -1667,10 +1695,10 @@
         <div style="display:flex;flex-wrap:wrap;gap:8px;min-height:46px;align-items:center;margin-bottom:12px;">
           ${s.played.length === 0 ? `<div class="secret-hidden">${t('말로 비유를 나눈 뒤, 가장 작은 숫자부터 차례대로 내세요!','Describe your numbers using the theme, then play lowest → highest!')}</div>` : s.played.map((c, idx) => {
             const isFail = s.phase === 'fail' && idx === s.played.length - 1;
-            const bg = isFail ? 'rgba(255,107,122,0.22)' : c.owner === 'p1' ? 'rgba(124,156,255,0.18)' : 'rgba(92,224,168,0.18)';
+            const bg = isFail ? 'var(--red-soft)' : c.owner === 'p1' ? 'var(--accent-soft)' : 'var(--green-soft)';
             const bd = isFail ? 'var(--red)' : c.owner === 'p1' ? 'var(--accent)' : 'var(--green)';
             return `<span style="padding:8px 12px;border-radius:10px;background:${bg};border:1.5px solid ${bd};font-weight:800;font-size:15px;">${c.num} <span style="font-size:11px;opacity:0.8;font-weight:600;">${esc(pName(c.owner))}</span></span>`;
-          }).join('<span style="color:var(--muted);font-weight:700;">→</span>')}
+          }).join('<span style="color:var(--text-muted);font-weight:700;">→</span>')}
         </div>
 
         ${s.phase === 'play' ? `
@@ -1780,6 +1808,21 @@
     ['지우개','Eraser'],['만년필','Fountain Pen'],['물감','Watercolor'],['체스','Chess'],['퍼즐','Jigsaw Puzzle']
   ];
 
+  const PASSWORD_HISTORY_KEY = 'jw2_password_history_v1';
+  function getPasswordHistory() {
+    try {
+      const raw = localStorage.getItem(PASSWORD_HISTORY_KEY);
+      if (raw !== null) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed.filter(n => Number.isFinite(n) && n >= 0 && n <= 24);
+      }
+    } catch (e) {}
+    return [];
+  }
+  function savePasswordHistory(list) {
+    try { localStorage.setItem(PASSWORD_HISTORY_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
   function initPassword() {
     gState = {
       words: drawNonRepeatBatch(PASSWORD_DECK_KEY, PASSWORD_BANK, 8),
@@ -1788,7 +1831,7 @@
       score: 0,
       giver: 'p1',
       phase: 'play', // 'play', 'over'
-      lastEvent: '',
+      runSummary: null,
       log: []
     };
     resetPeeks();
@@ -1797,7 +1840,6 @@
   function renderPassword(el) {
     const s = gState;
     const giver = s.giver;
-    const guesser = giver === 'p1' ? 'p2' : 'p1';
     const cur = s.words[s.idx];
     const wordText = cur ? (appState.lang === 'ko' ? cur[0] : cur[1]) : '';
     const ptsForTry = 4 - s.tryNum; // 3, 2, 1
@@ -1807,45 +1849,88 @@
       : s.score >= 10 ? t('좋은 출발!','Solid Warm-Up')
       : t('다음엔 더 잘 맞을 거예요','Keep Syncing!');
 
+    let overHtml = '';
+    if (s.phase === 'over') {
+      const sum = s.runSummary || { prevScores: [], allScores: [s.score] };
+      const prev = sum.prevScores;
+      const all = sum.allScores;
+      const allBest = Math.max(...all);
+      const allAvg = (all.reduce((a, b) => a + b, 0) / all.length).toFixed(1);
+      let cmpHeadline = rankText;
+      let cmpSub = '';
+      if (prev.length > 0) {
+        const prevBest = Math.max(...prev);
+        const prevAvg = prev.reduce((a, b) => a + b, 0) / prev.length;
+        const deltaAvg = s.score - prevAvg;
+        const deltaStr = `${deltaAvg >= 0 ? '+' : ''}${deltaAvg.toFixed(1)}`;
+        const beatCnt = prev.filter(x => s.score > x).length;
+        const rank = all.filter(x => x > s.score).length + 1;
+        if (s.score > prevBest) {
+          cmpHeadline = `🏆 ${t(`신기록! 이전 최고(${prevBest}점)보다 +${s.score - prevBest}점`, `New High Score! +${s.score - prevBest} over prev best (${prevBest})`)}`;
+        } else if (s.score === prevBest) {
+          cmpHeadline = `🔥 ${t(`역대 최고점(${prevBest}점) 타이기록!`, `Tied your all-time best (${prevBest})!`)}`;
+        } else {
+          cmpHeadline = `📊 ${t(`역대 ${all.length}판 중 ${rank}위 (최고 ${prevBest}점까지 ${prevBest - s.score}점)`, `Rank #${rank} of ${all.length} (${prevBest - s.score} shy of best ${prevBest})`)}`;
+        }
+        cmpSub = t(
+          `이전 평균(${prevAvg.toFixed(1)}점) 대비 ${deltaStr}점 · 이전 ${prev.length}판 중 ${beatCnt}판보다 높음`,
+          `${deltaStr} vs. prev avg (${prevAvg.toFixed(1)}) · Beat ${beatCnt} of ${prev.length} prior ${prev.length === 1 ? 'game' : 'games'}`
+        );
+      } else {
+        cmpHeadline = `🌟 ${rankText} · ${t('첫 기록 저장 완료!', 'First score recorded!')}`;
+      }
+      const historyChips = all.map((sc, idx) => {
+        const isCurrent = idx === all.length - 1;
+        const isBest = sc === allBest;
+        const bg = isCurrent ? 'var(--accent)' : 'var(--bg-card)';
+        const fg = isCurrent ? '#1b1410' : 'var(--text)';
+        const bd = isCurrent ? 'var(--accent)' : isBest ? 'var(--green)' : 'var(--border)';
+        return `<span style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:${bg};color:${fg};border:1.5px solid ${bd};font-size:0.82rem;font-weight:800;">#${idx + 1}: ${sc}${isBest ? ' 🏆' : ''}${isCurrent ? ` (${t('이번','Now')})` : ''}</span>`;
+      }).join('');
+      overHtml = `
+        <div class="banner banner-win" style="margin-bottom:10px;">
+          <div style="font-size:1.15rem;">🔑 ${t('세션 완료!','Session Complete!')} <strong>${s.score} / 24</strong></div>
+          <div style="font-size:0.88rem;margin-top:6px;">${cmpHeadline}</div>
+          ${cmpSub ? `<div style="font-size:0.78rem;margin-top:3px;opacity:0.88;font-weight:600;">${cmpSub}</div>` : ''}
+        </div>
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+          <div class="stat-row" style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;">
+            <span>${t('지금까지 기록','Score History')} (${all.length})</span>
+            <span>${t('최고','Best')}: <strong style="color:var(--accent)">${allBest}</strong> · ${t('평균','Avg')}: <strong style="color:var(--text)">${allAvg}</strong></span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">${historyChips}</div>
+        </div>
+        <button class="btn btn-primary btn-block" id="pwRestart">${t('새 8단어 세션 시작','New 8-Word Session')}</button>
+      `;
+    }
+
     el.innerHTML = `
       <div class="panel">
         <div class="stat-row" style="margin-bottom:10px;">
           <span>${t('단어','Word')}: <strong>${Math.min(s.idx + 1, 8)} / 8</strong></span>
-          <span class="pill-tag">${t('팀 점수','Team Score')}: ${s.score} / 24</span>
+          <span class="pill-tag">${t('팀 점수','Score')}: ${s.score} / 24</span>
           ${s.phase === 'play' ? `<button class="mini-link" id="pwSwap">⇄ ${t('역할 교대','Swap Roles')}</button>` : ''}
         </div>
-        ${s.phase === 'play' ? renderSecretBoxes(
-          giver === 'p1' ? `🔑 ${wordText}` : t('추리자 (듣고 맞히기)','Guesser (Listen & Guess)'),
-          giver === 'p1' ? `비밀 단어: ${cur[0]}` : '힌트를 듣고 맞히세요.',
-          giver === 'p1' ? `Secret word: ${cur[1]}` : 'Listen to the one-word clue.',
-          giver === 'p2' ? `🔑 ${wordText}` : t('추리자 (듣고 맞히기)','Guesser (Listen & Guess)'),
-          giver === 'p2' ? `비밀 단어: ${cur[0]}` : '힌트를 듣고 맞히세요.',
-          giver === 'p2' ? `Secret word: ${cur[1]}` : 'Listen to the one-word clue.',
-          giver
-        ) : ''}
-      </div>
-
-      <div class="panel">
-        ${s.phase === 'over' ? `
-          <div class="banner banner-win" style="margin-bottom:10px;">
-            🏆 ${t('세션 완료!','Session Complete!')} ${s.score} / 24 — ${rankText}
+        ${s.phase === 'over' ? overHtml : `
+          <div style="margin-bottom:12px;">
+            ${renderSingleSecretCard(
+              t('힌트 제공','Clue-Giver'),
+              giver,
+              `🔑 ${esc(wordText)}`,
+              `비밀 단어: ${cur[0]}`,
+              `Secret word: ${cur[1]}`
+            )}
           </div>
-          <button class="btn btn-primary btn-block" id="pwRestart">${t('새 8단어 세션 시작','New 8-Word Session')}</button>
-        ` : `
-          ${renderTurnBanner(
-            `${t('힌트 제공','Clue-Giver')}: ${pName(giver)} → ${t('추리','Guesser')}: ${pName(guesser)}`,
-            `${t('단어 1개로 힌트를 말하세요!','Give a 1-word clue out loud!')}`,
-            s.lastEvent
-          )}
-          <div style="display:flex;gap:8px;margin-bottom:12px;">
-            ${[1, 2, 3].map(n => {
-              const active = n === s.tryNum;
-              const past = n < s.tryNum;
-              const bg = active ? 'rgba(124,156,255,0.22)' : past ? 'rgba(255,107,122,0.12)' : 'rgba(255,255,255,0.03)';
-              const bd = active ? 'var(--accent)' : past ? 'rgba(255,107,122,0.35)' : 'var(--border)';
-              const col = active ? 'var(--text)' : past ? 'var(--red)' : 'var(--muted)';
-              return `<div style="flex:1;text-align:center;padding:8px 6px;border-radius:10px;background:${bg};border:1px solid ${bd};color:${col};font-size:12px;font-weight:700;">${t('시도','Try')} ${n} · +${4 - n}</div>`;
-            }).join('')}
+          <div class="stat-row" style="margin-bottom:10px;font-size:0.84rem;">
+            <span style="color:var(--text-muted);">${t('시도','Try')} <strong style="color:var(--text);">${s.tryNum} / 3</strong></span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              ${[1, 2, 3].map(n => {
+                const active = n === s.tryNum;
+                const past = n < s.tryNum;
+                const col = active ? 'var(--accent)' : past ? 'var(--red)' : 'var(--border)';
+                return `<span style="width:10px;height:10px;border-radius:50%;background:${col};display:inline-block;"></span>`;
+              }).join('')}
+            </div>
           </div>
           <div class="btn-row" style="margin-bottom:8px;">
             <button class="btn btn-green" id="pwCorrect">✓ ${t('정답!','Got It!')} (+${ptsForTry})</button>
@@ -1859,7 +1944,7 @@
 
       ${s.log.length ? `
         <div class="panel">
-          <div class="panel-title"><span>${t('단어 기록','Word Log')}</span></div>
+          <div class="panel-title"><span>${t('단어 기록','Word Log')}</span><span>${s.log.length} / 8</span></div>
           <div class="log-list">
             ${s.log.slice().reverse().map(x => `<div class="log-item"><span>${x.text}</span><span class="${x.cls}">${x.badge}</span></div>`).join('')}
           </div>
@@ -1872,11 +1957,14 @@
     function advanceWord(pts, reasonText, badge, cls) {
       s.score += pts;
       s.log.push({ text: reasonText, badge, cls });
-      s.lastEvent = `${reasonText} (${badge})`;
       s.idx += 1;
       s.tryNum = 1;
       resetPeeks();
       if (s.idx >= 8) {
+        const prevScores = getPasswordHistory();
+        const allScores = prevScores.concat([s.score]);
+        savePasswordHistory(allScores);
+        s.runSummary = { prevScores, allScores };
         s.phase = 'over';
       } else {
         s.giver = s.giver === 'p1' ? 'p2' : 'p1';
@@ -1990,12 +2078,11 @@
   function renderTwentyQ(el) {
     const s = gState;
     const keeper = s.keeper;
-    const guesser = keeper === 'p1' ? 'p2' : 'p1';
     const secretText = appState.lang === 'ko' ? s.item[0] : s.item[1];
     const catText = appState.lang === 'ko' ? s.item[2] : s.item[3];
     const left = Math.max(0, 20 - s.used);
     const potentialPts = Math.max(1, 21 - s.used);
-    const leftColor = left <= 2 ? 'var(--red)' : left <= 5 ? 'var(--amber)' : 'var(--accent)';
+    const leftColor = left <= 2 ? 'var(--red)' : 'var(--accent)';
 
     el.innerHTML = `
       <div class="panel">
@@ -2004,27 +2091,23 @@
           <span class="pill-tag">${t('누적 점수','Score')}: ${s.sessionScore} (${s.roundsPlayed}${t('판','R')})</span>
           ${s.phase === 'play' ? `<button class="mini-link" id="tqSwap">⇄ ${t('역할 교대','Swap Roles')}</button>` : ''}
         </div>
-        ${s.phase === 'play' ? renderSecretBoxes(
-          keeper === 'p1' ? `❓ ${secretText} (${catText})` : t('추리자 (질문하기)','Guesser (Ask Yes/No)'),
-          keeper === 'p1' ? `정답: ${s.item[0]}. 카테고리: ${s.item[2]}.` : '예, 아니오로 답할 수 있는 질문을 하세요.',
-          keeper === 'p1' ? `Secret: ${s.item[1]}. Category: ${s.item[3]}.` : 'Ask Yes or No questions.',
-          keeper === 'p2' ? `❓ ${secretText} (${catText})` : t('추리자 (질문하기)','Guesser (Ask Yes/No)'),
-          keeper === 'p2' ? `정답: ${s.item[0]}. 카테고리: ${s.item[2]}.` : '예, 아니오로 답할 수 있는 질문을 하세요.',
-          keeper === 'p2' ? `Secret: ${s.item[1]}. Category: ${s.item[3]}.` : 'Ask Yes or No questions.',
-          keeper
-        ) : ''}
-      </div>
-
-      <div class="panel">
         ${s.phase === 'play' ? `
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <span style="font-size:13px;color:var(--muted);">${t('출제','Keeper')}: <strong style="color:var(--text)">${esc(pName(keeper))}</strong> · ${t('추리','Guesser')}: <strong style="color:var(--text)">${esc(pName(guesser))}</strong></span>
+          <div style="margin-bottom:12px;">
+            ${renderSingleSecretCard(
+              t('출제자','Keeper'),
+              keeper,
+              `❓ ${esc(secretText)} <span style="font-size:0.85rem;color:var(--text-muted);font-weight:600;">(${esc(catText)})</span>`,
+              `정답: ${s.item[0]}. 카테고리: ${s.item[2]}.`,
+              `Secret: ${s.item[1]}. Category: ${s.item[3]}.`
+            )}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:12px;color:var(--text-muted);">${left > 0 ? t('남은 질문 수','Questions left') : t('질문 종료 — 최종 정답!','Final guess!')}</span>
             <button class="mini-link" id="tqCatToggle">${s.showCat ? `💡 ${esc(catText)}` : `💡 ${t('카테고리 힌트','Show Category')}`}</button>
           </div>
           ${s.showCat ? `<div class="banner banner-info" style="margin-bottom:10px;">💡 ${t('카테고리','Category')}: <strong>${esc(catText)}</strong></div>` : ''}
-          <div style="text-align:center;padding:8px 0 12px;">
+          <div style="text-align:center;padding:4px 0 12px;">
             <div style="font-size:32px;font-weight:900;color:${leftColor};line-height:1.1;">${left}</div>
-            <div style="font-size:12px;color:var(--muted);">${left > 0 ? t('남은 질문 수','questions left') : t('질문 종료 — 최종 정답을 말하세요!','20 used — take your final guess!')}</div>
           </div>
           ${left > 0 ? `
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
@@ -2486,7 +2569,7 @@
             `${esc(pName(s.lead))}: ${t('제출할 통 1개를 고르세요 (상대에게 색깔만 공개)', 'Pick 1 cup to lead (opponent sees color only)')}`,
             s.lastResult
           )}
-          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
             <span>${esc(pName(resp))} ${t('남은 통','left')}: ${oppColorSummary(resp === 'p1' ? s.p1Cups : s.p2Cups)}</span>
             <span>${t('상대 남은 합 ≤','Opp rem sum ≤')} ${resp === 'p1' ? p1RemSumMax : p2RemSumMax}</span>
           </div>
@@ -2501,7 +2584,7 @@
             <span>${GRAD_META[s.leadPick.color].icon}</span>
             <span>${esc(pName(s.lead))}${t('의 제출 통: ',' led: ')}${esc(colorName(s.leadPick.color))} ${t('통','Cup')} (?)</span>
           </div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
             <span>${esc(pName(s.lead))} ${t('남은 통','left')}: ${oppColorSummary(s.lead === 'p1' ? s.p1Cups : s.p2Cups)}</span>
             <span>${t('상대 남은 합 ≤','Opp rem sum ≤')} ${s.lead === 'p1' ? p1RemSumMax : p2RemSumMax}</span>
           </div>
@@ -3060,7 +3143,7 @@
       round: 1, maxRounds: 6,
       p1Score: 0, p2Score: 0,
       lots: [], pile1: [0, 2],
-      phase: 'split', msg: ''
+      phase: 'split', msg: '', log: []
     };
     dealBlindLots();
   }
@@ -3135,6 +3218,14 @@
           `}
         `}
       </div>
+      ${s.log.length ? `
+        <div class="panel">
+          <div class="panel-title"><span>${t('라운드 기록', 'Round Log')}</span></div>
+          <div class="log-list">
+            ${s.log.slice().reverse().map(x => `<div class="log-item"><span>${x}</span></div>`).join('')}
+          </div>
+        </div>
+      ` : ''}
     `;
 
     bindSecretEvents(el, renderGameView);
@@ -3164,6 +3255,7 @@
       if (chooser === 'p1') { s.p1Score += chooserPts; s.p2Score += splitterPts; }
       else { s.p2Score += chooserPts; s.p1Score += splitterPts; }
       s.msg = `${esc(pName(chooser))} +${chooserPts} · ${esc(pName(splitter))} +${splitterPts}`;
+      s.log.push(`R${s.round}: [${p1Set.map(i=>names[i]).join(',')}=${sum1}] vs [${p2Set.map(i=>names[i]).join(',')}=${sum2}] · ${s.msg}`);
       s.phase = 'reveal';
       resetPeeks();
       sfx('win');
