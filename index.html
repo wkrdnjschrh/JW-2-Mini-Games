@@ -3348,8 +3348,9 @@
         .join(' ');
     }
 
-    const p1RemSumMax = 30 - s.p1Cups.filter(c => c.used).reduce((a, c) => a + c.val, 0);
-    const p2RemSumMax = 30 - s.p2Cups.filter(c => c.used).reduce((a, c) => a + c.val, 0);
+    const isRevealedUsed = c => c.used && !(s.phase === 'respond' && c === s.leadPick);
+    const p1RemSumMax = 30 - s.p1Cups.filter(isRevealedUsed).reduce((a, c) => a + c.val, 0);
+    const p2RemSumMax = 30 - s.p2Cups.filter(isRevealedUsed).reduce((a, c) => a + c.val, 0);
 
     el.innerHTML = `
       <div class="panel">
@@ -4513,6 +4514,7 @@
     };
     const hit = el.querySelector('#hsHit');
     if (hit) hit.onclick = () => {
+      if (!s.deck.length) return;
       const card = s.deck.pop();
       if (s.actor === 'p1') s.p1Pub.push(card); else s.p2Pub.push(card);
       s.lastEvent = `${esc(actName)} ${t('히트! 공개 카드', 'Hit! Public card')} <strong>${card > 0 ? `+${card}` : card}</strong>`;
@@ -4999,7 +5001,7 @@
             s.lastEvent
           )}
           <div class="grid-3x3">
-            ${DA_PLACES.map((p,i) => `<button class="cell-btn ${s.raided.includes(i)?'raided':''}" data-da-cell="${i}"><span>${esc(placeName(i))}</span></button>`).join('')}
+            ${DA_PLACES.map((p,i) => `<button class="cell-btn ${s.raided.includes(i)?'raided':''}" data-da-cell="${i}" ${s.raided.includes(i)?'disabled':''}><span>${esc(placeName(i))}</span></button>`).join('')}
           </div>
         ` : s.phase === 'warn' ? `
           ${renderTurnBanner(
@@ -5922,7 +5924,7 @@
   }
 
   function initTrivia() {
-    const hist = loadHistoryList(TRIVIA_HIST_KEY, []);
+    const hist = loadHistoryList(TRIVIA_HIST_KEY, null);
     gState = {
       phase: 'setup', // 'setup' | 'loading' | 'question' | 'reveal' | 'over'
       mode: 'duel', // 'duel' | 'coop'
@@ -6009,7 +6011,7 @@
           ${s.errorMsg ? `<div class="banner" style="background:rgba(239,68,68,.15);border-color:var(--red);color:#fecaca;margin-bottom:10px;font-size:.8rem;">${esc(s.errorMsg)}</div>` : ''}
 
           <button class="btn btn-primary btn-block" id="trStart">🚀 ${t('퀴즈 시작!', 'Start Trivia!')}</button>
-          ${s.mode === 'coop' && s.history.length ? `<div style="margin-top:10px;">${renderHistoryPanel(s.history, s.history, '연승', 'streak', false)}</div>` : ''}
+          ${s.mode === 'coop' && s.history.length ? `<div style="margin-top:10px;">${renderHistoryPanel(s.history, s.history, '연승', ' streak', false)}</div>` : ''}
         </div>
       `;
 
@@ -6066,7 +6068,7 @@
       el.innerHTML = `
         <div class="panel" style="text-align:center;padding:28px 16px;">
           <div style="font-size:2rem;margin-bottom:8px;">🌐</div>
-          <div style="font-weight:800;margin-bottom:6px;">${s.source === 'gemini' ? t(`“${s.topic}” 맞춤 퀴즈 생성 중…`, `Generating “${s.topic}” trivia…`) : t('OpenTDB에서 최신 문제 불러오는 중…', 'Fetching fresh questions from OpenTDB…')}</div>
+          <div style="font-weight:800;margin-bottom:6px;">${s.source === 'gemini' ? t(`“${esc(s.topic)}” 맞춤 퀴즈 생성 중…`, `Generating “${esc(s.topic)}” trivia…`) : t('OpenTDB에서 최신 문제 불러오는 중…', 'Fetching fresh questions from OpenTDB…')}</div>
           <div style="font-size:.8rem;color:var(--text-muted);">${t('오프라인일 경우 내장 160문제로 자동 전환됩니다.', 'Automatically falls back to offline bank if unreachable.')}</div>
         </div>
       `;
@@ -6084,7 +6086,7 @@
       el.innerHTML = `
         <div class="panel">
           <div class="banner banner-win" style="margin-bottom:12px;">${winnerText}</div>
-          ${s.mode === 'coop' ? `<div style="margin-bottom:12px;">${renderHistoryPanel(s.prevHistory, s.history, '연승', 'streak', true)}</div>` : ''}
+          ${s.mode === 'coop' ? `<div style="margin-bottom:12px;">${renderHistoryPanel(s.prevHistory, s.history, '연승', ' streak', true)}</div>` : ''}
           <button class="btn btn-primary btn-block" id="trAgain" style="margin-bottom:8px;">🔄 ${t('새 퀴즈 설정', 'New Trivia Game')}</button>
           ${s.log.length ? `<div class="log-list">${s.log.slice(-6).reverse().map(x => `<div class="log-item">${x}</div>`).join('')}</div>` : ''}
         </div>
