@@ -1643,6 +1643,7 @@
     ['세상에서 가장 평화로운 것', 'Most peaceful things on Earth']
   ];
 
+  const ITO_HISTORY_KEY = 'jw2_ito_history_v1';
   function initIto(prevStreak = 0, prevRound = 1) {
     const nums = shuffle(Array.from({ length: 100 }, (_, i) => i + 1)).slice(0, 6);
     const p1Hand = nums.slice(0, 3).sort((a, b) => a - b);
@@ -1656,7 +1657,9 @@
       p2Hand,
       played: [], // { num, owner }
       phase: 'play', // 'play', 'win', 'fail'
-      failCard: null
+      failCard: null,
+      endedStreak: 0,
+      runSummary: null
     };
     resetPeeks();
   }
@@ -1710,19 +1713,30 @@
               ▲ ${esc(appState.p2Name)} ${t('최소 카드','Lowest')} (${s.p2Hand.length})
             </button>
           </div>
-        ` : s.phase === 'win' ? `
-          <div class="banner banner-win" style="margin-bottom:10px;">
-            🎉 ${t('완벽한 싱크! 6장 모두 오름차순 성공!','Perfect Sync! All 6 numbers in order!')} (${t('연승','Streak')}: ${s.streak})
-          </div>
-          <button class="btn btn-primary btn-block" id="itoNext">${t('다음 라운드','Next Round')} →</button>
-        ` : `
+        ` : s.phase === 'win' ? (() => {
+          const hist = loadHistoryList(ITO_HISTORY_KEY, null);
+          const prevBest = hist.length ? Math.max(...hist) : 0;
+          const bestMsg = prevBest > 0
+            ? (s.streak > prevBest
+                ? ` · 🏆 ${t(`신기록! (이전 최고 ${prevBest}연승)`,`New Best! (prev ${prevBest})`)}`
+                : ` · ${t('최고 기록','Best')}: ${prevBest}`)
+            : '';
+          return `
+            <div class="banner banner-win" style="margin-bottom:10px;">
+              🎉 ${t('완벽한 싱크! 6장 모두 오름차순 성공!','Perfect Sync! All 6 numbers in order!')} (${t('연승','Streak')}: ${s.streak}${bestMsg})
+            </div>
+            <button class="btn btn-primary btn-block" id="itoNext">${t('다음 라운드','Next Round')} →</button>
+          `;
+        })() : `
           <div class="banner banner-danger" style="margin-bottom:10px;">
             💥 ${t('순서 역전!','Out of Order!')} ${esc(pName(s.failCard.owner))} (${s.failCard.num}) &lt; ${s.played[s.played.length - 2].num}
+            ${s.endedStreak > 0 ? `<div style="font-size:0.82rem;margin-top:4px;opacity:0.9;">${t(`${s.endedStreak}연승 기록 종료`, `Ended ${s.endedStreak}-round streak`)}</div>` : ''}
           </div>
           <div class="log-list" style="margin-bottom:10px;">
             <div class="log-item"><span>${esc(appState.p1Name)} ${t('남은 카드','remaining')}</span><strong>${s.p1Hand.length ? s.p1Hand.join(', ') : '—'}</strong></div>
             <div class="log-item"><span>${esc(appState.p2Name)} ${t('남은 카드','remaining')}</span><strong>${s.p2Hand.length ? s.p2Hand.join(', ') : '—'}</strong></div>
           </div>
+          ${s.runSummary && s.runSummary.allScores.length ? renderHistoryPanel(s.runSummary.prevScores, s.runSummary.allScores, '연승', '', s.endedStreak > 0) : ''}
           <button class="btn btn-primary btn-block" id="itoNext">${t('새 라운드 시작','Start New Round')} →</button>
         `}
       </div>
@@ -1740,6 +1754,14 @@
       if (num < prev) {
         s.phase = 'fail';
         s.failCard = card;
+        const prevScores = loadHistoryList(ITO_HISTORY_KEY, null);
+        s.endedStreak = s.streak;
+        let allScores = prevScores;
+        if (s.endedStreak > 0) {
+          allScores = prevScores.concat([s.endedStreak]);
+          saveHistoryList(ITO_HISTORY_KEY, allScores);
+        }
+        s.runSummary = { prevScores, allScores };
         s.streak = 0;
         sfx('bad');
         speak(`${num}! 순서가 뒤바뀌었습니다.`, `${num}! Out of order.`);
@@ -1808,7 +1830,69 @@
     ['지우개','Eraser'],['만년필','Fountain Pen'],['물감','Watercolor'],['체스','Chess'],['퍼즐','Jigsaw Puzzle']
   ];
 
-  const PASSWORD_HISTORY_KEY = 'jw2_password_history_v1';
+  // Shared localStorage score history helpers
+  function loadHistoryList(key, maxVal) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw !== null) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed.filter(n => Number.isFinite(n) && n >= 0 && (maxVal == null || n <= maxVal));
+      }
+    } catch (e) {}
+    return [];
+  }
+  function saveHistoryList(key, list) {
+    try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
+  }
+  function renderHistoryPanel(prev, all, unitKo, unitEn, highlightLast) {
+    const allBest = Math.max(...all);
+    const allAvg = (all.reduce((a, b) => a + b, 0) / all.length).toFixed(1);
+    const shown = all.length > 12 ? all.slice(-12) : all;
+    const offset = all.length - shown.length;
+    const chips = shown.map((sc, i) => {
+      const idx = offset + i;
+      const isCurrent = highlightLast && idx === all.length - 1;
+      const isBest = sc === allBest;
+      const bg = isCurrent ? 'var(--accent)' : 'var(--bg-card)';
+      const fg = isCurrent ? '#1b1410' : 'var(--text)';
+      const bd = isCurrent ? 'var(--accent)' : isBest ? 'var(--green)' : 'var(--border)';
+      return `<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:${bg};color:${fg};border:1.5px solid ${bd};font-size:0.78rem;font-weight:800;">#${idx + 1}: ${sc}${isBest ? ' 🏆' : ''}${isCurrent ? ` (${t('이번','Now')})` : ''}</span>`;
+    }).join('');
+    let cmpLine = '';
+    if (highlightLast && prev.length > 0) {
+      const cur = all[all.length - 1];
+      const prevBest = Math.max(...prev);
+      const prevAvg = prev.reduce((a, b) => a + b, 0) / prev.length;
+      const delta = cur - prevAvg;
+      const deltaStr = `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}`;
+      const beatCnt = prev.filter(x => cur > x).length;
+      const rank = all.filter(x => x > cur).length + 1;
+      const uLbl = t(unitKo, unitEn);
+      const head = cur > prevBest
+        ? `🏆 ${t(`신기록! 이전 최고(${prevBest}${uLbl})보다 +${cur - prevBest}`, `New Best! +${cur - prevBest} over prev best (${prevBest})`)}`
+        : cur === prevBest
+        ? `🔥 ${t(`최고 기록(${prevBest}${uLbl}) 타이!`, `Tied your best (${prevBest})!`)}`
+        : `📊 ${t(`역대 ${all.length}회 중 ${rank}위 (최고 ${prevBest}${uLbl})`, `Rank #${rank} of ${all.length} (best ${prevBest})`)}`;
+      const sub = t(
+        `이전 평균(${prevAvg.toFixed(1)}) 대비 ${deltaStr} · ${prev.length}회 중 ${beatCnt}회 상회`,
+        `${deltaStr} vs. prev avg (${prevAvg.toFixed(1)}) · Beat ${beatCnt} of ${prev.length} prior`
+      );
+      cmpLine = `<div style="font-size:0.84rem;font-weight:700;color:var(--text);margin-bottom:4px;">${head}</div>
+                 <div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:8px;">${sub}</div>`;
+    }
+    return `
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+        ${cmpLine}
+        <div class="stat-row" style="font-size:0.76rem;color:var(--text-muted);margin-bottom:7px;">
+          <span>${t('기록','History')} (${all.length})</span>
+          <span>${t('최고','Best')}: <strong style="color:var(--accent)">${allBest}</strong> · ${t('평균','Avg')}: <strong style="color:var(--text)">${allAvg}</strong></span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">${chips}</div>
+      </div>
+    `;
+  }
+
+    const PASSWORD_HISTORY_KEY = 'jw2_password_history_v1';
   function getPasswordHistory() {
     try {
       const raw = localStorage.getItem(PASSWORD_HISTORY_KEY);
@@ -2060,6 +2144,7 @@
     ['투명망토','Invisibility Cloak','신화/상상','Myth'],['마법 양탄자','Magic Carpet','신화/상상','Myth']
   ];
 
+  const TWENTYQ_HISTORY_KEY = 'jw2_twentyq_history_v1';
   function initTwentyQ(prevScore = 0, prevRounds = 0, nextKeeper = 'p1') {
     const item = drawNonRepeatBatch(TWENTYQ_DECK_KEY, TWENTYQ_BANK, 1)[0];
     gState = {
@@ -2070,6 +2155,7 @@
       phase: 'play', // 'play', 'won', 'lost'
       sessionScore: prevScore,
       roundsPlayed: prevRounds,
+      runSummary: null,
       log: []
     };
     resetPeeks();
@@ -2125,11 +2211,13 @@
           <div class="banner banner-win" style="margin-bottom:10px;">
             🎉 ${t('정답!','Solved!')} <strong>${esc(secretText)}</strong> (${s.used}${t('번 질문','Q')} → +${Math.max(1, 21 - s.used)}${t('점',' pts')})
           </div>
+          ${s.runSummary && s.runSummary.allScores.length ? renderHistoryPanel(s.runSummary.prevScores, s.runSummary.allScores, '점', ' pts', true) : ''}
           <button class="btn btn-primary btn-block" id="tqNext">${t('다음 문제 (역할 교대)','Next Secret (Swap Roles)')} →</button>
         ` : `
           <div class="banner banner-danger" style="margin-bottom:10px;">
             🏳️ ${t('정답 공개:','Answer was:')} <strong>${esc(secretText)}</strong> (${esc(catText)})
           </div>
+          ${s.runSummary && s.runSummary.allScores.length ? renderHistoryPanel(s.runSummary.prevScores, s.runSummary.allScores, '점', ' pts', true) : ''}
           <button class="btn btn-primary btn-block" id="tqNext">${t('다음 문제 (역할 교대)','Next Secret (Swap Roles)')} →</button>
         `}
       </div>
@@ -2184,7 +2272,12 @@
     const solvedBtn = el.querySelector('#tqSolved');
     if (solvedBtn) solvedBtn.onclick = () => {
       sfx('win');
-      s.sessionScore += Math.max(1, 21 - s.used);
+      const pts = Math.max(1, 21 - s.used);
+      const prevScores = loadHistoryList(TWENTYQ_HISTORY_KEY, 21);
+      const allScores = prevScores.concat([pts]);
+      saveHistoryList(TWENTYQ_HISTORY_KEY, allScores);
+      s.runSummary = { prevScores, allScores };
+      s.sessionScore += pts;
       s.roundsPlayed += 1;
       s.phase = 'won';
       renderGameView();
@@ -2192,6 +2285,10 @@
     const giveUpBtn = el.querySelector('#tqGiveUp');
     if (giveUpBtn) giveUpBtn.onclick = () => {
       sfx('bad');
+      const prevScores = loadHistoryList(TWENTYQ_HISTORY_KEY, 21);
+      const allScores = prevScores.concat([0]);
+      saveHistoryList(TWENTYQ_HISTORY_KEY, allScores);
+      s.runSummary = { prevScores, allScores };
       s.roundsPlayed += 1;
       s.phase = 'lost';
       renderGameView();
