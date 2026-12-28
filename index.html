@@ -268,6 +268,7 @@
     display: flex; flex-direction: column; gap: 8px;
   }
   .secret-box.active-actor { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(232,168,56,0.25); }
+  .big-num { font-size: 2.1rem; font-weight: 900; line-height: 1.1; text-align: center; }
   .secret-label { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); display: flex; justify-content: space-between; }
   .secret-val { font-size: 1.1rem; font-weight: 800; color: var(--accent); min-height: 26px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
   .secret-hidden { font-size: 0.82rem; color: var(--text-muted); font-style: italic; }
@@ -3406,7 +3407,8 @@
     const betSize = Math.min(2, actChips, oppChips);
     const canBet = betSize > 0 && s.toCall === 0;
     const callAmt = Math.min(s.toCall, actChips);
-    const maxExtra = Math.min(2, Math.max(0, actChips - callAmt), oppChips);
+    const potAfterCall = s.pot + callAmt;
+    const maxExtra = Math.min(potAfterCall, Math.max(0, actChips - callAmt), oppChips);
     const canRaise = s.raises < 1 && s.toCall > 0 && maxExtra > 0;
 
     let bodyHtml = '';
@@ -3429,12 +3431,12 @@
         <div class="panel">
           <div class="btn-row">
             ${s.toCall === 0 ? `
-              <button class="btn btn-block" id="ipCheck">${t('체크 (패스)','Check')}</button>
-              ${canBet ? `<button class="btn btn-primary btn-block" id="ipBet">${t(`베팅 (${betSize}칩)`, `Bet (${betSize})`)}</button>` : ''}
+              <button class="btn btn-secondary btn-block" id="ipCheck">${t('체크 (패스)','Check')}</button>
+              ${canBet ? `<button class="btn btn-primary btn-block" id="ipBet">${t(`팟 베팅 (${betSize})`, `Bet Pot (${betSize})`)}</button>` : ''}
             ` : `
-              <button class="btn btn-danger btn-block" id="ipFold">${t('폴드 (10이면 -5!)', 'Fold (10 = −5!)')}</button>
+              <button class="btn btn-red btn-block" id="ipFold">${t('폴드 (10이면 -5!)', 'Fold (10 = −5!)')}</button>
               <button class="btn btn-green btn-block" id="ipCall">${t(`콜 (${callAmt})`, `Call (${callAmt})`)}</button>
-              ${canRaise ? `<button class="btn btn-primary btn-block" id="ipRaise">${t(`레이즈 (+${maxExtra})`, `Raise (+${maxExtra})`)}</button>` : ''}
+              ${canRaise ? `<button class="btn btn-primary btn-block" id="ipRaise">${t(`팟 레이즈 (+${maxExtra})`, `Pot Raise (+${maxExtra})`)}</button>` : ''}
             `}
           </div>
           <div style="font-size:0.74rem;color:var(--text-muted);text-align:center;margin-top:8px;">
@@ -3447,12 +3449,12 @@
         <div class="panel">
           <div class="banner banner-win" style="margin-bottom:10px;">${s.lastEvent}</div>
           <div class="secret-grid">
-            <div class="secret-box revealed">
-              <div style="font-size:0.76rem;color:var(--text-muted)">${esc(pName('p1'))}</div>
+            <div class="secret-box">
+              <div style="font-size:0.76rem;color:var(--text-muted);text-align:center;">${esc(pName('p1'))}</div>
               <div class="big-num" style="color:var(--accent)">${s.p1Card}</div>
             </div>
-            <div class="secret-box revealed">
-              <div style="font-size:0.76rem;color:var(--text-muted)">${esc(pName('p2'))}</div>
+            <div class="secret-box">
+              <div style="font-size:0.76rem;color:var(--text-muted);text-align:center;">${esc(pName('p2'))}</div>
               <div class="big-num" style="color:var(--green)">${s.p2Card}</div>
             </div>
           </div>
@@ -3684,10 +3686,14 @@
     const opp = s.actor === 'p1' ? 'p2' : 'p1';
     const actChips = s.actor === 'p1' ? s.p1Chips : s.p2Chips;
     const oppChips = s.actor === 'p1' ? s.p2Chips : s.p1Chips;
-    const betSize = Math.min(2, actChips, oppChips);
-    const canBet = betSize > 0 && s.toCall === 0;
+    const isBet2 = s.phase === 'bet2';
+    const effStack = Math.min(actChips, oppChips);
+    const betHalf = Math.min(Math.max(1, Math.floor(s.pot / 2)), effStack);
+    const betFull = Math.min(isBet2 ? s.pot : 2, effStack);
+    const canBet = betFull > 0 && s.toCall === 0;
     const callAmt = Math.min(s.toCall, actChips);
-    const maxExtra = Math.min(2, Math.max(0, actChips - callAmt), oppChips);
+    const raiseTarget = isBet2 ? (s.pot + callAmt) : 4;
+    const maxExtra = Math.min(raiseTarget, Math.max(0, actChips - callAmt), oppChips);
     const canRaise = s.raises < 1 && s.toCall > 0 && maxExtra > 0;
 
     const fmtCard = (v) => `<span style="display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:30px;padding:0 6px;border-radius:7px;background:${v < 0 ? '#2b191d' : 'var(--bg-card)'};border:1px solid ${v < 0 ? 'var(--red)' : 'var(--border)'};color:${v < 0 ? 'var(--red)' : 'var(--text)'};font-weight:800;font-size:0.9rem;">${v > 0 ? `+${v}` : v}</span>`;
@@ -3730,12 +3736,13 @@
         <div class="panel">
           <div class="btn-row">
             ${s.toCall === 0 ? `
-              <button class="btn btn-block" id="hsCheck">${t('체크','Check')}</button>
-              ${canBet ? `<button class="btn btn-primary btn-block" id="hsBet">${t(`베팅 (${betSize})`, `Bet (${betSize})`)}</button>` : ''}
+              <button class="btn btn-secondary btn-block" id="hsCheck">${t('체크','Check')}</button>
+              ${isBet2 && betHalf > 0 && betHalf < betFull ? `<button class="btn btn-primary btn-block" data-hs-bet="${betHalf}">${t(`½팟 (${betHalf})`, `Bet ½ (${betHalf})`)}</button>` : ''}
+              ${canBet ? `<button class="btn btn-primary btn-block" data-hs-bet="${betFull}">${isBet2 ? t(`팟 (${betFull})`, `Bet Pot (${betFull})`) : t(`베팅 (${betFull})`, `Bet (${betFull})`)}</button>` : ''}
             ` : `
-              <button class="btn btn-danger btn-block" id="hsFold">${t('폴드','Fold')}</button>
+              <button class="btn btn-red btn-block" id="hsFold">${t('폴드','Fold')}</button>
               <button class="btn btn-green btn-block" id="hsCall">${t(`콜 (${callAmt})`, `Call (${callAmt})`)}</button>
-              ${canRaise ? `<button class="btn btn-primary btn-block" id="hsRaise">${t(`레이즈 (+${maxExtra})`, `Raise (+${maxExtra})`)}</button>` : ''}
+              ${canRaise ? `<button class="btn btn-primary btn-block" id="hsRaise">${isBet2 ? t(`팟 레이즈 (+${maxExtra})`, `Pot Raise (+${maxExtra})`) : t(`레이즈 (+${maxExtra})`, `Raise (+${maxExtra})`)}</button>` : ''}
             `}
           </div>
         </div>
@@ -3770,15 +3777,15 @@
         <div class="panel">
           <div class="banner banner-win" style="margin-bottom:10px;">${s.lastEvent}</div>
           <div class="secret-grid">
-            <div class="secret-box revealed">
-              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:4px;">🟡 ${esc(pName('p1'))} (${s.p1Hid.length + s.p1Pub.length}${t('장','c')})</div>
+            <div class="secret-box">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:4px;text-align:center;">🟡 ${esc(pName('p1'))} (${s.p1Hid.length + s.p1Pub.length}${t('장','c')})</div>
               <div style="display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-bottom:6px;">${[...s.p1Hid, ...s.p1Pub].map(fmtCard).join('')}</div>
-              <div style="font-size:1.3rem;font-weight:900;color:${p1Tot > s.limit ? 'var(--red)' : 'var(--accent)'};">${p1Tot}${p1Tot > s.limit ? ' BUST' : ''}</div>
+              <div style="font-size:1.3rem;font-weight:900;text-align:center;color:${p1Tot > s.limit ? 'var(--red)' : 'var(--accent)'};">${p1Tot}${p1Tot > s.limit ? ' BUST' : ''}</div>
             </div>
-            <div class="secret-box revealed">
-              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:4px;">🟢 ${esc(pName('p2'))} (${s.p2Hid.length + s.p2Pub.length}${t('장','c')})</div>
+            <div class="secret-box">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:4px;text-align:center;">🟢 ${esc(pName('p2'))} (${s.p2Hid.length + s.p2Pub.length}${t('장','c')})</div>
               <div style="display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-bottom:6px;">${[...s.p2Hid, ...s.p2Pub].map(fmtCard).join('')}</div>
-              <div style="font-size:1.3rem;font-weight:900;color:${p2Tot > s.limit ? 'var(--red)' : 'var(--green)'};">${p2Tot}${p2Tot > s.limit ? ' BUST' : ''}</div>
+              <div style="font-size:1.3rem;font-weight:900;text-align:center;color:${p2Tot > s.limit ? 'var(--red)' : 'var(--green)'};">${p2Tot}${p2Tot > s.limit ? ' BUST' : ''}</div>
             </div>
           </div>
           <button class="btn btn-primary btn-block" id="hsNext" style="margin-top:12px;">${t('다음 핸드','Next Hand')}</button>
@@ -3838,13 +3845,16 @@
       }
       renderGameView();
     };
-    const bt = el.querySelector('#hsBet');
-    if (bt) bt.onclick = () => {
-      if (s.actor === 'p1') s.p1Chips -= betSize; else s.p2Chips -= betSize;
-      s.pot += betSize; s.toCall = betSize;
-      s.lastEvent = `${esc(actName)} ${t(`베팅 ${betSize}`, `bet ${betSize}`)}.`;
-      s.actor = opp; resetPeeks(); sfx('lock'); renderGameView();
-    };
+    el.querySelectorAll('[data-hs-bet]').forEach(btn => {
+      btn.onclick = () => {
+        const amt = Math.min(Number(btn.getAttribute('data-hs-bet')), effStack);
+        if (amt <= 0) return;
+        if (s.actor === 'p1') s.p1Chips -= amt; else s.p2Chips -= amt;
+        s.pot += amt; s.toCall = amt;
+        s.lastEvent = `${esc(actName)} ${t(`베팅 ${amt}`, `bet ${amt}`)}.`;
+        s.actor = opp; resetPeeks(); sfx('lock'); renderGameView();
+      };
+    });
     const fd = el.querySelector('#hsFold');
     if (fd) fd.onclick = () => {
       if (opp === 'p1') s.p1Chips += s.pot; else s.p2Chips += s.pot;
@@ -4744,7 +4754,7 @@
     gState = {
       p1Chips: 20, p2Chips: 20, pot: 0, round: 0,
       deck: [], p1Hand: [], p2Hand: [], rule: null,
-      phase: 'bet1', actor: 'p1', toCall: 0, checked: false,
+      phase: 'bet1', actor: 'p1', toCall: 0, raises: 0, checked: false,
       drawSel: [], drawLog: [], lastEvent: '', msg: ''
     };
     startDrawHand();
@@ -4764,7 +4774,7 @@
     s.p1Chips -= 1; s.p2Chips -= 1; s.pot = 2;
     s.phase = 'bet1';
     s.actor = s.round % 2 === 1 ? 'p1' : 'p2';
-    s.toCall = 0; s.checked = false; s.drawSel = []; s.drawLog = []; s.msg = '';
+    s.toCall = 0; s.raises = 0; s.checked = false; s.drawSel = []; s.drawLog = []; s.msg = '';
     s.lastEvent = `${t('핸드','Hand')} #${s.round} — ${t('앤티 1칩씩 투입 (팟 2)', '1-chip ante posted (Pot: 2)')}`;
     resetPeeks();
   }
@@ -4775,6 +4785,8 @@
     const actChips = s.actor === 'p1' ? s.p1Chips : s.p2Chips;
     const oppChips = s.actor === 'p1' ? s.p2Chips : s.p1Chips;
     const maxBet = Math.min(actChips, oppChips);
+    const ddCallAmt = Math.min(s.toCall, actChips);
+    const ddRaiseExtra = s.raises < 1 && s.toCall > 0 ? Math.min(s.pot + ddCallAmt, Math.max(0, actChips - ddCallAmt), oppChips) : 0;
 
     el.innerHTML = `
       <div class="panel">
@@ -4818,7 +4830,8 @@
                 <button class="btn btn-primary" data-dd-bet="3" ${maxBet<3?'disabled':''}>${t('베팅 3','Bet 3')}</button>
               ` : `
                 <button class="btn btn-red" id="ddFold">${t('폴드','Fold')}</button>
-                <button class="btn btn-green" id="ddCall">${t('콜','Call')} (${Math.min(s.toCall,actChips)})</button>
+                <button class="btn btn-green" id="ddCall">${t('콜','Call')} (${ddCallAmt})</button>
+                ${ddRaiseExtra > 0 ? `<button class="btn btn-primary" id="ddRaise">${t('팟 레이즈','Pot Raise')} (+${ddRaiseExtra})</button>` : ''}
               `}
             </div>
           ` : (s.phase === 'draw1' || s.phase === 'draw2') ? `
@@ -4836,16 +4849,17 @@
 
     bindSecretEvents(el, renderGameView);
     function advanceBet() {
-      s.toCall = 0; s.checked = false;
+      s.toCall = 0; s.raises = 0; s.checked = false;
       resetPeeks();
       if (s.phase === 'bet1') {
         s.phase = 'draw1'; s.drawSel = [];
         s.lastEvent = t('1차 베팅 완료 → 드로우 시작', 'Street 1 complete → Draw phase');
       } else {
         const sc1 = s.rule.score(s.p1Hand), sc2 = s.rule.score(s.p2Hand);
+        const starter = s.round % 2 === 1 ? 'p1' : 'p2';
         if (sc1 > sc2) { s.p1Chips += s.pot; s.msg = `${esc(appState.p1Name)} [${s.p1Hand}] > ${esc(appState.p2Name)} [${s.p2Hand}] → +${s.pot}`; }
         else if (sc2 > sc1) { s.p2Chips += s.pot; s.msg = `${esc(appState.p2Name)} [${s.p2Hand}] > ${esc(appState.p1Name)} [${s.p1Hand}] → +${s.pot}`; }
-        else { s.p1Chips += Math.floor(s.pot/2); s.p2Chips += Math.ceil(s.pot/2); s.msg = `${t('무승부 찹!','Split Pot!')} [${s.p1Hand}] vs [${s.p2Hand}]`; }
+        else { const half = Math.floor(s.pot/2); s.p1Chips += half + (s.pot%2===1 && starter==='p1'?1:0); s.p2Chips += half + (s.pot%2===1 && starter==='p2'?1:0); s.msg = `${t('무승부 찹!','Split Pot!')} [${s.p1Hand}] vs [${s.p2Hand}]`; }
         s.phase = 'showdown';
         sfx('win');
         speak(`쇼다운! ${appState.p1Name} ${s.p1Hand.join(' ')}, ${appState.p2Name} ${s.p2Hand.join(' ')}.`, `Showdown! ${s.p1Hand.join(' ')} vs ${s.p2Hand.join(' ')}.`);
@@ -4883,6 +4897,16 @@
       if (s.actor==='p1') s.p1Chips -= amt; else s.p2Chips -= amt;
       s.pot += amt; advanceBet();
     };
+    const rz = el.querySelector('#ddRaise');
+    if (rz) rz.onclick = () => {
+      if (ddRaiseExtra <= 0 || s.raises >= 1) return;
+      const total = ddCallAmt + ddRaiseExtra;
+      if (s.actor==='p1') s.p1Chips -= total; else s.p2Chips -= total;
+      s.pot += total; s.toCall = ddRaiseExtra; s.raises += 1;
+      s.lastEvent = `${esc(actName)} ${t('팟 레이즈','pot-raised by')} <strong>+${ddRaiseExtra}</strong>.`;
+      s.actor = s.actor==='p1'?'p2':'p1';
+      resetPeeks(); sfx('lock'); renderGameView();
+    };
     el.querySelectorAll('[data-dd-slot]').forEach(b => {
       b.onclick = () => {
         sfx('tap');
@@ -4903,7 +4927,7 @@
       speak(`${who}, ${s.drawSel.length}장 교체했습니다.`, `${who} drew ${s.drawSel.length} cards.`);
       sfx('lock');
       if (s.phase === 'draw1') { s.phase = 'draw2'; s.drawSel = []; }
-      else { s.phase = 'bet2'; s.drawSel = []; s.toCall = 0; s.checked = false; s.actor = s.round%2===1?'p1':'p2'; }
+      else { s.phase = 'bet2'; s.drawSel = []; s.toCall = 0; s.raises = 0; s.checked = false; s.actor = s.round%2===1?'p1':'p2'; }
       resetPeeks();
       renderGameView();
     };
@@ -5261,13 +5285,13 @@
       rulesEn: [
         'Setup: 20-card deck (two each of 1–10). Both start with 15 chips and ante 1 per hand.',
         'Hidden Rule: In your secret peek box you see the OPPONENT\'s card — never your own!',
-        'Betting & 10-Penalty: Check or Bet (2); facing a bet, Fold / Call / Raise (+2, max 1). Folding while holding a 10 pays an extra 5-chip penalty!',
+        'Betting & 10-Penalty: Check or Bet Pot (2); facing a bet, Fold / Call / Pot Raise (max 1). Folding while holding a 10 pays an extra 5-chip penalty!',
         'Showdown: Higher card wins the pot (tie splits). First to win all opponent chips wins.'
       ],
       rulesKo: [
         '준비: 1~10 숫자 각 2장(총 20장). 각자 15칩으로 시작하며 매 핸드 앤티 1칩을 냅니다.',
         '핵심 규칙: 내 비밀 확인 칸에는 내 카드가 아닌 상대의 카드가 보입니다!',
-        '베팅 및 10 패널티: 체크/베팅(2), 폴드/콜/레이즈(+2, 최대 1회). 10을 들고 폴드하면 5칩을 추가로 상대에게 줍니다!',
+        '베팅 및 10 패널티: 체크/팟 베팅(2), 폴드/콜/팟 레이즈(최대 1회). 10을 들고 폴드하면 5칩을 추가로 상대에게 줍니다!',
         '쇼다운: 높은 숫자가 팟을 가져갑니다(동점 분할). 상대 칩을 모두 따면 승리.'
       ]
     },
