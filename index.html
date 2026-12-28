@@ -841,7 +841,7 @@
     { id: 'twelve-janggi', emoji: '🦁', cat: 'tactics', titleKo: '십이장기 (동물 장기)', titleEn: 'Animal Janggi', subKo: '3×4 동물 장기 · 사자 포획 또는 적진 진입 생존 승리', subEn: '3×4 Animal Shogi / Twelve Janggi · Catch Lion or survive Try', badge: 'Tactics' },
     { id: 'one-card', emoji: '🎲', cat: 'bluff', titleKo: '원카드 블러핑', titleEn: 'One-Card Bluff', subKo: '1~6 히든 카드 · 1이 6을 이김 · 팟 레이즈 1회 제한', subEn: '1–6 single-card bluff · 1 beats 6 · capped pot-raise', badge: 'Bluff' },
     { id: 'indian-poker', emoji: '🎴', cat: 'bluff', titleKo: '인디언 포커', titleEn: 'Indian Poker', subKo: '상대 카드만 보고 베팅 · 10으로 폴드 시 패널티 5칩', subEn: 'See opponent’s card only · 10-fold penalty (−5 chips)', badge: 'Bluff' },
-    { id: 'hit-stay', emoji: '🎯', cat: 'bluff', titleKo: '히트 앤 스테이', titleEn: 'Mini Hit & Stay', subKo: '데블스 플랜 S3 영감 · 목표(5~12) 초과 시 버스트 · 히트/스테이 심리전', subEn: 'Inspired by Devil’s Plan S3 · Don’t bust target (5–12) · Hit or Stay', badge: 'Bluff' },
+    { id: 'hit-stay', emoji: '🎯', cat: 'bluff', titleKo: '히트 앤 스테이', titleEn: 'Mini Hit & Stay', subKo: '데블스 플랜 S3 영감 · 목표(8~13) 초과 시 버스트 · 히트/스테이 심리전', subEn: 'Inspired by Devil’s Plan S3 · Don’t bust target (8–13) · Hit or Stay', badge: 'Bluff' },
     { id: 'three-lane', emoji: '⚔️', cat: 'tactics', titleKo: '삼로 공방전', titleEn: 'Three-Lane Blitz', subKo: '3개 전선 동시 에너지 배분 + 눈치 싸움', subEn: 'Simultaneous 3-lane tug-of-war resource duel', badge: 'Tactics' },
     { id: 'blind-split', emoji: '⚖️', cat: 'bluff', titleKo: '블라인드 분배전', titleEn: 'Blind Split', subKo: '절반만 아는 정보로 나누고 고르는 게임 이론', subEn: 'Asymmetric I-Cut-You-Choose with hidden lot values', badge: 'Game Theory' },
     { id: 'double-agent', emoji: '🕵️', cat: 'bluff', titleKo: '이중 스파이', titleEn: 'Double Agent', subKo: '3×3 거점 침투 + 지뢰 경고 블러핑', subEn: '3×3 raid grid with mine-warning bluffs', badge: 'Bluff' },
@@ -3628,7 +3628,7 @@
     }
     s.handNum += 1;
     s.deck = hsBuildDeck();
-    s.limit = randInt(5, 12);
+    s.limit = randInt(8, 13);
     const a1 = Math.min(1, s.p1Chips), a2 = Math.min(1, s.p2Chips);
     s.p1Chips -= a1; s.p2Chips -= a2;
     s.pot = a1 + a2;
@@ -5274,13 +5274,13 @@
     'hit-stay': {
       init: initHitStay, render: renderHitStay,
       rulesEn: [
-        'Deck & Limit: Weighted 35-card deck (−1×7, 1×7, 2×6, 3×5, 4×4, 5×3, 6×2, 7×1) and a random target limit (5–12) each hand.',
+        'Deck & Limit: Weighted 35-card deck (−1×7, 1×7, 2×6, 3×5, 4×4, 5×3, 6×2, 7×1) and a random target limit (8–13) each hand.',
         'Hands: Each player starts with 2 hidden cards (secret box) and 1 public card. Ante 1 chip each.',
         'Flow: Bet 1 → Hit (+1 public card) or Stay until both lock in → Final Bet → Showdown.',
         'Showdown: Closest total to the target WITHOUT exceeding it wins. Exceeding busts. Ties break by more cards!'
       ],
       rulesKo: [
-        '덱과 목표: 가중치 35장 덱(−1×7, 1×7, 2×6, 3×5, 4×4, 5×3, 6×2, 7×1)과 매 핸드 무작위 목표 숫자(5~12)가 공개됩니다.',
+        '덱과 목표: 가중치 35장 덱(−1×7, 1×7, 2×6, 3×5, 4×4, 5×3, 6×2, 7×1)과 매 핸드 무작위 목표 숫자(8~13)가 공개됩니다.',
         '카드: 각자 히든 2장(비밀 칸) + 공개 1장으로 시작합니다(앤티 1칩).',
         '진행: 1차 베팅 → 히트(공개 카드 +1) 또는 스테이 → 최종 베팅 → 쇼다운.',
         '승부: 목표를 넘지 않고 가장 가까운 쪽 승리(초과 시 버스트). 동점 시 카드 장수가 많은 쪽이 이깁니다!'
