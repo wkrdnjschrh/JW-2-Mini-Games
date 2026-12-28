@@ -531,6 +531,56 @@
     transform: translateY(-3px) scale(1.08);
     filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.55));
   }
+  @keyframes gooseChampBounce {
+    0%, 100% { transform: translateY(-4px) scale(1.14) rotate(-2deg); }
+    50% { transform: translateY(-10px) scale(1.18) rotate(2deg); }
+  }
+  .goose-svg-wrap.champion {
+    animation: gooseChampBounce 1.1s ease-in-out infinite;
+    filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.8));
+  }
+  .goose-rem-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .goose-rem-card {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 8px;
+    font-size: 0.72rem;
+    line-height: 1.4;
+  }
+  .goose-rem-nums {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-top: 3px;
+  }
+  .goose-rem-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 3px;
+    border-radius: 5px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+  }
+  .goose-rem-chip.golden {
+    background: rgba(245, 158, 11, 0.22);
+    color: #fde68a;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+  }
+  .goose-rem-chip.used {
+    opacity: 0.22;
+    text-decoration: line-through;
+  }
   .goose-name {
     font-size: 0.75rem;
     font-weight: 800;
@@ -859,28 +909,50 @@
         gain.gain.setValueAtTime(0.07, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
         osc.start(now); osc.stop(now + 0.25);
-      } else if (type === 'honk') {
-        // Synthesized dual-oscillator brassy goose honk
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(300, now);
-        osc.frequency.exponentialRampToValueAtTime(395, now + 0.06);
-        osc.frequency.exponentialRampToValueAtTime(265, now + 0.24);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.09, now + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-        osc.start(now); osc.stop(now + 0.27);
-        const osc2 = audioCtx.createOscillator();
-        const gain2 = audioCtx.createGain();
-        osc2.type = 'triangle';
-        osc2.frequency.setValueAtTime(610, now);
-        osc2.frequency.exponentialRampToValueAtTime(780, now + 0.06);
-        osc2.frequency.exponentialRampToValueAtTime(520, now + 0.24);
-        gain2.gain.setValueAtTime(0.001, now);
-        gain2.gain.linearRampToValueAtTime(0.055, now + 0.03);
-        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-        osc2.connect(gain2);
-        gain2.connect(audioCtx.destination);
-        osc2.start(now); osc2.stop(now + 0.27);
+      } else if (type === 'quack' || type === 'quack-win') {
+        // Formant-filtered nasal quack (bandpass sweep 1350Hz -> 720Hz)
+        const playOneQuack = (t0, dur, pitchMul, vol) => {
+          const qOsc = audioCtx.createOscillator();
+          const qFilter = audioCtx.createBiquadFilter();
+          const qGain = audioCtx.createGain();
+          qOsc.type = 'sawtooth';
+          qOsc.frequency.setValueAtTime(330 * pitchMul, t0);
+          qOsc.frequency.exponentialRampToValueAtTime(380 * pitchMul, t0 + dur * 0.25);
+          qOsc.frequency.exponentialRampToValueAtTime(245 * pitchMul, t0 + dur);
+          qFilter.type = 'bandpass';
+          qFilter.Q.setValueAtTime(4.8, t0);
+          qFilter.frequency.setValueAtTime(1400 * pitchMul, t0);
+          qFilter.frequency.exponentialRampToValueAtTime(700 * pitchMul, t0 + dur);
+          qGain.gain.setValueAtTime(0.001, t0);
+          qGain.gain.linearRampToValueAtTime(vol, t0 + 0.018);
+          qGain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+          qOsc.connect(qFilter);
+          qFilter.connect(qGain);
+          qGain.connect(audioCtx.destination);
+          qOsc.start(t0);
+          qOsc.stop(t0 + dur + 0.015);
+        };
+        if (type === 'quack') {
+          playOneQuack(now, 0.13, 1.0, 0.14);
+        } else {
+          // Double pompous quack + celebratory fanfare triad
+          playOneQuack(now, 0.11, 1.02, 0.13);
+          playOneQuack(now + 0.14, 0.15, 1.12, 0.15);
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const fOsc = audioCtx.createOscillator();
+            const fGain = audioCtx.createGain();
+            fOsc.type = 'triangle';
+            const ft = now + 0.28 + idx * 0.07;
+            fOsc.frequency.setValueAtTime(freq, ft);
+            fGain.gain.setValueAtTime(0.001, ft);
+            fGain.gain.linearRampToValueAtTime(0.07, ft + 0.02);
+            fGain.gain.exponentialRampToValueAtTime(0.001, ft + 0.28);
+            fOsc.connect(fGain);
+            fGain.connect(audioCtx.destination);
+            fOsc.start(ft);
+            fOsc.stop(ft + 0.3);
+          });
+        }
       }
     } catch (e) {}
   }
@@ -2628,40 +2700,73 @@
 
   function renderGooseSvg(side, mood) {
     const flip = side === 'right' ? 'transform="translate(100,0) scale(-1,1)"' : '';
-    const isWin = mood === 'smug' || mood === 'golden';
+    const isChamp = mood === 'champion';
     const isGolden = mood === 'golden';
-    const bodyFill = isGolden ? '#fef3c7' : '#f8fafc';
-    const wingFill = isGolden ? '#fde68a' : '#e2e8f0';
-    const strokeCol = isGolden ? '#d97706' : '#94a3b8';
+    const isWin = mood === 'smug' || isGolden || isChamp;
+    const bodyFill = isChamp ? '#fffbeb' : (isGolden ? '#fef3c7' : '#f8fafc');
+    const wingFill = isChamp ? '#fde68a' : (isGolden ? '#fde68a' : '#e2e8f0');
+    const strokeCol = (isGolden || isChamp) ? '#d97706' : '#94a3b8';
 
-    // Face / eyes / beak by mood
+    let extraBack = '';
+    let extraFront = '';
     let faceHtml = '';
-    if (isWin) {
-      // Cool sunglasses + boastful smug grin + sparkles!
+
+    if (isChamp) {
+      // Royal crimson cape behind body + floating confetti + gold trophy!
+      extraBack = `
+        <path d="M54,36 Q26,38 8,58 Q18,68 35,64 Q46,56 56,48 Z" fill="#dc2626" stroke="#991b1b" stroke-width="1.4"/>
+        <path d="M54,36 Q32,42 14,56" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="2.5,2"/>
+      `;
+      extraFront = `
+        <!-- Confetti dots & sparkles -->
+        <circle cx="14" cy="18" r="2.2" fill="#f43f5e"/>
+        <circle cx="26" cy="11" r="2" fill="#38bdf8"/>
+        <circle cx="92" cy="13" r="2.2" fill="#4ade80"/>
+        <rect x="34" y="18" width="4" height="4" rx="1" fill="#fbbf24" transform="rotate(25 36 20)"/>
+        <path d="M88,5 L90,9 L94,11 L90,13 L88,17 L86,13 L82,11 L86,9 Z" fill="#fbbf24"/>
+        <!-- Mini gold trophy in front -->
+        <path d="M74,56 L86,56 L84,65 Q80,68 76,65 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.1"/>
+        <rect x="78.5" y="66" width="3" height="5" fill="#d97706"/>
+        <rect x="75" y="71" width="10" height="3" rx="1" fill="#b45309"/>
+      `;
+      faceHtml = `
+        <!-- Royal Gold Crown with Gems -->
+        <path d="M56,14 L59,4 L66,10 L71,2 L76,10 L81,5 L80,15 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.3" stroke-linejoin="round"/>
+        <circle cx="71" cy="9" r="1.6" fill="#ef4444"/>
+        <circle cx="63" cy="11" r="1.2" fill="#38bdf8"/>
+        <circle cx="78" cy="11" r="1.2" fill="#4ade80"/>
+        <!-- Oversized Champion Shades -->
+        <path d="M55,21 L64,19" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+        <rect x="60" y="20" width="16" height="10" rx="2.5" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+        <rect x="77" y="20" width="11" height="10" rx="2.5" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+        <line x1="75" y1="24" x2="78" y2="24" stroke="#fbbf24" stroke-width="2.2"/>
+        <line x1="63" y1="28" x2="69" y2="22" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
+        <line x1="80" y1="28" x2="85" y2="22" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.9"/>
+        <!-- Extra-smug boastful grin -->
+        <path d="M77,31 Q90,28 96,33 Q89,40 76,36 Z" fill="#f97316" stroke="#c2410c" stroke-width="1.2"/>
+        <path d="M78,34 Q86,37 92,32" fill="none" stroke="#7c2d12" stroke-width="1.5" stroke-linecap="round"/>
+        <ellipse cx="67" cy="34" rx="3.5" ry="2" fill="#fb7185" opacity="0.55"/>
+      `;
+    } else if (isWin) {
+      // Regular deal win ('smug') or Golden Feather 1>9 upset ('golden')
       const rim = isGolden ? '#f59e0b' : '#111827';
       faceHtml = `
-        <!-- Boastful tilted head & cool sunglasses -->
         <path d="M55,21 L66,18" stroke="${rim}" stroke-width="2" stroke-linecap="round"/>
         <rect x="61" y="21" width="15" height="9" rx="2.5" fill="#0f172a" stroke="${rim}" stroke-width="1.8"/>
         <rect x="77" y="21" width="10" height="9" rx="2.5" fill="#0f172a" stroke="${rim}" stroke-width="1.8"/>
         <line x1="75" y1="24" x2="78" y2="24" stroke="${rim}" stroke-width="2"/>
-        <!-- Lens shine -->
         <line x1="64" y1="28" x2="69" y2="23" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
         <line x1="80" y1="28" x2="84" y2="23" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
-        <!-- Smug boastful beak smirk -->
         <path d="M77,31 Q89,29 94,33 Q88,39 76,36 Z" fill="#f97316" stroke="#c2410c" stroke-width="1.2"/>
         <path d="M78,34 Q85,36 90,32" fill="none" stroke="#7c2d12" stroke-width="1.3" stroke-linecap="round"/>
-        <!-- Cheek blush -->
         <ellipse cx="67" cy="34" rx="3.2" ry="1.8" fill="#fb7185" opacity="0.45"/>
-        <!-- Sparkles -->
         <path d="M88,10 L90,14 L94,16 L90,18 L88,22 L86,18 L82,16 L86,14 Z" fill="${isGolden ? '#fbbf24' : '#38bdf8'}"/>
-        ${isGolden ? `<path d="M58,12 L63,6 L68,11 L73,5 L77,12 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.1"/>` : ''}
+        ${isGolden ? `<path d="M56,12 L60,7 L58,13 L63,12 L59,18 Z" fill="#fbbf24"/>` : ''}
       `;
     } else if (mood === 'glare') {
       faceHtml = `
         <circle cx="71" cy="26" r="2.6" fill="#0f172a"/>
         <line x1="65" y1="20" x2="76" y2="24" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
-        <!-- Open honking beak -->
         <path d="M77,29 L94,26 L88,33 L77,33 Z" fill="#f97316" stroke="#c2410c" stroke-width="1.2"/>
         <path d="M77,34 L91,38 L83,39 L76,36 Z" fill="#ea580c" stroke="#c2410c" stroke-width="1.2"/>
       `;
@@ -2670,7 +2775,6 @@
         <circle cx="71" cy="27" r="2.2" fill="#0f172a"/>
         <line x1="66" y1="24" x2="75" y2="21" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
         <path d="M77,32 Q87,32 92,37 Q84,39 76,36 Z" fill="#f97316" stroke="#c2410c" stroke-width="1.2"/>
-        <!-- Sweat drop -->
         <path d="M58,20 Q61,25 58,27 Q55,25 58,20 Z" fill="#38bdf8" opacity="0.85"/>
       `;
     } else if (mood === 'ready') {
@@ -2691,18 +2795,16 @@
     return `
       <svg viewBox="0 0 100 84" width="80" height="68" aria-hidden="true">
         <g ${flip}>
-          <!-- Pond ripple under goose -->
           <ellipse cx="46" cy="76" rx="30" ry="5" fill="rgba(56,189,248,0.22)"/>
-          <!-- Feet -->
+          ${extraBack}
           <path d="M38,68 L36,75 M36,75 L31,77 M36,75 L41,77" stroke="#ea580c" stroke-width="2.4" stroke-linecap="round"/>
           <path d="M52,68 L54,75 M54,75 L50,77 M54,75 L59,77" stroke="#ea580c" stroke-width="2.4" stroke-linecap="round"/>
-          <!-- Tail + Plump Body + Curved Neck + Head -->
           <path d="M16,50 Q10,44 17,43 Q24,43 30,47 Q44,44 55,48 Q60,36 58,25 Q57,14 69,14 Q80,14 81,25 Q82,35 72,39 Q71,52 67,60 Q61,70 43,70 Q24,70 16,50 Z"
                 fill="${bodyFill}" stroke="${strokeCol}" stroke-width="1.8" stroke-linejoin="round"/>
-          <!-- Wing -->
           <path d="M27,52 Q43,47 56,56 Q46,65 30,61 Z" fill="${wingFill}" stroke="${strokeCol}" stroke-width="1.3"/>
-          ${isWin ? `<path d="M24,49 Q34,42 48,47" fill="none" stroke="${isGolden ? '#f59e0b' : '#94a3b8'}" stroke-width="1.4" stroke-linecap="round"/>` : ''}
+          ${isWin ? `<path d="M24,49 Q34,42 48,47" fill="none" stroke="${(isGolden || isChamp) ? '#f59e0b' : '#94a3b8'}" stroke-width="1.4" stroke-linecap="round"/>` : ''}
           ${faceHtml}
+          ${extraFront}
         </g>
       </svg>
     `;
@@ -2723,6 +2825,7 @@
       phase: 'p1', // 'p1', 'p2', 'reveal', 'over'
       lastWinner: null, // 'p1' | 'p2' | 'tie'
       lastUpset: false,
+      clinched: false,
       lastResult: '',
       lastQuip: '',
       log: []
@@ -2733,6 +2836,7 @@
     const prize = s.prizes[s.round];
     const nextPrize = s.round + 1 < 9 ? s.prizes[s.round + 1] : null;
     const pot = (prize || 0) + s.carry;
+    const futureCrumbs = s.prizes.slice(s.round + 1).reduce((a, b) => a + b, 0) + s.carry;
 
     // Determine moods for the two facing geese
     let p1Mood = 'idle', p2Mood = 'idle';
@@ -2756,9 +2860,9 @@
       }
     } else if (s.phase === 'over') {
       if (s.p1Score > s.p2Score) {
-        p1Mood = 'golden'; p1WrapCls = 'winner'; p2Mood = 'sad';
+        p1Mood = 'champion'; p1WrapCls = 'champion'; p2Mood = 'sad';
       } else if (s.p2Score > s.p1Score) {
-        p2Mood = 'golden'; p2WrapCls = 'winner'; p1Mood = 'sad';
+        p2Mood = 'champion'; p2WrapCls = 'champion'; p1Mood = 'sad';
       } else {
         p1Mood = 'glare'; p2Mood = 'glare';
       }
@@ -2766,6 +2870,18 @@
 
     const p1BidText = s.phase === 'reveal' ? `${s.p1Bid}🪶` : (s.phase === 'p2' ? '🔒' : (s.phase === 'p1' && s.draftBid !== null ? '🪶…' : `${s.p1Score}🍞`));
     const p2BidText = s.phase === 'reveal' ? `${s.p2Bid}🪶` : (s.phase === 'p2' && s.draftBid !== null ? '🪶…' : `${s.p2Score}🍞`);
+
+    const renderRemStrip = (name, hand, colorVar) => `
+      <div class="goose-rem-card">
+        <div style="font-weight:800;color:${colorVar};">${esc(name)} ${t('남은 깃털','left')}</div>
+        <div class="goose-rem-nums">
+          ${[1,2,3,4,5,6,7,8,9].map(n => {
+            const has = hand.includes(n);
+            return `<span class="goose-rem-chip ${n===1?'golden':''} ${has?'':'used'}">${n}</span>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
 
     const featherCard = (n, hand) => {
       const used = !hand.includes(n);
@@ -2788,17 +2904,17 @@
 
     const quipDefault = s.phase === 'over'
       ? (s.p1Score === s.p2Score
-          ? t('“둘 다 양보 없는 연못 대치!”', '“Stalemate at the pond — not a single honk yielded!”')
-          : t(`“선글라스 장착 완료! 연못의 지배자는 ${s.p1Score > s.p2Score ? appState.p1Name : appState.p2Name}!”`,
-              `“Shades on! ${s.p1Score > s.p2Score ? appState.p1Name : appState.p2Name} rules the pond!”`))
+          ? t('“둘 다 양보 없는 연못 대치!”', '“Stalemate at the pond — not a single quack yielded!”')
+          : t(`“왕관에 선글라스에 망토까지! ${s.p1Score > s.p2Score ? appState.p1Name : appState.p2Name} 거위가 연못을 평정했다!”`,
+              `“Crown, shades, cape — bow down! ${s.p1Score > s.p2Score ? appState.p1Name : appState.p2Name}’s goose is undisputed Pond Royalty!”`))
       : (s.phase === 'reveal' && s.lastQuip ? s.lastQuip
-          : (s.carry > 0 ? t(`“연못 쟁여둠 ${s.carry}🍞까지 걸렸다! 놓칠 수 없지!”`, `“${s.carry}🍞 in the Pond Stash! Time to honk big!”`) : ''));
+          : (s.carry > 0 ? t(`“연못 쟁여둠 ${s.carry}🍞까지 걸렸다! 놓칠 수 없지!”`, `“${s.carry}🍞 in the Pond Stash! Time to quack big!”`) : ''));
 
     el.innerHTML = `
       <div class="panel">
         <div class="stat-row" style="margin-bottom:8px;">
           <span>🪿 ${esc(appState.p1Name)}: <strong style="color:var(--accent)">${s.p1Score}🍞</strong></span>
-          <span class="pill-tag">${t('거래','Deal')} ${Math.min(s.round+1,9)}/9</span>
+          <span class="pill-tag">${t('거래','Deal')} ${Math.min(s.round+1,9)}/9 · ${t('23점 선승','First to 23')}</span>
           <span>🪿 ${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Score}🍞</strong></span>
         </div>
 
@@ -2810,8 +2926,8 @@
           </div>
           <div class="goose-pond-center">
             ${s.phase === 'over' ? `
-              <div style="font-size:1.3rem;">🏆</div>
-              <div style="font-size:.78rem;font-weight:800;color:#fde68a;">${s.p1Score} : ${s.p2Score}</div>
+              <div style="font-size:1.35rem;">👑</div>
+              <div style="font-size:.82rem;font-weight:900;color:#fde68a;">${s.p1Score} : ${s.p2Score}</div>
             ` : `
               <div style="font-size:.7rem;color:var(--text-muted);font-weight:700;">🍞 ${t('빵부스러기','Crumbs')}</div>
               <div class="goose-pot-num">${pot}</div>
@@ -2826,15 +2942,23 @@
         </div>
         ${quipDefault ? `<div class="goose-quip">${esc(quipDefault)}</div>` : ''}
 
+        ${s.phase !== 'over' ? `
+          <div class="goose-rem-row">
+            ${renderRemStrip(appState.p1Name, s.p1Hand, 'var(--accent)')}
+            ${renderRemStrip(appState.p2Name, s.p2Hand, 'var(--green)')}
+          </div>
+        ` : ''}
+
         ${s.phase === 'over' ? `
           <div class="banner banner-win" style="margin-bottom:10px;">
-            🏆 ${s.p1Score > s.p2Score ? esc(appState.p1Name) + t(' 승리!',' Wins!') : s.p2Score > s.p1Score ? esc(appState.p2Name) + t(' 승리!',' Wins!') : t('무승부!','Tie Game!')} (${s.p1Score}🍞 : ${s.p2Score}🍞)
-            ${s.carry > 0 ? `<div style="font-size:.78rem;margin-top:4px;opacity:.85;">(${s.carry}🍞 ${t('마지막 연못 쟁여둠 미배정','unclaimed in final Pond Stash')})</div>` : ''}
+            👑 ${s.p1Score > s.p2Score ? esc(appState.p1Name) + t(' 최종 우승!',' Wins the Pond!') : s.p2Score > s.p1Score ? esc(appState.p2Name) + t(' 최종 우승!',' Wins the Pond!') : t('무승부!','Tie Game!')} (${s.p1Score}🍞 : ${s.p2Score}🍞)
+            ${s.clinched ? `<div style="font-size:.78rem;margin-top:4px;opacity:.9;">⚡ ${t('역전 불가 조기 확정! (남은 빵부스러기보다 큰 격차)','Early Clinch! Mathematically uncatchable!')}</div>` : ''}
+            ${!s.clinched && s.carry > 0 ? `<div style="font-size:.78rem;margin-top:4px;opacity:.85;">(${s.carry}🍞 ${t('마지막 연못 쟁여둠 미배정','unclaimed in final Pond Stash')})</div>` : ''}
           </div>
           <button class="btn btn-primary btn-block" id="gsRestart">${t('새 게임', 'Play Again')}</button>
         ` : `
           <div style="font-size:.75rem;color:var(--text-muted);text-align:center;margin-bottom:10px;">
-            🪶 ${t('큰 깃털이 승리 · 단, 1(황금 깃털)은 9를 이김!','Higher Feathers win · Exception: 1 (Golden Feather) beats 9!')}${s.carry > 0 && nextPrize !== null ? ` · 👀 ${t('다음','Next')}: ${nextPrize}🍞` : ''}
+            🪶 ${t('큰 깃털 승리 · 1(황금 깃털)은 9를 이김 · 23점(또는 역전 불가) 즉시 우승','Higher wins · 1 (Golden) beats 9 · Clinch at 23+ (or uncatchable)')}${s.carry > 0 && nextPrize !== null ? ` · 👀 ${t('다음','Next')}: ${nextPrize}🍞` : ''}
           </div>
 
           ${s.phase === 'p1' ? `
@@ -2843,7 +2967,7 @@
               `${esc(appState.p1Name)}: ${t('깃털을 고른 뒤 잠그기 버튼을 누르세요', 'Select a Feather, then confirm to lock secretly')}`,
               ''
             )}
-            ${!isPeekMode() ? `<div style="margin-bottom:8px;"><button class="mini-link" id="gsSpeakPot">🎧 ${t('상금·예고·상대 깃털 읽기', 'Read Pot, Next & P2 Feathers')}</button></div>` : ''}
+            ${!isPeekMode() ? `<div style="margin-bottom:8px;"><button class="mini-link" id="gsSpeakAll">🎧 ${t('상금·예고·양쪽 남은 깃털 듣기', 'Hear Pot, Next & Both Hands')}</button></div>` : ''}
             <div class="feather-grid">
               ${[1,2,3,4,5,6,7,8,9].map(n => featherCard(n, s.p1Hand)).join('')}
             </div>
@@ -2854,14 +2978,17 @@
               `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(appState.p2Name)}: ${t('깃털을 고른 뒤 거래 공개 버튼을 누르세요', 'Select a Feather, then confirm to reveal')}`,
               `🔒 ${esc(appState.p1Name)} ${t('깃털 제시 잠금 완료', 'locked in a secret Feather bid.')}`
             )}
-            ${!isPeekMode() ? `<div style="margin-bottom:8px;"><button class="mini-link" id="gsSpeakP2Hand">🎧 ${t('남은 깃털 듣기', 'Hear P2 Feathers')}</button></div>` : ''}
+            ${!isPeekMode() ? `<div style="margin-bottom:8px;"><button class="mini-link" id="gsSpeakAll">🎧 ${t('상금·예고·양쪽 남은 깃털 듣기', 'Hear Pot, Next & Both Hands')}</button></div>` : ''}
             <div class="feather-grid">
               ${[1,2,3,4,5,6,7,8,9].map(n => featherCard(n, s.p2Hand)).join('')}
             </div>
             <button class="btn btn-primary btn-block" id="gsConfirm" ${s.draftBid === null ? 'disabled' : ''}>${confirmLabel}</button>
           ` : `
-            <div class="banner banner-win" style="margin-bottom:10px;">${s.lastResult}</div>
-            <button class="btn btn-primary btn-block" id="gsNext">${s.round < 8 ? t('다음 거래로 →', 'Next Deal →') : t('최종 결과 보기', 'See Final Result')}</button>
+            <div class="banner banner-win" style="margin-bottom:10px;">
+              ${s.lastResult}
+              ${s.clinched ? `<div style="font-size:.78rem;margin-top:4px;">👑 ${t('승리 확정! 남은 빵부스러기(${futureCrumbs}🍞)로 역전 불가!','Match Clinched! Opponent cannot catch up!')}</div>`.replace('${futureCrumbs}', futureCrumbs) : ''}
+            </div>
+            <button class="btn btn-primary btn-block" id="gsNext">${(s.clinched || s.round >= 8) ? t('👑 최종 우승 보기!', '👑 See Champion!') : t('다음 거래로 →', 'Next Deal →')}</button>
           `}
         `}
 
@@ -2869,14 +2996,13 @@
       </div>
     `;
 
-    const spPot = el.querySelector('#gsSpeakPot');
-    if (spPot) spPot.onclick = () => {
+    const spAll = el.querySelector('#gsSpeakAll');
+    if (spAll) spAll.onclick = () => {
       const nxtKo = nextPrize !== null ? `다음 예정은 ${nextPrize}점.` : `마지막 거래입니다.`;
       const nxtEn = nextPrize !== null ? `Next prize is ${nextPrize}.` : `Final deal.`;
-      speak(`이번 빵부스러기는 ${pot}점. ${nxtKo} ${appState.p2Name} 남은 깃털: ${s.p2Hand.join(', ')}.`, `Breadcrumbs pot is ${pot}. ${nxtEn} ${appState.p2Name} feathers left: ${s.p2Hand.join(', ')}.`, true);
+      speak(`이번 빵부스러기는 ${pot}점. ${nxtKo} ${appState.p1Name} 남은 깃털: ${s.p1Hand.join(', ')}. ${appState.p2Name} 남은 깃털: ${s.p2Hand.join(', ')}.`,
+            `Breadcrumbs pot is ${pot}. ${nxtEn} ${appState.p1Name} feathers: ${s.p1Hand.join(', ')}. ${appState.p2Name} feathers: ${s.p2Hand.join(', ')}.`, true);
     };
-    const spP2 = el.querySelector('#gsSpeakP2Hand');
-    if (spP2) spP2.onclick = () => speak(`남은 깃털: ${s.p2Hand.join(', ')}`, `Remaining feathers: ${s.p2Hand.join(', ')}`, true);
 
     el.querySelectorAll('[data-gs-pick]').forEach(b => {
       b.onclick = () => {
@@ -2905,12 +3031,12 @@
         s.p1Hand = s.p1Hand.filter(x => x !== s.p1Bid);
         s.p2Hand = s.p2Hand.filter(x => x !== p2Bid);
         const tieQuips = [
-          [t('“꽥! 똑같은 깃털?! 빵은 연못 쟁여둠으로!”', '“HONK! Same feather?! Straight to the Pond Stash!”')],
-          [t('“눈싸움 시작… 다음 판 빵이 더 커졌다!”', '“Staredown! Next pot just got juicier!”')]
+          t('“꽥! 똑같은 깃털?! 빵은 연못 쟁여둠으로!”', '“QUACK! Same feather?! Straight to the Pond Stash!”'),
+          t('“눈싸움 시작… 다음 판 빵이 더 커졌다!”', '“Staredown! Next pot just got juicier!”')
         ];
         const winQuips = [
           (w) => t(`“선글라스 장착! ${w} 거위가 빵을 싹쓸이했다!”`, `“Shades on! ${w}’s goose struts off with the crumbs!”`),
-          (w) => t(`“꽤액~ ${w}: 이 정도쯤이야 식은 빵 먹기지!”`, `“HONK~ ${w}: Too easy, deal with it!”`),
+          (w) => t(`“꽥~ ${w}: 이 정도쯤이야 식은 빵 먹기지!”`, `“Quack~ ${w}: Too easy, deal with it!”`),
           (w) => t(`“우쭐우쭐! ${w} 거위가 깃털을 뽐냅니다!”`, `“Smug waddle! ${w}’s goose is flexing!”`)
         ];
         const upsetQuips = [
@@ -2921,7 +3047,7 @@
           s.carry = pot;
           s.lastWinner = 'tie';
           s.lastUpset = false;
-          s.lastQuip = tieQuips[randInt(0, tieQuips.length - 1)][0];
+          s.lastQuip = tieQuips[randInt(0, tieQuips.length - 1)];
           s.lastResult = `🪿 ${t('동점!','Tie!')} (${s.p1Bid}🪶 vs ${p2Bid}🪶) → ${pot}🍞 ${t('연못 쟁여둠으로 이월','to Pond Stash')}`;
           speak(`둘 다 ${s.p1Bid}깃털! 동점으로 ${pot}점이 연못 쟁여둠으로 이월됩니다.`, `Both bid ${s.p1Bid} feathers! ${pot} breadcrumbs go to the Pond Stash.`);
         } else {
@@ -2953,8 +3079,11 @@
                   p2GoldenUpset ? `Golden Feather upset! ${appState.p2Name} wins ${pot} breadcrumbs!` : `${appState.p2Name} ${p2Bid} beats ${s.p1Bid} for ${pot} breadcrumbs.`);
           }
         }
+        // Check early clinch (23+ or mathematically uncatchable with remaining crumbs)
+        const remAfter = s.prizes.slice(s.round + 1).reduce((a, b) => a + b, 0) + s.carry;
+        s.clinched = (s.round < 8) && (s.p1Score > s.p2Score + remAfter || s.p2Score > s.p1Score + remAfter);
         s.log.push(`D${s.round+1} (${pot}🍞): ${s.lastResult}`);
-        sfx(isGoldenUpset ? 'honk' : (s.p1Bid === p2Bid ? 'tap' : 'lock'));
+        sfx(isGoldenUpset ? 'quack' : (s.p1Bid === p2Bid ? 'tap' : 'lock'));
         s.phase = 'reveal';
         renderGameView();
       }
@@ -2962,14 +3091,14 @@
 
     const next = el.querySelector('#gsNext');
     if (next) next.onclick = () => {
-      s.round += 1;
-      if (s.round >= 9) {
+      if (s.clinched || s.round >= 8) {
         s.phase = 'over';
-        if (s.p1Score > s.p2Score) { addWin('p1'); sfx('honk'); }
-        else if (s.p2Score > s.p1Score) { addWin('p2'); sfx('honk'); }
+        if (s.p1Score > s.p2Score) { addWin('p1'); sfx('quack-win'); }
+        else if (s.p2Score > s.p1Score) { addWin('p2'); sfx('quack-win'); }
         else { sfx('tap'); }
       } else {
         sfx('tap');
+        s.round += 1;
         s.phase = 'p1';
         s.p1Bid = null;
         s.p2Bid = null;
@@ -3083,7 +3212,10 @@
 
     function renderCupPicker(cups, canSee) {
       if (!canSee) {
-        return `<button class="btn btn-primary btn-block" id="gradRevealHand">👁 ${t('내 7개 통 보기 (상대 시선 주의)','Show My Cups (Keep Private)')}</button>`;
+        return `
+          ${!isPeekMode() ? `<button class="btn btn-secondary btn-block" id="gradSpeakHand" style="margin-bottom:8px;">🎧 ${t('이어폰으로 내 남은 통 듣기','Hear My Remaining Cups (Earbud)')}</button>` : ''}
+          <button class="btn btn-primary btn-block" id="gradRevealHand">👁 ${t('내 7개 통 보기 (상대 시선 주의)','Show My Cups (Keep Private)')}</button>
+        `;
       }
       return `
         <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:8px;">
@@ -3217,6 +3349,14 @@
     const sp2 = el.querySelector('#gradStartP2');
     if (sp2) sp2.onclick = () => { sfx('tap'); s.phase = 'setup-p2'; renderGameView(); };
 
+    const spG = el.querySelector('#gradSpeakHand');
+    if (spG) spG.onclick = () => {
+      const activeKey = s.phase === 'lead' ? s.lead : resp;
+      const cups = activeKey === 'p1' ? s.p1Cups : s.p2Cups;
+      const remKo = cups.filter(c => !c.used).map(c => `${GRAD_META[c.color].ko} ${c.val}`).join(', ');
+      const remEn = cups.filter(c => !c.used).map(c => `${GRAD_META[c.color].en} ${c.val}`).join(', ');
+      speak(`${pName(activeKey)} 남은 통: ${remKo}`, `${pName(activeKey)} remaining cups: ${remEn}`, true);
+    };
     const revH = el.querySelector('#gradRevealHand');
     if (revH) revH.onclick = () => { sfx('tap'); s.revealedHand = true; renderGameView(); };
 
@@ -5165,7 +5305,9 @@
   }
   function renderDrawDuel(el) {
     const s = gState;
-    const activeActor = (s.phase === 'draw1') ? 'p1' : (s.phase === 'draw2') ? 'p2' : s.actor;
+    const ddStarter = s.round % 2 === 1 ? 'p1' : 'p2';
+    const ddOther = ddStarter === 'p1' ? 'p2' : 'p1';
+    const activeActor = (s.phase === 'draw1') ? ddStarter : (s.phase === 'draw2') ? ddOther : s.actor;
     const actName = pName(activeActor);
     const actChips = s.actor === 'p1' ? s.p1Chips : s.p2Chips;
     const oppChips = s.actor === 'p1' ? s.p2Chips : s.p1Chips;
@@ -5303,9 +5445,9 @@
     });
     const doD = el.querySelector('#ddDoDraw');
     if (doD) doD.onclick = () => {
-      const hand = s.phase === 'draw1' ? s.p1Hand : s.p2Hand;
+      const hand = activeActor === 'p1' ? s.p1Hand : s.p2Hand;
       s.drawSel.forEach(idx => { hand[idx] = s.deck.pop(); });
-      const who = s.phase === 'draw1' ? appState.p1Name : appState.p2Name;
+      const who = pName(activeActor);
       const dTxt = s.drawSel.length === 0 ? `${esc(who)}: ${t('0장(패스)','Stood pat')}` : `${esc(who)}: ${t(`${s.drawSel.length}장 교체`, `Drew ${s.drawSel.length}`)}`;
       s.drawLog.push(dTxt);
       s.lastEvent = dTxt;
