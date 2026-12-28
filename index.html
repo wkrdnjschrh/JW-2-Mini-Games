@@ -688,7 +688,8 @@
     { id: 'ito', emoji: '🔢', cat: 'word', titleKo: '이토 (숫자 싱크)', titleEn: 'Ito (Number Sync)', subKo: '1~100 비밀 숫자를 테마 비유로 오름차순 정렬 (협동)', subEn: 'Co-op 1–100 number ordering via theme clues', badge: 'Co-op' },
     { id: 'password', emoji: '🔑', cat: 'word', titleKo: '패스워드', titleEn: 'Password', subKo: '단 한 단어 힌트로 비밀어 맞히기 8라운드 (협동)', subEn: 'Co-op 1-word clue guessing (8-word session)', badge: 'Co-op' },
     { id: 'twenty-q', emoji: '❓', cat: 'word', titleKo: '스무고개', titleEn: '20 Questions', subKo: '예/아니오 질문 20번 안에 비밀 주제 추리 (협동)', subEn: 'Co-op Yes/No verbal deduction in 20 questions', badge: 'Co-op' },
-    { id: 'goofspiel', emoji: '🃏', cat: 'tactics', titleKo: '미니 고프스필', titleEn: 'Mini-Goofspiel', subKo: '1~9 비공개 입찰 경매 (총 45점 · 동점 이월)', subEn: '1–9 sealed-bid auction (45 pts, tie carryovers)', badge: 'Tactics' },
+    { id: 'goofspiel', emoji: '🪿', cat: 'tactics', titleKo: '거위의 딜', titleEn: "Goose's Deal", subKo: '깃털(1~9)로 빵부스러기 경매 · 1이 9를 이김 · 다음 상금 예고', subEn: 'Bid 1–9 Feathers for Breadcrumbs · 1 beats 9 · Next-pot preview', badge: 'Tactics' },
+    { id: 'gradation', emoji: '⬛', cat: 'bluff', titleKo: '그라데이션', titleEn: 'Gradation', subKo: '7개 그라데이션 통(0~9 오름차순 · 합 ≤30) 색깔 심리전', subEn: '7 gradient cups (0–9 ascending, sum ≤30) color-signal duel', badge: 'Bluff' },
     { id: 'one-card', emoji: '🎲', cat: 'bluff', titleKo: '원카드 블러핑', titleEn: 'One-Card Bluff', subKo: '1~10 히든 카드 포커 심리전', subEn: '1–10 single-card hidden betting duel', badge: 'Bluff' },
     { id: 'three-lane', emoji: '⚔️', cat: 'tactics', titleKo: '삼로 공방전', titleEn: 'Three-Lane Blitz', subKo: '3개 전선 동시 에너지 배분 + 눈치 싸움', subEn: 'Simultaneous 3-lane tug-of-war resource duel', badge: 'Tactics' },
     { id: 'blind-split', emoji: '⚖️', cat: 'bluff', titleKo: '블라인드 분배전', titleEn: 'Blind Split', subKo: '절반만 아는 정보로 나누고 고르는 게임 이론', subEn: 'Asymmetric I-Cut-You-Choose with hidden lot values', badge: 'Game Theory' },
@@ -2090,7 +2091,7 @@
     };
   }
 
-  // ---------- 3. MINI-GOOFSPIEL ----------
+  // ---------- 3. GOOSE'S DEAL (1-9 FEATHERS FOR BREADCRUMBS, 1 BEATS 9 + LOOKAHEAD) ----------
   function initGoofspiel() {
     gState = {
       prizes: shuffle([1,2,3,4,5,6,7,8,9]),
@@ -2109,57 +2110,68 @@
   function renderGoofspiel(el) {
     const s = gState;
     const prize = s.prizes[s.round];
+    const nextPrize = s.round + 1 < 9 ? s.prizes[s.round + 1] : null;
     const pot = (prize || 0) + s.carry;
+
+    const featherBtn = (n, hand, attr) => {
+      const used = !hand.includes(n);
+      const isGolden = n === 1;
+      const goldStyle = isGolden && !used ? 'border-color:var(--amber);color:var(--amber);' : '';
+      return `<button class="num-btn ${used ? 'used' : ''}" style="${goldStyle}" ${attr}="${n}">${isGolden ? '✨1' : n}</button>`;
+    };
 
     el.innerHTML = `
       <div class="panel">
         <div class="stat-row" style="margin-bottom:8px;">
-          <span>${esc(appState.p1Name)}: <strong style="color:var(--accent)">${s.p1Score}</strong></span>
-          <span class="pill-tag">${t('라운드','Round')} ${Math.min(s.round+1,9)}/9</span>
-          <span>${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Score}</strong></span>
+          <span>🪿 ${esc(appState.p1Name)}: <strong style="color:var(--accent)">${s.p1Score}🍞</strong></span>
+          <span class="pill-tag">${t('거래','Deal')} ${Math.min(s.round+1,9)}/9</span>
+          <span>🪿 ${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Score}🍞</strong></span>
         </div>
 
         ${s.phase === 'over' ? `
           <div class="banner banner-win" style="margin-bottom:10px;">
-            🏆 ${s.p1Score > s.p2Score ? esc(appState.p1Name) + t(' 승리!',' Wins!') : s.p2Score > s.p1Score ? esc(appState.p2Name) + t(' 승리!',' Wins!') : t('무승부!','Tie Game!')} (${s.p1Score} : ${s.p2Score})
-            ${s.carry > 0 ? `<div style="font-size:.78rem;margin-top:4px;opacity:.85;">(${s.carry} ${t('점 동점 미배정','unclaimed from final tie')})</div>` : ''}
+            🏆 ${s.p1Score > s.p2Score ? esc(appState.p1Name) + t(' 승리!',' Wins!') : s.p2Score > s.p1Score ? esc(appState.p2Name) + t(' 승리!',' Wins!') : t('무승부!','Tie Game!')} (${s.p1Score}🍞 : ${s.p2Score}🍞)
+            ${s.carry > 0 ? `<div style="font-size:.78rem;margin-top:4px;opacity:.85;">(${s.carry}🍞 ${t('마지막 동점 미배정','unclaimed from final tie')})</div>` : ''}
           </div>
           <button class="btn btn-primary btn-block" id="gsRestart">${t('새 게임', 'Play Again')}</button>
         ` : `
-          <div class="banner banner-info" style="margin-bottom:10px;">
-            🏆 ${t('이번 경매 점수', 'Current Prize Pot')}: <strong style="font-size:1.3rem;">${pot}</strong>
-            ${s.carry > 0 ? ` <span style="font-size:.8rem;">(${prize} + ${t('이월','carry')} ${s.carry})</span>` : ''}
+          <div class="banner banner-info" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>🍞 ${t('이번 빵부스러기', 'Breadcrumbs Pot')}: <strong style="font-size:1.3rem;">${pot}</strong>${s.carry > 0 ? ` <span style="font-size:.78rem;">(${prize}+${t('이월','carry')} ${s.carry})</span>` : ''}</span>
+            <span style="font-size:.82rem;opacity:.9;">${nextPrize !== null ? `👀 ${t('다음 예정','Next')}: <strong>${nextPrize}🍞</strong>` : `🔥 ${t('마지막 거래!','Final Deal!')}`}</span>
+          </div>
+          <div style="font-size:.76rem;color:var(--muted);text-align:center;margin-bottom:10px;">
+            🪶 ${t('규칙: 큰 깃털이 승리 · 단, ✨1(황금 깃털)은 9를 이깁니다!','Rule: Higher Feathers win · Exception: ✨1 (Golden Feather) beats 9!')}
           </div>
 
           ${s.phase === 'p1' ? `
             ${renderTurnBanner(
-              t('1단계 · 비밀 입찰', 'Step 1 · Secret Bid'),
-              `${esc(appState.p1Name)}: ${t('상금에 입찰할 카드를 탭해 잠그세요', 'Tap a card to lock your bid secretly')}`,
+              t('1단계 · 비밀 깃털 제시', 'Step 1 · Secret Feather Bid'),
+              `${esc(appState.p1Name)}: ${t('제시할 깃털 수를 탭해 잠그세요', 'Tap a Feather bid to lock secretly')}`,
               ''
             )}
-            ${!isPeekMode() ? `<div style="margin-bottom:8px;"><button class="mini-link" id="gsSpeakPot">🎧 ${t('상금 및 남은 패 읽기', 'Read Pot & P2 Cards')}</button></div>` : ''}
+            ${!isPeekMode() ? `<div style="margin-bottom:8px;"><button class="mini-link" id="gsSpeakPot">🎧 ${t('상금·예고·상대 깃털 읽기', 'Read Pot, Next & P2 Feathers')}</button></div>` : ''}
             <div class="num-grid" style="grid-template-columns:repeat(3,1fr);">
-              ${[1,2,3,4,5,6,7,8,9].map(n => `<button class="num-btn ${s.p1Hand.includes(n)?'':'used'}" data-gs-p1="${n}">${n}</button>`).join('')}
+              ${[1,2,3,4,5,6,7,8,9].map(n => featherBtn(n, s.p1Hand, 'data-gs-p1')).join('')}
             </div>
           ` : s.phase === 'p2' ? `
             ${renderTurnBanner(
-              t('2단계 · 상대 입찰', 'Step 2 · Opponent Bid'),
-              `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(appState.p2Name)}: ${t('입찰 카드를 선택하세요', 'Select your bid card')}`,
-              `🔒 ${esc(appState.p1Name)} ${t('입찰 잠금 완료', 'locked in a secret bid.')}`
+              t('2단계 · 상대 깃털 제시', 'Step 2 · Rival Feather Bid'),
+              `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(appState.p2Name)}: ${t('제시할 깃털을 선택하세요', 'Select your Feather bid')}`,
+              `🔒 ${esc(appState.p1Name)} ${t('깃털 제시 잠금 완료', 'locked in a secret Feather bid.')}`
             )}
-            ${!isPeekMode() ? `<div style="margin-bottom:8px;"><button class="mini-link" id="gsSpeakP2Hand">🎧 ${t('남은 패 듣기', 'Hear P2 Cards')}</button></div>` : ''}
+            ${!isPeekMode() ? `<div style="margin-bottom:8px;"><button class="mini-link" id="gsSpeakP2Hand">🎧 ${t('남은 깃털 듣기', 'Hear P2 Feathers')}</button></div>` : ''}
             <div class="num-grid" style="grid-template-columns:repeat(3,1fr);">
-              ${[1,2,3,4,5,6,7,8,9].map(n => `<button class="num-btn ${s.p2Hand.includes(n)?'':'used'}" data-gs-p2="${n}">${n}</button>`).join('')}
+              ${[1,2,3,4,5,6,7,8,9].map(n => featherBtn(n, s.p2Hand, 'data-gs-p2')).join('')}
             </div>
           ` : `
             <div class="banner banner-win" style="margin-bottom:10px;">${s.lastResult}</div>
-            <button class="btn btn-primary btn-block" id="gsNext">${s.round >= 8 ? t('최종 결과 보기', 'See Final Result') : t('다음 라운드', 'Next Round')}</button>
+            <button class="btn btn-primary btn-block" id="gsNext">${s.round >= 8 ? t('최종 결과 보기', 'See Final Result') : t('다음 거래', 'Next Deal')} →</button>
           `}
         `}
       </div>
       ${s.log.length > 0 ? `
         <div class="panel">
-          <div class="panel-title"><span>${t('경매 기록', 'Auction Log')}</span></div>
+          <div class="panel-title"><span>${t('거래 기록', 'Deal Log')}</span></div>
           <div class="log-list">
             ${s.log.slice().reverse().map(x => `<div class="log-item"><span>${x}</span></div>`).join('')}
           </div>
@@ -2168,16 +2180,20 @@
     `;
 
     const spPot = el.querySelector('#gsSpeakPot');
-    if (spPot) spPot.onclick = () => speak(`이번 상금은 ${pot}점입니다. ${appState.p2Name} 남은 카드는 ${s.p2Hand.join(', ')}입니다.`, `Prize pot is ${pot}. ${appState.p2Name} cards left: ${s.p2Hand.join(', ')}.`, true);
+    if (spPot) spPot.onclick = () => {
+      const nxtKo = nextPrize !== null ? `다음 예고는 ${nextPrize}점입니다.` : '마지막 거래입니다.';
+      const nxtEn = nextPrize !== null ? `Next on deck is ${nextPrize}.` : 'This is the final deal.';
+      speak(`이번 빵부스러기는 ${pot}점. ${nxtKo} ${appState.p2Name} 남은 깃털: ${s.p2Hand.join(', ')}.`, `Breadcrumbs pot is ${pot}. ${nxtEn} ${appState.p2Name} feathers left: ${s.p2Hand.join(', ')}.`, true);
+    };
     const spP2 = el.querySelector('#gsSpeakP2Hand');
-    if (spP2) spP2.onclick = () => speak(`남은 카드: ${s.p2Hand.join(', ')}`, `Remaining cards: ${s.p2Hand.join(', ')}`, true);
+    if (spP2) spP2.onclick = () => speak(`남은 깃털: ${s.p2Hand.join(', ')}`, `Remaining feathers: ${s.p2Hand.join(', ')}`, true);
 
     el.querySelectorAll('[data-gs-p1]').forEach(b => {
       b.onclick = () => {
         s.p1Bid = Number(b.getAttribute('data-gs-p1'));
         s.phase = 'p2';
         sfx('lock');
-        speak(`잠금 완료. 상금 ${pot}점에 낼 카드를 말하세요.`, `Locked. Call your bid for ${pot} points.`);
+        speak(`잠금 완료. 빵부스러기 ${pot}점에 낼 깃털을 고르세요.`, `Locked. Choose your feathers for ${pot} breadcrumbs.`);
         renderGameView();
       };
     });
@@ -2187,23 +2203,34 @@
         const p2Bid = Number(b.getAttribute('data-gs-p2'));
         s.p1Hand = s.p1Hand.filter(x => x !== s.p1Bid);
         s.p2Hand = s.p2Hand.filter(x => x !== p2Bid);
-        if (s.p1Bid > p2Bid) {
-          s.p1Score += pot;
-          s.carry = 0;
-          s.lastResult = `${esc(appState.p1Name)} (${s.p1Bid}) > ${esc(appState.p2Name)} (${p2Bid}) → +${pot}`;
-          speak(`${appState.p1Name} ${s.p1Bid}, ${appState.p2Name} ${p2Bid}. ${appState.p1Name} ${pot}점 획득!`, `${appState.p1Name} ${s.p1Bid} beats ${p2Bid} for ${pot} points.`);
-        } else if (p2Bid > s.p1Bid) {
-          s.p2Score += pot;
-          s.carry = 0;
-          s.lastResult = `${esc(appState.p2Name)} (${p2Bid}) > ${esc(appState.p1Name)} (${s.p1Bid}) → +${pot}`;
-          speak(`${appState.p1Name} ${s.p1Bid}, ${appState.p2Name} ${p2Bid}. ${appState.p2Name} ${pot}점 획득!`, `${appState.p2Name} ${p2Bid} beats ${s.p1Bid} for ${pot} points.`);
-        } else {
+        if (s.p1Bid === p2Bid) {
           s.carry = pot;
-          s.lastResult = `${t('동점!','Tie!')} (${s.p1Bid} vs ${p2Bid}) → ${pot} ${t('점 이월','carries over')}`;
-          speak(`둘 다 ${s.p1Bid}! 동점으로 ${pot}점 이월됩니다.`, `Both played ${s.p1Bid}! ${pot} carries over.`);
+          s.lastResult = `🪿 ${t('동점!','Tie!')} (${s.p1Bid}🪶 vs ${p2Bid}🪶) → ${pot}🍞 ${t('이월','carries over')}`;
+          speak(`둘 다 ${s.p1Bid}깃털! 동점으로 ${pot}점이 이월됩니다.`, `Both bid ${s.p1Bid} feathers! ${pot} breadcrumbs carry over.`);
+        } else {
+          const p1GoldenUpset = s.p1Bid === 1 && p2Bid === 9;
+          const p2GoldenUpset = p2Bid === 1 && s.p1Bid === 9;
+          const p1Wins = p1GoldenUpset || (!p2GoldenUpset && s.p1Bid > p2Bid);
+          if (p1Wins) {
+            s.p1Score += pot;
+            s.carry = 0;
+            s.lastResult = p1GoldenUpset
+              ? `✨ ${esc(appState.p1Name)} (1🪶) ${t('황금 깃털 역전!','Golden Feather upsets')} ${esc(appState.p2Name)} (9🪶) → +${pot}🍞`
+              : `${esc(appState.p1Name)} (${s.p1Bid}🪶) > ${esc(appState.p2Name)} (${p2Bid}🪶) → +${pot}🍞`;
+            speak(p1GoldenUpset ? `황금 깃털 역전! ${appState.p1Name} ${pot}점 획득!` : `${appState.p1Name} ${s.p1Bid}, ${appState.p2Name} ${p2Bid}. ${appState.p1Name} ${pot}점 획득!`,
+                  p1GoldenUpset ? `Golden Feather upset! ${appState.p1Name} wins ${pot} breadcrumbs!` : `${appState.p1Name} ${s.p1Bid} beats ${p2Bid} for ${pot} breadcrumbs.`);
+          } else {
+            s.p2Score += pot;
+            s.carry = 0;
+            s.lastResult = p2GoldenUpset
+              ? `✨ ${esc(appState.p2Name)} (1🪶) ${t('황금 깃털 역전!','Golden Feather upsets')} ${esc(appState.p1Name)} (9🪶) → +${pot}🍞`
+              : `${esc(appState.p2Name)} (${p2Bid}🪶) > ${esc(appState.p1Name)} (${s.p1Bid}🪶) → +${pot}🍞`;
+            speak(p2GoldenUpset ? `황금 깃털 역전! ${appState.p2Name} ${pot}점 획득!` : `${appState.p1Name} ${s.p1Bid}, ${appState.p2Name} ${p2Bid}. ${appState.p2Name} ${pot}점 획득!`,
+                  p2GoldenUpset ? `Golden Feather upset! ${appState.p2Name} wins ${pot} breadcrumbs!` : `${appState.p2Name} ${p2Bid} beats ${s.p1Bid} for ${pot} breadcrumbs.`);
+          }
         }
-        s.log.push(`R${s.round+1} (Pot ${pot}): ${s.lastResult}`);
-        sfx('tap');
+        s.log.push(`D${s.round+1} (${pot}🍞): ${s.lastResult}`);
+        sfx(s.p1Bid === p2Bid ? 'tap' : 'lock');
         s.phase = 'reveal';
         renderGameView();
       };
@@ -2225,6 +2252,315 @@
     };
     const res = el.querySelector('#gsRestart');
     if (res) res.onclick = () => { sfx('tap'); initGoofspiel(); renderGameView(); };
+  }
+
+  // ---------- 3B. GRADATION (DEVIL'S PLAN S3 DAY 6) ----------
+  const GRAD_SLOTS = ['black', 'dgray', 'lgray', 'white', 'lgray', 'dgray', 'black'];
+  const GRAD_META = {
+    black: { ko: '검정', en: 'Black', bg: '#141722', fg: '#f8fafc', bd: '#64748b', icon: '⬛' },
+    dgray: { ko: '진회색', en: 'Dark Gray', bg: '#3b4252', fg: '#f8fafc', bd: '#94a3b8', icon: '◼️' },
+    lgray: { ko: '연회색', en: 'Light Gray', bg: '#9aa5b4', fg: '#0f172a', bd: '#cbd5e1', icon: '◽' },
+    white: { ko: '흰색', en: 'White', bg: '#f1f5f9', fg: '#0f172a', bd: '#ffffff', icon: '⬜' }
+  };
+  const GRAD_PRESETS = [
+    [0, 0, 1, 3, 8, 9, 9],
+    [0, 1, 2, 3, 7, 8, 9],
+    [1, 1, 2, 2, 7, 8, 9],
+    [0, 0, 2, 4, 7, 8, 9],
+    [0, 1, 1, 4, 7, 8, 9],
+    [0, 1, 3, 5, 6, 7, 8],
+    [1, 1, 2, 4, 6, 8, 8],
+    [0, 2, 2, 4, 6, 7, 9],
+    [0, 0, 3, 4, 6, 8, 9],
+    [1, 2, 2, 3, 6, 7, 9]
+  ];
+  function validateGradation(arr) {
+    let sum = 0;
+    const counts = {};
+    for (let i = 0; i < 7; i++) {
+      const v = arr[i];
+      if (!Number.isInteger(v) || v < 0 || v > 9) return { ok: false, reasonKo: '0~9 숫자만 가능', reasonEn: 'Digits must be 0–9', sum };
+      if (i > 0 && v < arr[i - 1]) return { ok: false, reasonKo: '왼쪽→오른쪽 오름차순(≤)이어야 합니다', reasonEn: 'Must be non-decreasing (left ≤ right)', sum };
+      counts[v] = (counts[v] || 0) + 1;
+      if (counts[v] > 2) return { ok: false, reasonKo: `숫자 ${v}는 최대 2개까지`, reasonEn: `Digit ${v} can appear at most twice`, sum };
+      sum += v;
+    }
+    if (sum > 30) return { ok: false, reasonKo: `합계 ${sum} > 30 초과`, reasonEn: `Sum ${sum} exceeds 30`, sum };
+    return { ok: true, sum };
+  }
+  function randomGradationSetup() {
+    // Generate a fresh random valid sum-30 (or 29-30) non-decreasing array
+    for (let tries = 0; tries < 400; tries++) {
+      const pool = shuffle([0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9]).slice(0, 7).sort((a, b) => a - b);
+      const s = pool.reduce((a, b) => a + b, 0);
+      if (s >= 28 && s <= 30) return pool;
+    }
+    return GRAD_PRESETS[randInt(0, GRAD_PRESETS.length - 1)].slice();
+  }
+  function initGradation(keepLead = null) {
+    gState = {
+      phase: 'setup-p1', // 'setup-p1', 'curtain-p2', 'setup-p2', 'lead', 'respond', 'reveal', 'over'
+      p1Draft: [0, 1, 2, 4, 6, 8, 9],
+      p2Draft: [0, 1, 2, 4, 6, 8, 9],
+      p1Cups: [], // { idx, color, val, used }
+      p2Cups: [],
+      lead: keepLead || (Math.random() < 0.5 ? 'p1' : 'p2'),
+      round: 0,
+      p1Score: 0,
+      p2Score: 0,
+      leadPick: null, // cup obj
+      respPick: null, // cup obj
+      lastResult: '',
+      log: [],
+      revealedHand: false
+    };
+    resetPeeks();
+  }
+  function renderGradation(el) {
+    const s = gState;
+    const resp = s.lead === 'p1' ? 'p2' : 'p1';
+    const colorName = c => appState.lang === 'ko' ? GRAD_META[c].ko : GRAD_META[c].en;
+
+    function renderSetupEditor(whoKey, draft) {
+      const check = validateGradation(draft);
+      const sum = draft.reduce((a, b) => a + b, 0);
+      return `
+        ${renderTurnBanner(
+          whoKey === 'p1' ? t('비밀 배치 · 1단계', 'Secret Setup · Step 1') : t('비밀 배치 · 2단계', 'Secret Setup · Step 2'),
+          `${esc(pName(whoKey))}: ${t('7개 통에 0~9를 오름차순·합 30 이하로 배치하세요', 'Place 7 digits (0–9, ascending, max 2 each, sum ≤ 30)')}`,
+          ''
+        )}
+        <div class="stat-row" style="margin-bottom:8px;">
+          <span>${t('합계','Sum')}: <strong style="color:${sum > 30 ? 'var(--red)' : sum === 30 ? 'var(--green)' : 'var(--accent)'}">${sum} / 30</strong></span>
+          <button class="mini-link" id="gradRand">🎲 ${t('랜덤 추천 배치 (합 28~30)','Random Valid Setup')}</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px;">
+          ${draft.map((v, i) => {
+            const col = GRAD_SLOTS[i];
+            const m = GRAD_META[col];
+            return `
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border-radius:10px;background:${m.bg};color:${m.fg};border:1.5px solid ${m.bd};">
+                <button class="icon-btn" style="width:100%;min-height:26px;padding:0;justify-content:center;background:rgba(128,128,128,0.25);color:${m.fg};border:none;font-size:11px;" data-grad-adj="${i}:1">▲</button>
+                <div style="font-size:1.15rem;font-weight:900;">${v}</div>
+                <button class="icon-btn" style="width:100%;min-height:26px;padding:0;justify-content:center;background:rgba(128,128,128,0.25);color:${m.fg};border:none;font-size:11px;" data-grad-adj="${i}:-1">▼</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        ${!check.ok ? `<div class="banner banner-danger" style="margin-bottom:8px;font-size:12px;">⚠️ ${esc(appState.lang === 'ko' ? check.reasonKo : check.reasonEn)}</div>` : ''}
+        <button class="btn btn-primary btn-block" id="gradLockSetup" ${check.ok ? '' : 'disabled'}>🔒 ${esc(pName(whoKey))} ${t('배치 완료','Lock Secret Setup')}</button>
+      `;
+    }
+
+    function renderCupPicker(cups, canSee) {
+      if (!canSee) {
+        return `<button class="btn btn-primary btn-block" id="gradRevealHand">👁 ${t('내 7개 통 보기 (상대 시선 주의)','Show My Cups (Keep Private)')}</button>`;
+      }
+      return `
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:8px;">
+          ${cups.map((c, i) => {
+            const m = GRAD_META[c.color];
+            return `
+              <button data-grad-pick="${i}" ${c.used ? 'disabled' : ''} style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border-radius:10px;background:${m.bg};color:${m.fg};border:1.5px solid ${m.bd};opacity:${c.used ? '0.2' : '1'};cursor:${c.used ? 'default' : 'pointer'};font-weight:900;font-size:1.15rem;">
+                <span>${c.used ? '✕' : c.val}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function oppColorSummary(cups) {
+      const rem = { black: 0, dgray: 0, lgray: 0, white: 0 };
+      cups.forEach(c => { if (!c.used) rem[c.color]++; });
+      return ['black', 'dgray', 'lgray', 'white']
+        .filter(k => rem[k] > 0)
+        .map(k => `${GRAD_META[k].icon}×${rem[k]}`)
+        .join(' ');
+    }
+
+    const p1RemSumMax = 30 - s.p1Cups.filter(c => c.used).reduce((a, c) => a + c.val, 0);
+    const p2RemSumMax = 30 - s.p2Cups.filter(c => c.used).reduce((a, c) => a + c.val, 0);
+
+    el.innerHTML = `
+      <div class="panel">
+        <div class="stat-row" style="margin-bottom:10px;">
+          <span>${esc(appState.p1Name)}: <strong style="color:var(--accent)">${s.p1Score}</strong></span>
+          <span class="pill-tag">${s.phase.startsWith('setup') || s.phase === 'curtain-p2' ? t('배치 단계','Setup') : `${t('라운드','Round')} ${Math.min(s.round+1,7)}/7`}</span>
+          <span>${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Score}</strong></span>
+        </div>
+
+        ${s.phase === 'setup-p1' ? renderSetupEditor('p1', s.p1Draft)
+        : s.phase === 'curtain-p2' ? `
+          <div class="banner banner-info" style="margin-bottom:10px;text-align:center;">
+            🔒 ${esc(appState.p1Name)} ${t('배치 잠금 완료!','setup locked!')} ${t('폰을 넘기세요 →','Pass phone to')} <strong>${esc(appState.p2Name)}</strong>
+          </div>
+          <button class="btn btn-primary btn-block" id="gradStartP2">${esc(appState.p2Name)} ${t('배치 시작','Start Setup')} →</button>
+        ` : s.phase === 'setup-p2' ? renderSetupEditor('p2', s.p2Draft)
+        : s.phase === 'over' ? `
+          <div class="banner ${s.p1Score === s.p2Score ? 'banner-info' : 'banner-win'}" style="margin-bottom:10px;">
+            ${s.p1Score > s.p2Score ? `🏆 ${esc(appState.p1Name)}${t(' 승리!',' Wins!')}`
+              : s.p2Score > s.p1Score ? `🏆 ${esc(appState.p2Name)}${t(' 승리!',' Wins!')}`
+              : `🤝 ${t('7라운드 무승부! 재대결하세요','Tied after 7 rounds — Rematch!')}`}
+            (${s.p1Score} : ${s.p2Score})
+          </div>
+          <div class="log-list" style="margin-bottom:10px;">
+            <div class="log-item"><span>${esc(appState.p1Name)} ${t('배치','Layout')}</span><strong>${s.p1Cups.map(c => c.val).join(' · ')}</strong></div>
+            <div class="log-item"><span>${esc(appState.p2Name)} ${t('배치','Layout')}</span><strong>${s.p2Cups.map(c => c.val).join(' · ')}</strong></div>
+          </div>
+          <button class="btn btn-primary btn-block" id="gradRestart">${s.p1Score === s.p2Score ? t('새 배치로 재대결','Rematch (New Setup)') : t('다시 하기','Play Again')}</button>
+        ` : s.phase === 'lead' ? `
+          ${renderTurnBanner(
+            t('선공 제출 · 색깔만 공개', 'Lead Play · Color Only'),
+            `${esc(pName(s.lead))}: ${t('제출할 통 1개를 고르세요 (상대에게 색깔만 공개)', 'Pick 1 cup to lead (opponent sees color only)')}`,
+            s.lastResult
+          )}
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
+            <span>${esc(pName(resp))} ${t('남은 통','left')}: ${oppColorSummary(resp === 'p1' ? s.p1Cups : s.p2Cups)}</span>
+            <span>${t('상대 남은 합 ≤','Opp rem sum ≤')} ${resp === 'p1' ? p1RemSumMax : p2RemSumMax}</span>
+          </div>
+          ${renderCupPicker(s.lead === 'p1' ? s.p1Cups : s.p2Cups, s.revealedHand || (!isPeekMode() && s.lead === 'p1'))}
+        ` : s.phase === 'respond' ? `
+          ${renderTurnBanner(
+            t('후공 대응 · 색깔을 읽으세요', 'Responder · Read the Color'),
+            `${esc(pName(resp))}: ${t('상대의 통 색깔을 보고 맞설 통을 고르세요', 'See the lead cup color and choose your response')}`,
+            ''
+          )}
+          <div style="display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;border-radius:12px;background:${GRAD_META[s.leadPick.color].bg};color:${GRAD_META[s.leadPick.color].fg};border:2px solid ${GRAD_META[s.leadPick.color].bd};margin-bottom:10px;font-weight:800;">
+            <span>${GRAD_META[s.leadPick.color].icon}</span>
+            <span>${esc(pName(s.lead))}${t('의 제출 통: ',' led: ')}${esc(colorName(s.leadPick.color))} ${t('통','Cup')} (?)</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
+            <span>${esc(pName(s.lead))} ${t('남은 통','left')}: ${oppColorSummary(s.lead === 'p1' ? s.p1Cups : s.p2Cups)}</span>
+            <span>${t('상대 남은 합 ≤','Opp rem sum ≤')} ${s.lead === 'p1' ? p1RemSumMax : p2RemSumMax}</span>
+          </div>
+          ${renderCupPicker(resp === 'p1' ? s.p1Cups : s.p2Cups, s.revealedHand || (!isPeekMode() && resp === 'p1'))}
+        ` : `
+          <div class="banner banner-win" style="margin-bottom:10px;">${s.lastResult}</div>
+          <button class="btn btn-primary btn-block" id="gradNext">${t('다음 라운드','Next Round')} →</button>
+        `}
+      </div>
+
+      ${s.log.length > 0 ? `
+        <div class="panel">
+          <div class="panel-title"><span>${t('공개 기록','Reveal Log')}</span></div>
+          <div class="log-list">
+            ${s.log.slice().reverse().map(x => `<div class="log-item"><span>${x}</span></div>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+    `;
+
+    // Setup event bindings
+    if (s.phase === 'setup-p1' || s.phase === 'setup-p2') {
+      const draft = s.phase === 'setup-p1' ? s.p1Draft : s.p2Draft;
+      el.querySelectorAll('[data-grad-adj]').forEach(b => {
+        b.onclick = () => {
+          sfx('tap');
+          const [idx, d] = b.getAttribute('data-grad-adj').split(':').map(Number);
+          draft[idx] = (draft[idx] + d + 10) % 10;
+          renderGameView();
+        };
+      });
+      const rBtn = el.querySelector('#gradRand');
+      if (rBtn) rBtn.onclick = () => {
+        sfx('tap');
+        const nextArr = randomGradationSetup();
+        for (let i = 0; i < 7; i++) draft[i] = nextArr[i];
+        renderGameView();
+      };
+      const lBtn = el.querySelector('#gradLockSetup');
+      if (lBtn) lBtn.onclick = () => {
+        if (!validateGradation(draft).ok) return;
+        sfx('lock');
+        if (s.phase === 'setup-p1') {
+          s.p1Cups = draft.map((val, idx) => ({ idx, color: GRAD_SLOTS[idx], val, used: false }));
+          s.phase = 'curtain-p2';
+        } else {
+          s.p2Cups = draft.map((val, idx) => ({ idx, color: GRAD_SLOTS[idx], val, used: false }));
+          s.phase = 'lead';
+          s.revealedHand = false;
+        }
+        renderGameView();
+      };
+    }
+
+    const sp2 = el.querySelector('#gradStartP2');
+    if (sp2) sp2.onclick = () => { sfx('tap'); s.phase = 'setup-p2'; renderGameView(); };
+
+    const revH = el.querySelector('#gradRevealHand');
+    if (revH) revH.onclick = () => { sfx('tap'); s.revealedHand = true; renderGameView(); };
+
+    el.querySelectorAll('[data-grad-pick]').forEach(b => {
+      b.onclick = () => {
+        const idx = Number(b.getAttribute('data-grad-pick'));
+        if (s.phase === 'lead') {
+          const cups = s.lead === 'p1' ? s.p1Cups : s.p2Cups;
+          const cup = cups[idx];
+          if (!cup || cup.used) return;
+          cup.used = true;
+          s.leadPick = cup;
+          s.phase = 'respond';
+          s.revealedHand = false;
+          sfx('lock');
+          speak(`${pName(s.lead)}, ${GRAD_META[cup.color].ko} 통 제출!`, `${pName(s.lead)} led a ${GRAD_META[cup.color].en} cup!`);
+          renderGameView();
+        } else if (s.phase === 'respond') {
+          const cups = resp === 'p1' ? s.p1Cups : s.p2Cups;
+          const cup = cups[idx];
+          if (!cup || cup.used) return;
+          cup.used = true;
+          s.respPick = cup;
+          const lCup = s.leadPick;
+          const rCup = cup;
+          const lStr = `${esc(pName(s.lead))} ${GRAD_META[lCup.color].icon}${lCup.val}`;
+          const rStr = `${esc(pName(resp))} ${GRAD_META[rCup.color].icon}${rCup.val}`;
+          if (lCup.val > rCup.val) {
+            if (s.lead === 'p1') s.p1Score += 1; else s.p2Score += 1;
+            s.lastResult = `${lStr} > ${rStr} → ${esc(pName(s.lead))} +1`;
+            sfx('win');
+            speak(`${lCup.val} 대 ${rCup.val}, ${pName(s.lead)} 승리!`, `${lCup.val} beats ${rCup.val}, ${pName(s.lead)} wins!`);
+          } else if (rCup.val > lCup.val) {
+            if (resp === 'p1') s.p1Score += 1; else s.p2Score += 1;
+            s.lastResult = `${rStr} > ${lStr} → ${esc(pName(resp))} +1`;
+            s.lead = resp;
+            sfx('win');
+            speak(`${rCup.val} 대 ${lCup.val}, ${pName(resp)} 승리! 선공 교대.`, `${rCup.val} beats ${lCup.val}, ${pName(resp)} wins and leads next!`);
+          } else {
+            s.lastResult = `${lStr} = ${rStr} → ${t('무승부 (선 유지)','Tie (Lead stays)')}`;
+            sfx('tap');
+            speak(`${lCup.val} 대 ${rCup.val}, 무승부!`, `${lCup.val} ties ${rCup.val}!`);
+          }
+          s.log.push(`R${s.round+1}: ${s.lastResult}`);
+          s.round += 1;
+          const remRounds = 7 - s.round;
+          if (s.round >= 7 || Math.abs(s.p1Score - s.p2Score) > remRounds) {
+            s.phase = 'over';
+            if (s.p1Score > s.p2Score) addWin('p1');
+            else if (s.p2Score > s.p1Score) addWin('p2');
+          } else {
+            s.phase = 'reveal';
+          }
+          renderGameView();
+        }
+      };
+    });
+
+    const nxt = el.querySelector('#gradNext');
+    if (nxt) nxt.onclick = () => {
+      sfx('tap');
+      s.leadPick = null;
+      s.respPick = null;
+      s.revealedHand = false;
+      s.phase = 'lead';
+      renderGameView();
+    };
+    const rst = el.querySelector('#gradRestart');
+    if (rst) rst.onclick = () => {
+      sfx('tap');
+      initGradation(s.p1Score === s.p2Score ? s.lead : null);
+      renderGameView();
+    };
   }
 
   // ---------- 4. ONE-CARD BLUFF ----------
@@ -3607,16 +3943,31 @@
     'goofspiel': {
       init: initGoofspiel, render: renderGoofspiel,
       rulesEn: [
-        'Setup: Prize cards 1–9 (45 total points) are shuffled and revealed one per round. Both players hold bidding cards 1–9.',
-        'Turn: Player A secretly locks a bid card, then Player B selects a bid card. Both reveal simultaneously.',
-        'Scoring: The higher bid wins the prize pot. Ties carry the pot over to the next round!',
-        'Winning: Highest total score after 9 rounds wins (23+ clinches).'
+        'Theme: Two rival geese bid 1–9 Feathers to win 1–9 Breadcrumbs (45 total; 23+ clinches).',
+        'Lookahead: You see both the current Breadcrumbs pot and the next pot waiting on deck.',
+        'Golden Feather Twist: Higher Feathers win—EXCEPT 1 (Golden Feather) beats 9!',
+        'Ties: Equal Feather bids carry the Breadcrumbs pot over to the next deal.'
       ],
       rulesKo: [
-        '준비: 1~9 상금 카드(총 45점)가 매 라운드 1장씩 공개되며, 두 사람은 각자 1~9 입찰 카드를 가집니다.',
-        '진행: P1이 먼저 비밀 입찰을 잠그면 P2가 카드를 내고 동시에 공개합니다.',
-        '점수: 더 큰 숫자를 낸 쪽이 상금을 획득하며, 동점 시 상금이 다음 라운드로 이월됩니다.',
-        '승리: 9라운드 종료 후 총점이 높은 쪽이 승리합니다(23점 이상 확정).'
+        '테마: 두 마리 거위가 깃털(1~9)을 걸고 빵부스러기(1~9, 총 45점)를 차지하는 경매 게임입니다.',
+        '다음 예고: 현재 빵부스러기뿐 아니라 다음 라운드에 나올 상금도 미리 볼 수 있습니다.',
+        '황금 깃털 규칙: 더 큰 깃털이 이기지만, ✨1(황금 깃털)은 9를 역전해 이깁니다!',
+        '동점 이월: 같은 수의 깃털을 내면 빵부스러기가 다음 거래로 이월됩니다.'
+      ]
+    },
+    'gradation': {
+      init: () => initGradation(null), render: renderGradation,
+      rulesEn: [
+        'Setup: Secretly fill 7 symmetric gradient cups (Black · Dark · Light · White · Light · Dark · Black) with digits 0–9 in non-decreasing order, at most 2 of any digit, total sum ≤ 30 (or tap Random Valid Setup).',
+        'Color Signal: The Lead player submits 1 cup—only its color is shown (not left vs. right). Black is either your smallest or largest digit; White is the middle.',
+        'Scoring & Tempo: Responder plays 1 cup, both reveal. Higher digit scores +1 and becomes next Lead (tie = 0, Lead stays).',
+        'Winning: Higher score after 7 rounds (or early clinch) wins. Tied games rematch with a fresh setup.'
+      ],
+      rulesKo: [
+        '배치: 7개의 대칭 그라데이션 통(검정·진회색·연회색·흰·연회색·진회색·검정)에 0~9 숫자를 오름차순(≤), 같은 숫자 최대 2개, 합계 30 이하로 숨깁니다(랜덤 추천 배치 가능).',
+        '색깔 심리전: 선공이 통 1개를 내면 상대에게는 통의 색깔만 공개됩니다(양 끝 검정 통은 최솟값 또는 최댓값!).',
+        '승부 및 선공: 후공이 통 1개로 대응해 큰 숫자가 1점 획득. 라운드 승자가 다음 선공이 됩니다(동점 시 0점, 선 유지).',
+        '승리: 7라운드 후 다득점자(또는 조기 확정자) 승리. 동점 시 새로 배치해 재대결합니다.'
       ]
     },
     'one-card': {
@@ -3777,7 +4128,7 @@
     main.innerHTML = `
       <div class="filter-row">
         ${[
-          ['all', t('전체 (13)','All (13)')],
+          ['all', t('전체 (14)','All (14)')],
           ['bluff', t('블러핑/심리','Bluff & Theory')],
           ['deduction', t('추리/논리','Deduction')],
           ['tactics', t('자원/전략','Tactics')],
