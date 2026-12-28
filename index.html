@@ -3806,6 +3806,21 @@
 
   // ---------- 11. SPECTRUM (CO-OP) ----------
   const SPECTRUM_DECK_KEY = 'jw2_spectrum_deck_v1';
+  const SPECTRUM_HISTORY_KEY = 'jw2_spectrum_history_v1';
+  const SPECTRUM_SEED_SCORES = [12, 13, 14];
+  function getSpectrumHistory() {
+    try {
+      const raw = localStorage.getItem(SPECTRUM_HISTORY_KEY);
+      if (raw !== null) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed.filter(n => Number.isFinite(n) && n >= 0 && n <= 24);
+      }
+    } catch (e) {}
+    return SPECTRUM_SEED_SCORES.slice();
+  }
+  function saveSpectrumHistory(list) {
+    try { localStorage.setItem(SPECTRUM_HISTORY_KEY, JSON.stringify(list)); } catch (e) {}
+  }
   function drawSpectrumBatch(count) {
     let pool = [];
     try {
@@ -3825,7 +3840,8 @@
       deck: drawSpectrumBatch(8),
       round: 1, maxRounds: 8, score: 0,
       target: randInt(1, 10), guess: null,
-      phase: 'clue' // 'clue', 'guess', 'reveal', 'over'
+      phase: 'clue', // 'clue', 'guess', 'reveal', 'over'
+      runSummary: null
     };
     resetPeeks();
   }
@@ -3842,6 +3858,63 @@
     const giverUsesAudio = mode === 'aa' || (mode === 'va' && giver === 'p2');
     const targetVisible = s.phase === 'reveal' || (s.phase === 'clue' && ((mode === 'va' && giver === 'p1') || (mode === 'vv' && peekState[giver])));
 
+    let overHtml = '';
+    if (s.phase === 'over') {
+      const sum = s.runSummary || { prevScores: [], allScores: [s.score] };
+      const prev = sum.prevScores;
+      const all = sum.allScores;
+      const allBest = Math.max(...all);
+      const allAvg = (all.reduce((a, b) => a + b, 0) / all.length).toFixed(1);
+      let cmpHeadline = '';
+      let cmpSub = '';
+      if (prev.length > 0) {
+        const prevBest = Math.max(...prev);
+        const prevAvg = prev.reduce((a, b) => a + b, 0) / prev.length;
+        const deltaAvg = s.score - prevAvg;
+        const deltaStr = `${deltaAvg >= 0 ? '+' : ''}${deltaAvg.toFixed(1)}`;
+        const beatCnt = prev.filter(x => s.score > x).length;
+        const rank = all.filter(x => x > s.score).length + 1;
+        if (s.score > prevBest) {
+          cmpHeadline = `🏆 ${t(`신기록! 이전 최고(${prevBest}점)보다 +${s.score - prevBest}점`, `New High Score! +${s.score - prevBest} over prev best (${prevBest})`)}`;
+        } else if (s.score === prevBest) {
+          cmpHeadline = `🔥 ${t(`역대 최고점(${prevBest}점) 타이기록!`, `Tied your all-time best (${prevBest})!`)}`;
+        } else {
+          cmpHeadline = `📊 ${t(`역대 ${all.length}판 중 ${rank}위 (최고 ${prevBest}점까지 ${prevBest - s.score}점)`, `Rank #${rank} of ${all.length} (${prevBest - s.score} shy of best ${prevBest})`)}`;
+        }
+        cmpSub = t(
+          `이전 평균(${prevAvg.toFixed(1)}점) 대비 ${deltaStr}점 · 이전 ${prev.length}판 중 ${beatCnt}판보다 높음`,
+          `${deltaStr} vs. prev avg (${prevAvg.toFixed(1)}) · Beat ${beatCnt} of ${prev.length} prior ${prev.length === 1 ? 'game' : 'games'}`
+        );
+      } else {
+        cmpHeadline = `🌟 ${t('첫 기록 저장 완료!', 'First score recorded!')}`;
+      }
+
+      const historyChips = all.map((sc, idx) => {
+        const isCurrent = idx === all.length - 1;
+        const isBest = sc === allBest;
+        const bg = isCurrent ? 'var(--accent)' : 'var(--bg-card)';
+        const fg = isCurrent ? '#1b1410' : 'var(--text)';
+        const bd = isCurrent ? 'var(--accent)' : isBest ? 'var(--green)' : 'var(--border)';
+        return `<span style="display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:${bg};color:${fg};border:1.5px solid ${bd};font-size:0.82rem;font-weight:800;">#${idx + 1}: ${sc}${isBest ? ' 🏆' : ''}${isCurrent ? ` (${t('이번','Now')})` : ''}</span>`;
+      }).join('');
+
+      overHtml = `
+        <div class="banner banner-win" style="margin-bottom:10px;">
+          <div style="font-size:1.15rem;">🌈 ${t('최종 팀 점수','Final Team Score')}: <strong>${s.score} / ${s.maxRounds*3}</strong></div>
+          <div style="font-size:0.88rem;margin-top:6px;">${cmpHeadline}</div>
+          ${cmpSub ? `<div style="font-size:0.78rem;margin-top:3px;opacity:0.88;font-weight:600;">${cmpSub}</div>` : ''}
+        </div>
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+          <div class="stat-row" style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;">
+            <span>${t('지금까지 기록','Score History')} (${all.length})</span>
+            <span>${t('최고','Best')}: <strong style="color:var(--accent)">${allBest}</strong> · ${t('평균','Avg')}: <strong style="color:var(--text)">${allAvg}</strong></span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">${historyChips}</div>
+        </div>
+        <button class="btn btn-primary btn-block" id="spRestart">${t('새 8라운드 시작','New 8 Rounds')}</button>
+      `;
+    }
+
     el.innerHTML = `
       <div class="panel">
         <div class="stat-row" style="margin-bottom:10px;">
@@ -3849,12 +3922,7 @@
           <span>${t('팀 점수','Team Score')}: <strong style="color:var(--accent);font-size:1.05rem;">${s.score}</strong> / ${s.maxRounds*3}</span>
         </div>
 
-        ${s.phase === 'over' ? `
-          <div class="banner banner-win" style="margin-bottom:10px;">
-            🌈 ${t('최종 팀 점수','Final Team Score')}: <strong>${s.score} / ${s.maxRounds*3}</strong>
-          </div>
-          <button class="btn btn-primary btn-block" id="spRestart">${t('새 8라운드 시작','New 8 Rounds')}</button>
-        ` : `
+        ${s.phase === 'over' ? overHtml : `
           <div class="panel" style="background:var(--bg-card);margin-bottom:12px;">
             <div class="stat-row" style="font-weight:800;font-size:.96rem;">
               <span style="color:var(--blue)">1 · ${esc(leftLbl)}</span>
@@ -3941,8 +4009,16 @@
     const nxt = el.querySelector('#spNext');
     if (nxt) nxt.onclick = () => {
       sfx('tap');
-      if (s.round >= s.maxRounds) { s.phase = 'over'; sfx('win'); }
-      else { s.round += 1; s.target = randInt(1,10); s.guess = null; s.phase = 'clue'; resetPeeks(); }
+      if (s.round >= s.maxRounds) {
+        const prevScores = getSpectrumHistory();
+        const allScores = prevScores.concat([s.score]);
+        saveSpectrumHistory(allScores);
+        s.runSummary = { prevScores, allScores };
+        s.phase = 'over';
+        sfx('win');
+      } else {
+        s.round += 1; s.target = randInt(1,10); s.guess = null; s.phase = 'clue'; resetPeeks();
+      }
       renderGameView();
     };
     const rst = el.querySelector('#spRestart');
