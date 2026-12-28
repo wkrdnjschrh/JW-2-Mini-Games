@@ -404,6 +404,95 @@
     position: absolute; top: -6px; width: 14px; height: 26px;
     border-radius: 4px; transform: translateX(-50%); border: 2px solid #fff;
   }
+  /* Twelve Janggi (3x4) */
+  .tj-board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    max-width: 300px;
+    margin: 0 auto 10px;
+  }
+  .tj-cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 4px;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .tj-cell.p2-zone { background: rgba(88, 184, 120, 0.08); }
+  .tj-cell.p1-zone { background: rgba(232, 168, 56, 0.08); }
+  .tj-cell.legal { border-color: var(--accent); background: rgba(232, 168, 56, 0.18); cursor: pointer; }
+  .tj-cell.legal::after {
+    content: "";
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.7;
+    position: absolute;
+    pointer-events: none;
+  }
+  .tj-cell.legal.has-piece::after {
+    width: 100%; height: 100%;
+    border-radius: 8px;
+    background: rgba(222, 99, 88, 0.28);
+    border: 2px solid var(--red);
+    opacity: 1;
+  }
+  .tj-cell.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(232, 168, 56, 0.45); }
+  .tj-piece {
+    width: 84%; height: 84%;
+    border-radius: 9px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    line-height: 1.05;
+    position: relative;
+    z-index: 1;
+    border: 1.5px solid;
+    user-select: none;
+  }
+  .tj-piece.p1 { background: #3b2a17; border-color: var(--accent); color: #fce1a6; }
+  .tj-piece.p2 { background: #193022; border-color: var(--green); color: #bdf2cd; transform: rotate(180deg); }
+  .tj-piece .tj-sym { font-size: 1.35rem; }
+  .tj-piece .tj-sub { font-size: 0.62rem; font-weight: 700; opacity: 0.85; letter-spacing: 0.02em; }
+  .tj-dot {
+    position: absolute;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.8;
+    pointer-events: none;
+  }
+  .tj-tray {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 36px;
+    align-items: center;
+    padding: 6px 8px;
+    border-radius: 9px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .tj-drop-btn {
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    border: 1.5px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+  }
+  .tj-drop-btn.p1 { border-color: var(--accent); color: #fce1a6; }
+  .tj-drop-btn.p2 { border-color: var(--green); color: #bdf2cd; }
+  .tj-drop-btn.selected { background: var(--accent); color: #1b1410; border-color: var(--accent); }
 </style>
 </head>
 <body>
@@ -749,6 +838,7 @@
     { id: 'twenty-q', emoji: '❓', cat: 'word', titleKo: '스무고개', titleEn: '20 Questions', subKo: '예/아니오 질문 20번 안에 비밀 주제 추리 (협동)', subEn: 'Co-op Yes/No verbal deduction in 20 questions', badge: 'Co-op' },
     { id: 'goofspiel', emoji: '🪿', cat: 'tactics', titleKo: '거위의 딜', titleEn: "Goose's Deal", subKo: '깃털(1~9)로 빵부스러기 경매 · 1이 9를 이김 · 다음 상금 예고', subEn: 'Bid 1–9 Feathers for Breadcrumbs · 1 beats 9 · Next-pot preview', badge: 'Tactics' },
     { id: 'gradation', emoji: '⬛', cat: 'bluff', titleKo: '그라데이션', titleEn: 'Gradation', subKo: '7개 그라데이션 통(0~9 오름차순 · 합 ≤30) 색깔 심리전', subEn: '7 gradient cups (0–9 ascending, sum ≤30) color-signal duel', badge: 'Bluff' },
+    { id: 'twelve-janggi', emoji: '♟️', cat: 'tactics', titleKo: '십이장기', titleEn: 'Twelve Janggi', subKo: '3×4 미니 장기 · 왕 포획 또는 적진 진입 생존 승리', subEn: '3×4 mini chess from The Genius · Capture King or survive Try', badge: 'Tactics' },
     { id: 'one-card', emoji: '🎲', cat: 'bluff', titleKo: '원카드 블러핑', titleEn: 'One-Card Bluff', subKo: '1~6 히든 카드 · 1이 6을 이김 · 팟 레이즈 1회 제한', subEn: '1–6 single-card bluff · 1 beats 6 · capped pot-raise', badge: 'Bluff' },
     { id: 'three-lane', emoji: '⚔️', cat: 'tactics', titleKo: '삼로 공방전', titleEn: 'Three-Lane Blitz', subKo: '3개 전선 동시 에너지 배분 + 눈치 싸움', subEn: 'Simultaneous 3-lane tug-of-war resource duel', badge: 'Tactics' },
     { id: 'blind-split', emoji: '⚖️', cat: 'bluff', titleKo: '블라인드 분배전', titleEn: 'Blind Split', subKo: '절반만 아는 정보로 나누고 고르는 게임 이론', subEn: 'Asymmetric I-Cut-You-Choose with hidden lot values', badge: 'Game Theory' },
@@ -2814,6 +2904,278 @@
     };
   }
 
+
+  // ---------- 3C. TWELVE JANGGI (3x4 MINI SHOGI / THE GENIUS) ----------
+  const TJ_META = {
+    K: { ko: '왕', en: 'K', nameKo: '왕', nameEn: 'King', dirs: [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]] },
+    R: { ko: '장', en: 'R', nameKo: '장', nameEn: 'Rook', dirs: [[-1,0],[1,0],[0,-1],[0,1]] },
+    B: { ko: '상', en: 'B', nameKo: '상', nameEn: 'Bishop', dirs: [[-1,-1],[-1,1],[1,-1],[1,1]] },
+    P: { ko: '자', en: 'P', nameKo: '자', nameEn: 'Pawn', dirs: [[-1,0]] },
+    Q: { ko: '후', en: 'Q', nameKo: '후', nameEn: 'Feudal', dirs: [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,0]] }
+  };
+  const TJ_DOT_POS = {
+    '-1,-1': 'top:3px;left:3px;',
+    '-1,0':  'top:3px;left:50%;transform:translateX(-50%);',
+    '-1,1':  'top:3px;right:3px;',
+    '0,-1':  'top:50%;left:3px;transform:translateY(-50%);',
+    '0,1':   'top:50%;right:3px;transform:translateY(-50%);',
+    '1,-1':  'bottom:3px;left:3px;',
+    '1,0':   'bottom:3px;left:50%;transform:translateX(-50%);',
+    '1,1':   'bottom:3px;right:3px;'
+  };
+  function initTwelveJanggi() {
+    gState = {
+      // board[r][c]: null or { owner: 'p1'|'p2', type: 'K'|'R'|'B'|'P'|'Q' }
+      board: [
+        [{ owner: 'p2', type: 'R' }, { owner: 'p2', type: 'K' }, { owner: 'p2', type: 'B' }],
+        [null,                       { owner: 'p2', type: 'P' }, null],
+        [null,                       { owner: 'p1', type: 'P' }, null],
+        [{ owner: 'p1', type: 'B' }, { owner: 'p1', type: 'K' }, { owner: 'p1', type: 'R' }]
+      ],
+      hand: { p1: [], p2: [] },
+      turn: 'p1',
+      selected: null, // { kind: 'board', r, c } | { kind: 'hand', idx }
+      kingInCamp: { p1: false, p2: false }, // true if player ended turn with King in opponent back row
+      winner: null,
+      winReason: '',
+      log: []
+    };
+  }
+  function tjMovesFrom(board, r, c) {
+    const piece = board[r][c];
+    if (!piece) return [];
+    const sign = piece.owner === 'p1' ? 1 : -1;
+    const out = [];
+    for (const [dr, dc] of TJ_META[piece.type].dirs) {
+      const nr = r + dr * sign;
+      const nc = c + dc * sign;
+      if (nr < 0 || nr >= 4 || nc < 0 || nc >= 3) continue;
+      const dst = board[nr][nc];
+      if (!dst || dst.owner !== piece.owner) out.push([nr, nc]);
+    }
+    return out;
+  }
+  function tjDropTargets(board, owner) {
+    const forbidRow = owner === 'p1' ? 0 : 3;
+    const out = [];
+    for (let r = 0; r < 4; r++) {
+      if (r === forbidRow) continue;
+      for (let c = 0; c < 3; c++) {
+        if (!board[r][c]) out.push([r, c]);
+      }
+    }
+    return out;
+  }
+  function tjLabel(type) {
+    return appState.lang === 'ko' ? TJ_META[type].ko : TJ_META[type].en;
+  }
+  function tjCoord(r, c) {
+    return `${['A','B','C'][c]}${4 - r}`;
+  }
+  function renderTwelveJanggi(el) {
+    const s = gState;
+    const cur = s.turn;
+    const opp = cur === 'p1' ? 'p2' : 'p1';
+    const legalSet = new Set();
+    if (!s.winner && s.selected) {
+      if (s.selected.kind === 'board') {
+        tjMovesFrom(s.board, s.selected.r, s.selected.c).forEach(([nr, nc]) => legalSet.add(`${nr},${nc}`));
+      } else if (s.selected.kind === 'hand') {
+        tjDropTargets(s.board, cur).forEach(([nr, nc]) => legalSet.add(`${nr},${nc}`));
+      }
+    }
+
+    const renderTray = (who) => {
+      const pieces = s.hand[who];
+      const active = !s.winner && cur === who;
+      return `
+        <div class="stat-row" style="font-size:0.76rem;color:var(--text-muted);margin-bottom:4px;">
+          <span>${who === 'p1' ? '🟡' : '🟢'} ${esc(pName(who))} ${t('포로 (내 턴에 빈 칸 배치)', 'Captures (Drop on empty tile)')}</span>
+          <span>${pieces.length}</span>
+        </div>
+        <div class="tj-tray" style="margin-bottom:${who === 'p2' ? '10px' : '0'};">
+          ${pieces.length === 0
+            ? `<span style="font-size:0.76rem;color:var(--text-muted);font-style:italic;">${t('없음', 'None')}</span>`
+            : pieces.map((tp, idx) => {
+                const isSel = active && s.selected && s.selected.kind === 'hand' && s.selected.idx === idx;
+                return `<button class="tj-drop-btn ${who} ${isSel ? 'selected' : ''}" data-tj-drop="${who}:${idx}" ${active ? '' : 'disabled'}>${esc(tjLabel(tp))}</button>`;
+              }).join('')}
+        </div>
+      `;
+    };
+
+    const boardHtml = s.board.map((row, r) =>
+      row.map((cell, c) => {
+        const key = `${r},${c}`;
+        const isLegal = legalSet.has(key);
+        const isSel = s.selected && s.selected.kind === 'board' && s.selected.r === r && s.selected.c === c;
+        const zoneCls = r === 0 ? 'p2-zone' : r === 3 ? 'p1-zone' : '';
+        let inner = '';
+        if (cell) {
+          const dots = TJ_META[cell.type].dirs.map(([dr, dc]) => `<span class="tj-dot" style="${TJ_DOT_POS[`${dr},${dc}`]}"></span>`).join('');
+          inner = `<div class="tj-piece ${cell.owner}">
+            ${dots}
+            <span class="tj-sym">${esc(tjLabel(cell.type))}</span>
+            <span class="tj-sub">${appState.lang === 'ko' ? cell.type : TJ_META[cell.type].ko}</span>
+          </div>`;
+        }
+        return `<button class="tj-cell ${zoneCls} ${isLegal ? 'legal' : ''} ${isLegal && cell ? 'has-piece' : ''} ${isSel ? 'selected' : ''}" data-tj-cell="${r}:${c}" aria-label="${tjCoord(r, c)}">${inner}</button>`;
+      }).join('')
+    ).join('');
+
+    const campWarn = !s.winner && (s.kingInCamp.p1 || s.kingInCamp.p2)
+      ? `<div class="banner banner-info" style="margin-bottom:8px;font-size:0.82rem;">⚠️ ${esc(pName(s.kingInCamp.p1 ? 'p1' : 'p2'))} ${t('왕이 적진에 진입했습니다! 다음 턴까지 생존하면 승리!', 'King reached enemy camp! Survive this turn to win!')}</div>`
+      : '';
+
+    el.innerHTML = `
+      <div class="panel">
+        <div class="stat-row" style="margin-bottom:10px;">
+          <span>${s.winner ? `🏆 ${esc(pName(s.winner))}` : `${cur === 'p1' ? '🟡' : '🟢'} ${t('차례','Turn')}: <strong style="color:${cur === 'p1' ? 'var(--accent)' : 'var(--green)'}">${esc(pName(cur))}</strong>`}</span>
+          <span class="pill-tag">3×4</span>
+          <button class="mini-link" id="tjRestart">↻ ${t('초기화','Reset')}</button>
+        </div>
+
+        ${s.winner ? `
+          <div class="banner banner-win" style="margin-bottom:10px;">🏆 ${esc(pName(s.winner))} ${t('승리!','Wins!')} — ${esc(s.winReason)}</div>
+        ` : campWarn}
+
+        ${renderTray('p2')}
+        <div class="tj-board">${boardHtml}</div>
+        ${renderTray('p1')}
+
+        ${!s.winner ? `
+          <div style="font-size:0.74rem;color:var(--text-muted);text-align:center;margin-top:10px;">
+            ${t('내 말이나 포로를 탭한 뒤 강조된 칸으로 이동하세요 · 자(P)가 적진에 도달하면 후(Q)로 승급', 'Tap your piece or capture, then tap a highlighted tile · Pawn promotes to Q in enemy back row')}
+          </div>
+        ` : `
+          <button class="btn btn-primary btn-block" id="tjPlayAgain" style="margin-top:10px;">${t('새 대국 시작','New Match')}</button>
+        `}
+      </div>
+
+      ${s.log.length ? `
+        <div class="panel">
+          <div class="panel-title"><span>${t('기보','Move Log')}</span><span>${s.log.length}</span></div>
+          <div class="log-list">
+            ${s.log.slice().reverse().map(x => `<div class="log-item"><span>${x}</span></div>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+    `;
+
+    el.querySelectorAll('[data-tj-drop]').forEach(btn => {
+      btn.onclick = () => {
+        if (s.winner) return;
+        const [who, idxStr] = btn.getAttribute('data-tj-drop').split(':');
+        if (who !== cur) return;
+        const idx = Number(idxStr);
+        sfx('tap');
+        if (s.selected && s.selected.kind === 'hand' && s.selected.idx === idx) s.selected = null;
+        else s.selected = { kind: 'hand', idx };
+        renderGameView();
+      };
+    });
+
+    el.querySelectorAll('[data-tj-cell]').forEach(btn => {
+      btn.onclick = () => {
+        if (s.winner) return;
+        const [r, c] = btn.getAttribute('data-tj-cell').split(':').map(Number);
+        const key = `${r},${c}`;
+        const cell = s.board[r][c];
+
+        // Execute legal move or drop
+        if (s.selected && legalSet.has(key)) {
+          let moveNote = '';
+          if (s.selected.kind === 'board') {
+            const { r: sr, c: sc } = s.selected;
+            const piece = s.board[sr][sc];
+            const captured = s.board[r][c];
+            s.board[sr][sc] = null;
+            let nextType = piece.type;
+            const promoRow = cur === 'p1' ? 0 : 3;
+            let promoted = false;
+            if (piece.type === 'P' && r === promoRow) {
+              nextType = 'Q';
+              promoted = true;
+            }
+            s.board[r][c] = { owner: cur, type: nextType };
+            moveNote = `${esc(pName(cur))}: ${tjLabel(piece.type)} ${tjCoord(sr, sc)} → ${tjCoord(r, c)}${promoted ? ` (→${tjLabel('Q')})` : ''}`;
+            if (captured) {
+              const capLabel = tjLabel(captured.type);
+              moveNote += ` ×${capLabel}`;
+              if (captured.type === 'K') {
+                s.log.push(moveNote);
+                s.winner = cur;
+                s.winReason = t('왕(K) 포획!', 'Captured the King!');
+                addWin(cur);
+                s.selected = null;
+                renderGameView();
+                return;
+              }
+              const reverted = captured.type === 'Q' ? 'P' : captured.type;
+              s.hand[cur].push(reverted);
+              sfx('lock');
+            } else {
+              sfx('tap');
+            }
+            // Check Try rule (opponent had King in our camp and we didn't capture it)
+            if (s.kingInCamp[opp]) {
+              s.log.push(moveNote);
+              s.winner = cur === 'p1' ? 'p2' : 'p1';
+              s.winReason = t('왕(K) 적진 생존 (트라이 승리)!', 'King survived in enemy camp (Try)!');
+              addWin(s.winner);
+              s.selected = null;
+              renderGameView();
+              return;
+            }
+            // Check if current player's King just entered opponent back row
+            if (nextType === 'K' && r === promoRow) {
+              s.kingInCamp[cur] = true;
+            } else if (nextType === 'K') {
+              s.kingInCamp[cur] = false;
+            }
+          } else {
+            // Drop from hand
+            const idx = s.selected.idx;
+            const tp = s.hand[cur].splice(idx, 1)[0];
+            s.board[r][c] = { owner: cur, type: tp };
+            moveNote = `${esc(pName(cur))}: ${tjLabel(tp)} @ ${tjCoord(r, c)}`;
+            sfx('lock');
+            if (s.kingInCamp[opp]) {
+              s.log.push(moveNote);
+              s.winner = opp;
+              s.winReason = t('왕(K) 적진 생존 (트라이 승리)!', 'King survived in enemy camp (Try)!');
+              addWin(s.winner);
+              s.selected = null;
+              renderGameView();
+              return;
+            }
+          }
+          s.log.push(moveNote);
+          s.selected = null;
+          s.turn = opp;
+          renderGameView();
+          return;
+        }
+
+        // Select own piece on board
+        if (cell && cell.owner === cur) {
+          sfx('tap');
+          if (s.selected && s.selected.kind === 'board' && s.selected.r === r && s.selected.c === c) s.selected = null;
+          else s.selected = { kind: 'board', r, c };
+          renderGameView();
+        } else {
+          s.selected = null;
+          renderGameView();
+        }
+      };
+    });
+
+    const rst = el.querySelector('#tjRestart');
+    if (rst) rst.onclick = () => { sfx('tap'); initTwelveJanggi(); renderGameView(); };
+    const pa = el.querySelector('#tjPlayAgain');
+    if (pa) pa.onclick = () => { sfx('tap'); initTwelveJanggi(); renderGameView(); };
+  }
+
   // ---------- 4. ONE-CARD BLUFF (CAND B1: 1-6, 1>6, BET 2 POT, CAPPED POT-RAISE) ----------
   function initOneCard() {
     gState = {
@@ -4301,6 +4663,21 @@
         '동점 이월: 같은 수의 깃털을 내면 빵부스러기가 다음 거래로 이월됩니다.'
       ]
     },
+    'twelve-janggi': {
+      init: initTwelveJanggi, render: renderTwelveJanggi,
+      rulesEn: [
+        'Board: 3×4 mini chess with 4 piece types (dots show legal move directions): King (8 dirs), Rook (4 orthogonal), Bishop (4 diagonal), Pawn (forward only).',
+        'Promotion: When a Pawn moves into the opponent\'s back row, it promotes to Feudal (Q), moving orthogonally or diagonally forward (6 dirs).',
+        'Captures & Drops: Captured pieces go to your tray (promoted Q reverts to P). On your turn, either move a piece OR drop a capture onto any empty tile (except the opponent\'s back row).',
+        'Winning: Capture the opponent\'s King, OR move your King into the opponent\'s back row and survive 1 turn.'
+      ],
+      rulesKo: [
+        '보드: 3×4 미니 장기로, 말 위의 점이 이동 방향을 뜻합니다 — 왕(8방향), 장(상하좌우), 상(대각 4방향), 자(앞 1칸).',
+        '승급: 자(P)가 상대 진영 끝 줄에 이동해 도달하면 후(Q, 상하좌우 + 대각 앞 2방향)로 승급합니다.',
+        '포로 배치: 잡은 말은 내 포로가 됩니다(후는 자로 복귀). 내 턴에 말을 이동하거나, 상대 끝 줄을 제외한 빈 칸에 포로를 내려놓을 수 있습니다.',
+        '승리: 상대 왕(K)을 잡거나, 내 왕이 상대 진영 끝 줄에 들어가 1턴을 버티면(트라이) 승리합니다!'
+      ]
+    },
     'gradation': {
       init: () => initGradation(null), render: renderGradation,
       rulesEn: [
@@ -4474,7 +4851,7 @@
     main.innerHTML = `
       <div class="filter-row">
         ${[
-          ['all', t('전체 (14)','All (14)')],
+          ['all', t('전체 (15)','All (15)')],
           ['bluff', t('블러핑/심리','Bluff & Theory')],
           ['deduction', t('추리/논리','Deduction')],
           ['tactics', t('자원/전략','Tactics')],
