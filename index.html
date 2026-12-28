@@ -494,6 +494,198 @@
   .tj-drop-btn.p1 { border-color: var(--accent); color: #fce1a6; }
   .tj-drop-btn.p2 { border-color: var(--green); color: #bdf2cd; }
   .tj-drop-btn.selected { background: var(--accent); color: #1b1410; border-color: var(--accent); }
+
+  /* Goose's Deal Arena & Pond */
+  .goose-arena {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 10px 8px;
+    border-radius: 14px;
+    background: radial-gradient(ellipse at 50% 90%, rgba(56, 189, 248, 0.18) 0%, rgba(14, 116, 144, 0.09) 48%, rgba(255, 255, 255, 0.02) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    margin-bottom: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .goose-side {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .goose-svg-wrap {
+    width: 82px;
+    height: 74px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s ease, filter 0.25s ease;
+  }
+  .goose-svg-wrap.lean-in { transform: translateX(6px) scale(1.04); }
+  .goose-side.right .goose-svg-wrap.lean-in { transform: translateX(-6px) scale(1.04); }
+  .goose-svg-wrap.winner {
+    transform: translateY(-3px) scale(1.08);
+    filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.55));
+  }
+  .goose-name {
+    font-size: 0.75rem;
+    font-weight: 800;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .goose-bid-pill {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .goose-pond-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 92px;
+    text-align: center;
+    padding: 7px 9px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.62);
+    border: 1px solid rgba(245, 158, 11, 0.32);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+  }
+  .goose-pot-num {
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: #fde68a;
+    line-height: 1.1;
+  }
+  .goose-stash-tag {
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 1px 6px;
+    border-radius: 999px;
+    margin-top: 2px;
+  }
+  .goose-quip {
+    font-size: 0.78rem;
+    color: #fde68a;
+    text-align: center;
+    margin-bottom: 8px;
+    font-style: italic;
+    line-height: 1.35;
+  }
+
+  /* Trivia Duel */
+  .trivia-q-box {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 14px 12px;
+    margin-bottom: 10px;
+  }
+  .trivia-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .trivia-cat-pill {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fde68a;
+  }
+  .trivia-source-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    color: #7dd3fc;
+  }
+  .trivia-q-text {
+    font-size: 1.02rem;
+    font-weight: 800;
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .trivia-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .trivia-opt {
+    width: 100%;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    font-size: 0.92rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  }
+  .trivia-opt:active { transform: scale(0.99); }
+  .trivia-opt.selected { border-color: var(--accent); background: rgba(245, 158, 11, 0.16); }
+  .trivia-opt.correct { border-color: var(--green); background: rgba(34, 197, 94, 0.2); color: #dcfce7; }
+  .trivia-opt.wrong { border-color: var(--red); background: rgba(239, 68, 68, 0.18); color: #fee2e2; }
+  .trivia-opt-letter {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.08);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .trivia-wager-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .trivia-wager-btn {
+    flex: 1;
+    padding: 8px 6px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .trivia-wager-btn.active {
+    border-color: var(--accent);
+    background: rgba(245, 158, 11, 0.2);
+    color: #fde68a;
+  }
 </style>
 </head>
 <body>
@@ -667,6 +859,28 @@
         gain.gain.setValueAtTime(0.07, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
         osc.start(now); osc.stop(now + 0.25);
+      } else if (type === 'honk') {
+        // Synthesized dual-oscillator brassy goose honk
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(395, now + 0.06);
+        osc.frequency.exponentialRampToValueAtTime(265, now + 0.24);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.09, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.start(now); osc.stop(now + 0.27);
+        const osc2 = audioCtx.createOscillator();
+        const gain2 = audioCtx.createGain();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(610, now);
+        osc2.frequency.exponentialRampToValueAtTime(780, now + 0.06);
+        osc2.frequency.exponentialRampToValueAtTime(520, now + 0.24);
+        gain2.gain.setValueAtTime(0.001, now);
+        gain2.gain.linearRampToValueAtTime(0.055, now + 0.03);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc2.connect(gain2);
+        gain2.connect(audioCtx.destination);
+        osc2.start(now); osc2.stop(now + 0.27);
       }
     } catch (e) {}
   }
@@ -849,7 +1063,8 @@
     { id: 'freq-lock', emoji: '📡', cat: 'deduction', titleKo: '주파수 추적', titleEn: 'Frequency Lock', subKo: '3자리 숫자야구 대결 + 재머 방해 스킬', subEn: 'Competitive 3-digit Mastermind with Jammers', badge: 'Deduction' },
     { id: 'rulebreaker', emoji: '🧠', cat: 'deduction', titleKo: '규칙의 신', titleEn: 'Rulebreaker', subKo: '3개 숫자로 숨겨진 법칙을 먼저 찾는 귀납 추리', subEn: 'Symmetric Zendo-style inductive rule race', badge: 'Logic' },
     { id: 'draw-duel', emoji: '♠️', cat: 'bluff', titleKo: '변칙 드로우 듀얼', titleEn: 'Rotating-Rule Draw', subKo: '매 라운드 바뀌는 족보 + 2장 드로우 블러핑', subEn: '2-card multi-street draw bluff with rotating win rules', badge: 'Bluff' },
-    { id: 'spectrum', emoji: '🌈', cat: 'word', titleKo: '스펙트럼', titleEn: 'Spectrum', subKo: '1~10 협동 감각 스펙트럼 퀴즈 (120개 주제)', subEn: 'Co-op 1–10 Wavelength-style word sync (120 scales)', badge: 'Co-op' }
+    { id: 'spectrum', emoji: '🌈', cat: 'word', titleKo: '스펙트럼', titleEn: 'Spectrum', subKo: '1~10 협동 감각 스펙트럼 퀴즈 (120개 주제)', subEn: 'Co-op 1–10 Wavelength-style word sync (120 scales)', badge: 'Co-op' },
+    { id: 'trivia', emoji: '💡', cat: 'word', titleKo: '상식 퀴즈', titleEn: 'Trivia Duel', subKo: '오프라인 160문제 + 온라인 OpenTDB · Gemini 주제 생성 · 대결/협동', subEn: '160 offline EN/KR Qs + online OpenTDB & Gemini custom topics · Duel/Co-op', badge: 'Trivia' }
   ];
 
   // ==================== DATA: HIDDEN WORD ====================
@@ -2411,6 +2626,88 @@
     return `<span class="feather-glyph ${isGolden ? 'golden' : ''}" style="font-size:${size}px;" aria-hidden="true">🪶</span>`;
   }
 
+  function renderGooseSvg(side, mood) {
+    const flip = side === 'right' ? 'transform="translate(100,0) scale(-1,1)"' : '';
+    const isWin = mood === 'smug' || mood === 'golden';
+    const isGolden = mood === 'golden';
+    const bodyFill = isGolden ? '#fef3c7' : '#f8fafc';
+    const wingFill = isGolden ? '#fde68a' : '#e2e8f0';
+    const strokeCol = isGolden ? '#d97706' : '#94a3b8';
+
+    // Face / eyes / beak by mood
+    let faceHtml = '';
+    if (isWin) {
+      // Cool sunglasses + boastful smug grin + sparkles!
+      const rim = isGolden ? '#f59e0b' : '#111827';
+      faceHtml = `
+        <!-- Boastful tilted head & cool sunglasses -->
+        <path d="M55,21 L66,18" stroke="${rim}" stroke-width="2" stroke-linecap="round"/>
+        <rect x="61" y="21" width="15" height="9" rx="2.5" fill="#0f172a" stroke="${rim}" stroke-width="1.8"/>
+        <rect x="77" y="21" width="10" height="9" rx="2.5" fill="#0f172a" stroke="${rim}" stroke-width="1.8"/>
+        <line x1="75" y1="24" x2="78" y2="24" stroke="${rim}" stroke-width="2"/>
+        <!-- Lens shine -->
+        <line x1="64" y1="28" x2="69" y2="23" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
+        <line x1="80" y1="28" x2="84" y2="23" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
+        <!-- Smug boastful beak smirk -->
+        <path d="M77,31 Q89,29 94,33 Q88,39 76,36 Z" fill="#f97316" stroke="#c2410c" stroke-width="1.2"/>
+        <path d="M78,34 Q85,36 90,32" fill="none" stroke="#7c2d12" stroke-width="1.3" stroke-linecap="round"/>
+        <!-- Cheek blush -->
+        <ellipse cx="67" cy="34" rx="3.2" ry="1.8" fill="#fb7185" opacity="0.45"/>
+        <!-- Sparkles -->
+        <path d="M88,10 L90,14 L94,16 L90,18 L88,22 L86,18 L82,16 L86,14 Z" fill="${isGolden ? '#fbbf24' : '#38bdf8'}"/>
+        ${isGolden ? `<path d="M58,12 L63,6 L68,11 L73,5 L77,12 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.1"/>` : ''}
+      `;
+    } else if (mood === 'glare') {
+      faceHtml = `
+        <circle cx="71" cy="26" r="2.6" fill="#0f172a"/>
+        <line x1="65" y1="20" x2="76" y2="24" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Open honking beak -->
+        <path d="M77,29 L94,26 L88,33 L77,33 Z" fill="#f97316" stroke="#c2410c" stroke-width="1.2"/>
+        <path d="M77,34 L91,38 L83,39 L76,36 Z" fill="#ea580c" stroke="#c2410c" stroke-width="1.2"/>
+      `;
+    } else if (mood === 'sad') {
+      faceHtml = `
+        <circle cx="71" cy="27" r="2.2" fill="#0f172a"/>
+        <line x1="66" y1="24" x2="75" y2="21" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M77,32 Q87,32 92,37 Q84,39 76,36 Z" fill="#f97316" stroke="#c2410c" stroke-width="1.2"/>
+        <!-- Sweat drop -->
+        <path d="M58,20 Q61,25 58,27 Q55,25 58,20 Z" fill="#38bdf8" opacity="0.85"/>
+      `;
+    } else if (mood === 'ready') {
+      faceHtml = `
+        <circle cx="72" cy="26" r="2.6" fill="#0f172a"/>
+        <circle cx="73" cy="25" r="0.9" fill="#ffffff"/>
+        <line x1="67" y1="21" x2="76" y2="23" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M77,30 Q89,29 94,33 Q87,37 76,35 Z" fill="#f97316" stroke="#c2410c" stroke-width="1.2"/>
+      `;
+    } else {
+      faceHtml = `
+        <circle cx="71" cy="26" r="2.5" fill="#0f172a"/>
+        <circle cx="72" cy="25" r="0.9" fill="#ffffff"/>
+        <path d="M77,30 Q89,30 93,34 Q86,38 76,35 Z" fill="#f97316" stroke="#c2410c" stroke-width="1.2"/>
+      `;
+    }
+
+    return `
+      <svg viewBox="0 0 100 84" width="80" height="68" aria-hidden="true">
+        <g ${flip}>
+          <!-- Pond ripple under goose -->
+          <ellipse cx="46" cy="76" rx="30" ry="5" fill="rgba(56,189,248,0.22)"/>
+          <!-- Feet -->
+          <path d="M38,68 L36,75 M36,75 L31,77 M36,75 L41,77" stroke="#ea580c" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M52,68 L54,75 M54,75 L50,77 M54,75 L59,77" stroke="#ea580c" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- Tail + Plump Body + Curved Neck + Head -->
+          <path d="M16,50 Q10,44 17,43 Q24,43 30,47 Q44,44 55,48 Q60,36 58,25 Q57,14 69,14 Q80,14 81,25 Q82,35 72,39 Q71,52 67,60 Q61,70 43,70 Q24,70 16,50 Z"
+                fill="${bodyFill}" stroke="${strokeCol}" stroke-width="1.8" stroke-linejoin="round"/>
+          <!-- Wing -->
+          <path d="M27,52 Q43,47 56,56 Q46,65 30,61 Z" fill="${wingFill}" stroke="${strokeCol}" stroke-width="1.3"/>
+          ${isWin ? `<path d="M24,49 Q34,42 48,47" fill="none" stroke="${isGolden ? '#f59e0b' : '#94a3b8'}" stroke-width="1.4" stroke-linecap="round"/>` : ''}
+          ${faceHtml}
+        </g>
+      </svg>
+    `;
+  }
+
   function initGoofspiel() {
     gState = {
       prizes: shuffle([1,2,3,4,5,6,7,8,9]),
@@ -2421,9 +2718,13 @@
       p1Score: 0,
       p2Score: 0,
       p1Bid: null,
+      p2Bid: null,
       draftBid: null,
       phase: 'p1', // 'p1', 'p2', 'reveal', 'over'
+      lastWinner: null, // 'p1' | 'p2' | 'tie'
+      lastUpset: false,
       lastResult: '',
+      lastQuip: '',
       log: []
     };
   }
@@ -2432,6 +2733,39 @@
     const prize = s.prizes[s.round];
     const nextPrize = s.round + 1 < 9 ? s.prizes[s.round + 1] : null;
     const pot = (prize || 0) + s.carry;
+
+    // Determine moods for the two facing geese
+    let p1Mood = 'idle', p2Mood = 'idle';
+    let p1WrapCls = '', p2WrapCls = '';
+    if (s.phase === 'p1') {
+      p1Mood = s.draftBid !== null ? 'ready' : 'idle';
+      if (s.draftBid !== null) p1WrapCls = 'lean-in';
+    } else if (s.phase === 'p2') {
+      p1Mood = 'ready'; p1WrapCls = 'lean-in';
+      p2Mood = s.draftBid !== null ? 'ready' : 'idle';
+      if (s.draftBid !== null) p2WrapCls = 'lean-in';
+    } else if (s.phase === 'reveal') {
+      if (s.lastWinner === 'tie') {
+        p1Mood = 'glare'; p2Mood = 'glare';
+      } else if (s.lastWinner === 'p1') {
+        p1Mood = s.lastUpset ? 'golden' : 'smug'; p1WrapCls = 'winner';
+        p2Mood = 'sad';
+      } else if (s.lastWinner === 'p2') {
+        p2Mood = s.lastUpset ? 'golden' : 'smug'; p2WrapCls = 'winner';
+        p1Mood = 'sad';
+      }
+    } else if (s.phase === 'over') {
+      if (s.p1Score > s.p2Score) {
+        p1Mood = 'golden'; p1WrapCls = 'winner'; p2Mood = 'sad';
+      } else if (s.p2Score > s.p1Score) {
+        p2Mood = 'golden'; p2WrapCls = 'winner'; p1Mood = 'sad';
+      } else {
+        p1Mood = 'glare'; p2Mood = 'glare';
+      }
+    }
+
+    const p1BidText = s.phase === 'reveal' ? `${s.p1Bid}🪶` : (s.phase === 'p2' ? '🔒' : (s.phase === 'p1' && s.draftBid !== null ? '🪶…' : `${s.p1Score}🍞`));
+    const p2BidText = s.phase === 'reveal' ? `${s.p2Bid}🪶` : (s.phase === 'p2' && s.draftBid !== null ? '🪶…' : `${s.p2Score}🍞`);
 
     const featherCard = (n, hand) => {
       const used = !hand.includes(n);
@@ -2452,6 +2786,14 @@
           ? `🪿 ${t(`거래 공개! (${s.draftBid}🪶)`, `Reveal Deal! (${s.draftBid}🪶)`)}`
           : `🪶 ${t('깃털을 먼저 선택하세요', 'Select a Feather First')}`);
 
+    const quipDefault = s.phase === 'over'
+      ? (s.p1Score === s.p2Score
+          ? t('“둘 다 양보 없는 연못 대치!”', '“Stalemate at the pond — not a single honk yielded!”')
+          : t(`“선글라스 장착 완료! 연못의 지배자는 ${s.p1Score > s.p2Score ? appState.p1Name : appState.p2Name}!”`,
+              `“Shades on! ${s.p1Score > s.p2Score ? appState.p1Name : appState.p2Name} rules the pond!”`))
+      : (s.phase === 'reveal' && s.lastQuip ? s.lastQuip
+          : (s.carry > 0 ? t(`“연못 쟁여둠 ${s.carry}🍞까지 걸렸다! 놓칠 수 없지!”`, `“${s.carry}🍞 in the Pond Stash! Time to honk big!”`) : ''));
+
     el.innerHTML = `
       <div class="panel">
         <div class="stat-row" style="margin-bottom:8px;">
@@ -2460,19 +2802,39 @@
           <span>🪿 ${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Score}🍞</strong></span>
         </div>
 
+        <div class="goose-arena">
+          <div class="goose-side left">
+            <div class="goose-svg-wrap ${p1WrapCls}">${renderGooseSvg('left', p1Mood)}</div>
+            <div class="goose-name" style="color:var(--accent)">${esc(appState.p1Name)}</div>
+            <div class="goose-bid-pill">${p1BidText}</div>
+          </div>
+          <div class="goose-pond-center">
+            ${s.phase === 'over' ? `
+              <div style="font-size:1.3rem;">🏆</div>
+              <div style="font-size:.78rem;font-weight:800;color:#fde68a;">${s.p1Score} : ${s.p2Score}</div>
+            ` : `
+              <div style="font-size:.7rem;color:var(--text-muted);font-weight:700;">🍞 ${t('빵부스러기','Crumbs')}</div>
+              <div class="goose-pot-num">${pot}</div>
+              ${s.carry > 0 ? `<div class="goose-stash-tag">🌊 ${t('연못 쟁여둠','Pond Stash')} +${s.carry}</div>` : `<div style="font-size:.72rem;color:var(--text-muted);">${nextPrize !== null ? `${t('다음','Next')}: ${nextPrize}🍞` : t('마지막!','Final!')}</div>`}
+            `}
+          </div>
+          <div class="goose-side right">
+            <div class="goose-svg-wrap ${p2WrapCls}">${renderGooseSvg('right', p2Mood)}</div>
+            <div class="goose-name" style="color:var(--green)">${esc(appState.p2Name)}</div>
+            <div class="goose-bid-pill">${p2BidText}</div>
+          </div>
+        </div>
+        ${quipDefault ? `<div class="goose-quip">${esc(quipDefault)}</div>` : ''}
+
         ${s.phase === 'over' ? `
           <div class="banner banner-win" style="margin-bottom:10px;">
             🏆 ${s.p1Score > s.p2Score ? esc(appState.p1Name) + t(' 승리!',' Wins!') : s.p2Score > s.p1Score ? esc(appState.p2Name) + t(' 승리!',' Wins!') : t('무승부!','Tie Game!')} (${s.p1Score}🍞 : ${s.p2Score}🍞)
-            ${s.carry > 0 ? `<div style="font-size:.78rem;margin-top:4px;opacity:.85;">(${s.carry}🍞 ${t('마지막 동점 미배정','unclaimed from final tie')})</div>` : ''}
+            ${s.carry > 0 ? `<div style="font-size:.78rem;margin-top:4px;opacity:.85;">(${s.carry}🍞 ${t('마지막 연못 쟁여둠 미배정','unclaimed in final Pond Stash')})</div>` : ''}
           </div>
           <button class="btn btn-primary btn-block" id="gsRestart">${t('새 게임', 'Play Again')}</button>
         ` : `
-          <div class="banner banner-info" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-            <span>🍞 ${t('이번 빵부스러기', 'Breadcrumbs Pot')}: <strong style="font-size:1.3rem;">${pot}</strong>${s.carry > 0 ? ` <span style="font-size:.78rem;">(${prize}+${t('이월','carry')} ${s.carry})</span>` : ''}</span>
-            <span style="font-size:.82rem;opacity:.9;">${nextPrize !== null ? `👀 ${t('다음 예정','Next')}: <strong>${nextPrize}🍞</strong>` : `🔥 ${t('마지막 거래!','Final Deal!')}`}</span>
-          </div>
-          <div style="font-size:.76rem;color:var(--text-muted);text-align:center;margin-bottom:10px;">
-            🪶 ${t('규칙: 큰 깃털이 승리 · 단, 1(황금 깃털)은 9를 이깁니다!','Rule: Higher Feathers win · Exception: 1 (Golden Feather) beats 9!')}
+          <div style="font-size:.75rem;color:var(--text-muted);text-align:center;margin-bottom:10px;">
+            🪶 ${t('큰 깃털이 승리 · 단, 1(황금 깃털)은 9를 이김!','Higher Feathers win · Exception: 1 (Golden Feather) beats 9!')}${s.carry > 0 && nextPrize !== null ? ` · 👀 ${t('다음','Next')}: ${nextPrize}🍞` : ''}
           </div>
 
           ${s.phase === 'p1' ? `
@@ -2496,27 +2858,21 @@
             <div class="feather-grid">
               ${[1,2,3,4,5,6,7,8,9].map(n => featherCard(n, s.p2Hand)).join('')}
             </div>
-            <button class="btn btn-green btn-block" id="gsConfirm" ${s.draftBid === null ? 'disabled' : ''}>${confirmLabel}</button>
+            <button class="btn btn-primary btn-block" id="gsConfirm" ${s.draftBid === null ? 'disabled' : ''}>${confirmLabel}</button>
           ` : `
             <div class="banner banner-win" style="margin-bottom:10px;">${s.lastResult}</div>
-            <button class="btn btn-primary btn-block" id="gsNext">${s.round >= 8 ? t('최종 결과 보기', 'See Final Result') : t('다음 거래', 'Next Deal')} →</button>
+            <button class="btn btn-primary btn-block" id="gsNext">${s.round < 8 ? t('다음 거래로 →', 'Next Deal →') : t('최종 결과 보기', 'See Final Result')}</button>
           `}
         `}
+
+        ${s.log.length ? `<div class="log-list">${s.log.slice(-4).reverse().map(x => `<div class="log-item">${x}</div>`).join('')}</div>` : ''}
       </div>
-      ${s.log.length > 0 ? `
-        <div class="panel">
-          <div class="panel-title"><span>${t('거래 기록', 'Deal Log')}</span></div>
-          <div class="log-list">
-            ${s.log.slice().reverse().map(x => `<div class="log-item"><span>${x}</span></div>`).join('')}
-          </div>
-        </div>
-      ` : ''}
     `;
 
     const spPot = el.querySelector('#gsSpeakPot');
     if (spPot) spPot.onclick = () => {
-      const nxtKo = nextPrize !== null ? `다음 예고는 ${nextPrize}점입니다.` : '마지막 거래입니다.';
-      const nxtEn = nextPrize !== null ? `Next on deck is ${nextPrize}.` : 'This is the final deal.';
+      const nxtKo = nextPrize !== null ? `다음 예정은 ${nextPrize}점.` : `마지막 거래입니다.`;
+      const nxtEn = nextPrize !== null ? `Next prize is ${nextPrize}.` : `Final deal.`;
       speak(`이번 빵부스러기는 ${pot}점. ${nxtKo} ${appState.p2Name} 남은 깃털: ${s.p2Hand.join(', ')}.`, `Breadcrumbs pot is ${pot}. ${nxtEn} ${appState.p2Name} feathers left: ${s.p2Hand.join(', ')}.`, true);
     };
     const spP2 = el.querySelector('#gsSpeakP2Hand');
@@ -2536,6 +2892,7 @@
       if (s.draftBid === null) return;
       if (s.phase === 'p1') {
         s.p1Bid = s.draftBid;
+        s.p2Bid = null;
         s.draftBid = null;
         s.phase = 'p2';
         sfx('lock');
@@ -2543,37 +2900,61 @@
         renderGameView();
       } else if (s.phase === 'p2') {
         const p2Bid = s.draftBid;
+        s.p2Bid = p2Bid;
         s.draftBid = null;
         s.p1Hand = s.p1Hand.filter(x => x !== s.p1Bid);
         s.p2Hand = s.p2Hand.filter(x => x !== p2Bid);
+        const tieQuips = [
+          [t('“꽥! 똑같은 깃털?! 빵은 연못 쟁여둠으로!”', '“HONK! Same feather?! Straight to the Pond Stash!”')],
+          [t('“눈싸움 시작… 다음 판 빵이 더 커졌다!”', '“Staredown! Next pot just got juicier!”')]
+        ];
+        const winQuips = [
+          (w) => t(`“선글라스 장착! ${w} 거위가 빵을 싹쓸이했다!”`, `“Shades on! ${w}’s goose struts off with the crumbs!”`),
+          (w) => t(`“꽤액~ ${w}: 이 정도쯤이야 식은 빵 먹기지!”`, `“HONK~ ${w}: Too easy, deal with it!”`),
+          (w) => t(`“우쭐우쭐! ${w} 거위가 깃털을 뽐냅니다!”`, `“Smug waddle! ${w}’s goose is flexing!”`)
+        ];
+        const upsetQuips = [
+          (w) => t(`“황금 깃털 대역전! ${w} 거위: 9가 뭐죠? 😎✨”`, `“GOLDEN FEATHER UPSET! ${w}’s goose: 9 who? 😎✨”`)
+        ];
+        let isGoldenUpset = false;
         if (s.p1Bid === p2Bid) {
           s.carry = pot;
-          s.lastResult = `🪿 ${t('동점!','Tie!')} (${s.p1Bid}🪶 vs ${p2Bid}🪶) → ${pot}🍞 ${t('이월','carries over')}`;
-          speak(`둘 다 ${s.p1Bid}깃털! 동점으로 ${pot}점이 이월됩니다.`, `Both bid ${s.p1Bid} feathers! ${pot} breadcrumbs carry over.`);
+          s.lastWinner = 'tie';
+          s.lastUpset = false;
+          s.lastQuip = tieQuips[randInt(0, tieQuips.length - 1)][0];
+          s.lastResult = `🪿 ${t('동점!','Tie!')} (${s.p1Bid}🪶 vs ${p2Bid}🪶) → ${pot}🍞 ${t('연못 쟁여둠으로 이월','to Pond Stash')}`;
+          speak(`둘 다 ${s.p1Bid}깃털! 동점으로 ${pot}점이 연못 쟁여둠으로 이월됩니다.`, `Both bid ${s.p1Bid} feathers! ${pot} breadcrumbs go to the Pond Stash.`);
         } else {
           const p1GoldenUpset = s.p1Bid === 1 && p2Bid === 9;
           const p2GoldenUpset = p2Bid === 1 && s.p1Bid === 9;
+          isGoldenUpset = p1GoldenUpset || p2GoldenUpset;
           const p1Wins = p1GoldenUpset || (!p2GoldenUpset && s.p1Bid > p2Bid);
           if (p1Wins) {
             s.p1Score += pot;
             s.carry = 0;
+            s.lastWinner = 'p1';
+            s.lastUpset = p1GoldenUpset;
+            s.lastQuip = p1GoldenUpset ? upsetQuips[0](appState.p1Name) : winQuips[randInt(0, winQuips.length - 1)](appState.p1Name);
             s.lastResult = p1GoldenUpset
               ? `✨ ${esc(appState.p1Name)} (1🪶) ${t('황금 깃털 역전!','Golden Feather upsets')} ${esc(appState.p2Name)} (9🪶) → +${pot}🍞`
-              : `${esc(appState.p1Name)} (${s.p1Bid}🪶) > ${esc(appState.p2Name)} (${p2Bid}🪶) → +${pot}🍞`;
+              : `😎 ${esc(appState.p1Name)} (${s.p1Bid}🪶) > ${esc(appState.p2Name)} (${p2Bid}🪶) → +${pot}🍞`;
             speak(p1GoldenUpset ? `황금 깃털 역전! ${appState.p1Name} ${pot}점 획득!` : `${appState.p1Name} ${s.p1Bid}, ${appState.p2Name} ${p2Bid}. ${appState.p1Name} ${pot}점 획득!`,
                   p1GoldenUpset ? `Golden Feather upset! ${appState.p1Name} wins ${pot} breadcrumbs!` : `${appState.p1Name} ${s.p1Bid} beats ${p2Bid} for ${pot} breadcrumbs.`);
           } else {
             s.p2Score += pot;
             s.carry = 0;
+            s.lastWinner = 'p2';
+            s.lastUpset = p2GoldenUpset;
+            s.lastQuip = p2GoldenUpset ? upsetQuips[0](appState.p2Name) : winQuips[randInt(0, winQuips.length - 1)](appState.p2Name);
             s.lastResult = p2GoldenUpset
               ? `✨ ${esc(appState.p2Name)} (1🪶) ${t('황금 깃털 역전!','Golden Feather upsets')} ${esc(appState.p1Name)} (9🪶) → +${pot}🍞`
-              : `${esc(appState.p2Name)} (${p2Bid}🪶) > ${esc(appState.p1Name)} (${s.p1Bid}🪶) → +${pot}🍞`;
+              : `😎 ${esc(appState.p2Name)} (${p2Bid}🪶) > ${esc(appState.p1Name)} (${s.p1Bid}🪶) → +${pot}🍞`;
             speak(p2GoldenUpset ? `황금 깃털 역전! ${appState.p2Name} ${pot}점 획득!` : `${appState.p1Name} ${s.p1Bid}, ${appState.p2Name} ${p2Bid}. ${appState.p2Name} ${pot}점 획득!`,
                   p2GoldenUpset ? `Golden Feather upset! ${appState.p2Name} wins ${pot} breadcrumbs!` : `${appState.p2Name} ${p2Bid} beats ${s.p1Bid} for ${pot} breadcrumbs.`);
           }
         }
         s.log.push(`D${s.round+1} (${pot}🍞): ${s.lastResult}`);
-        sfx(s.p1Bid === p2Bid ? 'tap' : 'lock');
+        sfx(isGoldenUpset ? 'honk' : (s.p1Bid === p2Bid ? 'tap' : 'lock'));
         s.phase = 'reveal';
         renderGameView();
       }
@@ -2581,16 +2962,20 @@
 
     const next = el.querySelector('#gsNext');
     if (next) next.onclick = () => {
-      sfx('tap');
       s.round += 1;
       if (s.round >= 9) {
         s.phase = 'over';
-        if (s.p1Score > s.p2Score) addWin('p1');
-        else if (s.p2Score > s.p1Score) addWin('p2');
+        if (s.p1Score > s.p2Score) { addWin('p1'); sfx('honk'); }
+        else if (s.p2Score > s.p1Score) { addWin('p2'); sfx('honk'); }
+        else { sfx('tap'); }
       } else {
+        sfx('tap');
         s.phase = 'p1';
         s.p1Bid = null;
+        s.p2Bid = null;
         s.draftBid = null;
+        s.lastWinner = null;
+        s.lastUpset = false;
       }
       renderGameView();
     };
@@ -5159,6 +5544,457 @@
   }
 
   // ==================== DETAILED RULES & ROUTING ====================
+
+  // ---------- 18. TRIVIA DUEL (OFFLINE 160 + ONLINE OPENTDB & GEMINI) ----------
+  const TRIVIA_SEEN_KEY = 'jw2_trivia_seen_v1';
+  const TRIVIA_HIST_KEY = 'jw2_trivia_history_v1';
+  const TRIVIA_CATS = [
+    { id: 'all', ko: '전체 (160)', en: 'All (160)', otdb: '' },
+    { id: 'sci', ko: '과학·자연', en: 'Science & Nature', otdb: '17' },
+    { id: 'geo', ko: '지리·세계', en: 'Geography', otdb: '22' },
+    { id: 'hist', ko: '역사', en: 'History', otdb: '23' },
+    { id: 'cult', ko: '문화·예술', en: 'Culture & Arts', otdb: '25' },
+    { id: 'life', ko: '음식·일상', en: 'Food & Everyday', otdb: '9' },
+    { id: 'game', ko: '스포츠·게임·테크', en: 'Sports, Games & Tech', otdb: '21' }
+  ];
+  const TRIVIA_BANK = [[1, "sci", "Which planet in our solar system has the most moons?", "태양계에서 위성이 가장 많은 행성은?", ["Jupiter", "Saturn", "Uranus", "Neptune"], ["목성", "토성", "천왕성", "해왕성"], 1], [2, "sci", "What is the chemical symbol for gold?", "금(Gold)의 원소 기호는?", ["Gd", "Ag", "Au", "Go"], ["Gd", "Ag", "Au", "Go"], 2], [3, "sci", "How many hearts does an octopus have?", "문어는 심장이 몇 개일까?", ["1", "2", "3", "4"], ["1개", "2개", "3개", "4개"], 2], [4, "sci", "What gas makes up about 78% of Earth’s atmosphere?", "지구 대기의 약 78%를 차지하는 기체는?", ["Oxygen", "Nitrogen", "Carbon Dioxide", "Argon"], ["산소", "질소", "이산화탄소", "아르곤"], 1], [5, "sci", "What is the hardest naturally occurring mineral on Earth?", "지구에서 자연적으로 존재하는 가장 단단한 광물은?", ["Quartz", "Topaz", "Corundum", "Diamond"], ["석영", "토파즈", "강옥", "다이아몬드"], 3], [6, "sci", "Approximately how long does sunlight take to reach Earth?", "태양빛이 지구에 도달하는 데 걸리는 시간은 약 얼마일까?", ["8 seconds", "8 minutes", "80 minutes", "8 hours"], ["8초", "8분", "80분", "8시간"], 1], [7, "sci", "Which blood type is known as the universal red-cell donor?", "적혈구 수혈에서 만능 공혈자(누구에게나 줄 수 있는) 혈액형은?", ["AB+", "O+", "O-", "A-"], ["AB+", "O+", "O-", "A-"], 2], [8, "sci", "What is the only metal that is liquid at standard room temperature?", "상온(실온)에서 액체 상태로 존재하는 유일한 금속은?", ["Gallium", "Mercury", "Lead", "Sodium"], ["갈륨", "수은", "납", "나트륨"], 1], [9, "sci", "Which organ in the human body produces insulin?", "인체에서 인슐린을 분비하는 장기는?", ["Liver", "Kidney", "Pancreas", "Spleen"], ["간", "신장", "췌장(이자)", "비장"], 2], [10, "sci", "What is the boiling point of water at standard sea-level pressure in Celsius?", "표준 해수면 기압에서 물의 끓는점은 섭씨 몇 도인가?", ["90°C", "98°C", "100°C", "110°C"], ["90°C", "98°C", "100°C", "110°C"], 2], [11, "sci", "Which planet rotates on its side at an axial tilt of about 98 degrees?", "자전축이 약 98도 기울어져 옆으로 누워 자전하는 행성은?", ["Venus", "Mars", "Uranus", "Neptune"], ["금성", "화성", "천왕성", "해왕성"], 2], [12, "sci", "What part of the cell is known as its powerhouse because it generates ATP?", "ATP를 생성해 세포의 발전소로 불리는 세포 소기관은?", ["Nucleus", "Ribosome", "Mitochondrion", "Golgi apparatus"], ["핵", "리보솜", "미토콘드리아", "골지체"], 2], [13, "sci", "Sound travels fastest through which medium?", "소리는 다음 중 어떤 매질에서 가장 빠르게 전달될까?", ["Vacuum", "Air", "Water", "Steel"], ["진공", "공기", "물", "강철"], 3], [14, "sci", "Which vitamin is primarily produced when human skin is exposed to sunlight?", "피부가 햇빛을 받을 때 주로 합성되는 비타민은?", ["Vitamin A", "Vitamin B12", "Vitamin C", "Vitamin D"], ["비타민 A", "비타민 B12", "비타민 C", "비타민 D"], 3], [15, "sci", "What is the largest bone in the human body?", "인체에서 가장 길고 큰 뼈는?", ["Tibia", "Femur", "Humerus", "Pelvis"], ["정강이뼈", "대퇴골(허벅지뼈)", "상완골(위팔뼈)", "골반뼈"], 1], [16, "sci", "Which element has the atomic number 1?", "원자번호 1번인 원소는?", ["Helium", "Hydrogen", "Lithium", "Carbon"], ["헬륨", "수소", "리튬", "탄소"], 1], [17, "sci", "What scale is used to measure the acidity or alkalinity of a solution?", "용액의 산성도와 염기성도를 나타내는 척도는?", ["Richter scale", "Mohs scale", "pH scale", "Kelvin scale"], ["리히터 척도", "모스 굳기계", "pH 척도", "켈빈 척도"], 2], [18, "sci", "Which mammal is capable of true sustained flight?", "활강이 아니라 실제로 날갯짓으로 비행할 수 있는 포유류는?", ["Flying squirrel", "Sugar glider", "Bat", "Colugo"], ["하늘다람쥐", "슈가글라이더", "박쥐", "날원숭이"], 2], [19, "sci", "What is the SI unit of electrical resistance?", "전기 저항의 국제 표준(SI) 단위는?", ["Volt", "Ampere", "Watt", "Ohm"], ["볼트(V)", "암페어(A)", "와트(W)", "옴(Ω)"], 3], [20, "sci", "Which gas do plants primarily absorb from the air for photosynthesis?", "식물이 광합성을 할 때 공기 중에서 주로 흡수하는 기체는?", ["Oxygen", "Nitrogen", "Carbon dioxide", "Methane"], ["산소", "질소", "이산화탄소", "메테인"], 2], [21, "sci", "What phenomenon causes the sky to appear blue during the day?", "낮에 하늘이 파랗게 보이는 물리 현상은?", ["Doppler effect", "Rayleigh scattering", "Photoelectric effect", "Refraction"], ["도플러 효과", "레일리 산란", "광전 효과", "전반사"], 1], [22, "sci", "How many pairs of chromosomes do humans normally have?", "사람의 체세포에는 정상적으로 몇 쌍의 염색체가 있을까?", ["21 pairs", "22 pairs", "23 pairs", "24 pairs"], ["21쌍", "22쌍", "23쌍", "24쌍"], 2], [23, "sci", "What is the hottest planet in our solar system?", "태양계에서 표면 온도가 가장 뜨거운 행성은?", ["Mercury", "Venus", "Mars", "Jupiter"], ["수성", "금성", "화성", "목성"], 1], [24, "sci", "Which scientist formulated the three laws of motion?", "운동의 세 가지 법칙을 정립한 과학자는?", ["Albert Einstein", "Galileo Galilei", "Isaac Newton", "Nikola Tesla"], ["알베르트 아인슈타인", "갈릴레오 갈릴레이", "아이작 뉴턴", "니콜라 테슬라"], 2], [25, "sci", "What is the study of fungi called?", "균류(버섯·곰팡이 등)를 연구하는 학문은?", ["Botany", "Mycology", "Entomology", "Virology"], ["식물학", "균학(진균학)", "곤충학", "바이러스학"], 1], [26, "sci", "Which part of the human brain is mainly responsible for balance and coordination?", "인간의 뇌에서 균형과 운동 협응을 주로 담당하는 부위는?", ["Cerebellum", "Hippocampus", "Amygdala", "Thalamus"], ["소뇌", "해마", "편도체", "시상"], 0], [27, "sci", "What is the fastest land animal in the world?", "지구상에서 가장 빠른 육상 동물은?", ["Pronghorn", "Cheetah", "Greyhound", "Ostrich"], ["가지뿔영양", "치타", "그레이하운드", "타조"], 1], [28, "sci", "Absolute zero is equal to approximately what temperature in Celsius?", "절대영도(0 K)는 섭씨 약 몇 도에 해당하는가?", ["-173.15°C", "-273.15°C", "-373.15°C", "-459.67°C"], ["-173.15°C", "-273.15°C", "-373.15°C", "-459.67°C"], 1], [29, "geo", "What is the capital city of Australia?", "호주의 수도는?", ["Sydney", "Melbourne", "Canberra", "Brisbane"], ["시드니", "멜버른", "캔버라", "브리즈번"], 2], [30, "geo", "Which country has the longest coastline in the world?", "세계에서 해안선이 가장 긴 나라는?", ["Russia", "Indonesia", "Canada", "Australia"], ["러시아", "인도네시아", "캐나다", "호주"], 2], [31, "geo", "What is the smallest independent country in the world by land area?", "면적 기준으로 세계에서 가장 작은 독립국은?", ["Monaco", "San Marino", "Vatican City", "Liechtenstein"], ["모나코", "산마리노", "바티칸 시국", "리히텐슈타인"], 2], [32, "geo", "Which desert is the largest hot desert in the world?", "세계에서 가장 넓은 열대(고온) 사막은?", ["Gobi", "Arabian", "Sahara", "Kalahari"], ["고비 사막", "아라비아 사막", "사하라 사막", "칼라하리 사막"], 2], [33, "geo", "Through which city does the Prime Meridian (0° longitude) pass?", "본초자오선(경도 0도)이 지나는 도시는?", ["Paris", "London (Greenwich)", "Madrid", "Reykjavik"], ["파리", "런던(그리니치)", "마드리드", "레이캬비크"], 1], [34, "geo", "Which river flows through Cairo?", "이집트 카이로를 관통해 흐르는 강은?", ["Tigris", "Euphrates", "Nile", "Congo"], ["티그리스강", "유프라테스강", "나일강", "콩고강"], 2], [35, "geo", "Mount Kilimanjaro is located in which country?", "킬리만자로 산은 어느 나라에 위치해 있을까?", ["Kenya", "Tanzania", "Ethiopia", "Uganda"], ["케냐", "탄자니아", "에티오피아", "우간다"], 1], [36, "geo", "What is the capital of Canada?", "캐나다의 수도는?", ["Toronto", "Vancouver", "Montreal", "Ottawa"], ["토론토", "밴쿠버", "몬트리올", "오타와"], 3], [37, "geo", "Which U.S. state has the largest land area?", "미국에서 면적이 가장 넓은 주는?", ["Texas", "California", "Alaska", "Montana"], ["텍사스", "캘리포니아", "알래스카", "몬태나"], 2], [38, "geo", "Which mountain range separates Europe and Asia?", "유럽과 아시아를 나누는 대표적인 산맥은?", ["Alps", "Ural Mountains", "Andes", "Carpathians"], ["알프스 산맥", "우랄 산맥", "안데스 산맥", "카르파티아 산맥"], 1], [39, "geo", "What is the deepest known point in Earth’s oceans?", "지구 바다에서 알려진 가장 깊은 지점은?", ["Puerto Rico Trench", "Java Trench", "Mariana Trench (Challenger Deep)", "Tonga Trench"], ["푸에르토리코 해구", "자바 해구", "마리아나 해구(챌린저 해연)", "통가 해구"], 2], [40, "geo", "Which country is known as the Land of Fire and Ice?", "“불과 얼음의 나라”로 불리는 나라는?", ["Norway", "Iceland", "New Zealand", "Chile"], ["노르웨이", "아이슬란드", "뉴질랜드", "칠레"], 1], [41, "geo", "What is the capital of Turkey (Türkiye)?", "튀르키예(터키)의 수도는?", ["Istanbul", "Ankara", "Izmir", "Antalya"], ["이스탄불", "앙카라", "이즈미르", "안탈리아"], 1], [42, "geo", "Which continent has the most sovereign countries?", "주권 국가(독립국) 수가 가장 많은 대륙은?", ["Asia", "Europe", "Africa", "South America"], ["아시아", "유럽", "아프리카", "남아메리카"], 2], [43, "geo", "Lake Baikal, the world’s deepest freshwater lake, is in which country?", "세계에서 가장 깊은 담수호인 바이칼 호수는 어느 나라에 있을까?", ["Mongolia", "Kazakhstan", "Russia", "Canada"], ["몽골", "카자흐스탄", "러시아", "캐나다"], 2], [44, "geo", "Which strait separates Spain and Morocco?", "스페인과 모로코 사이에 있는 해협은?", ["Strait of Hormuz", "Strait of Malacca", "Strait of Gibraltar", "Bosphorus Strait"], ["호르무즈 해협", "말라카 해협", "지브롤터 해협", "보스포루스 해협"], 2], [45, "geo", "What is the official language of Brazil?", "브라질의 공용어는?", ["Spanish", "Portuguese", "French", "Italian"], ["스페인어", "포르투갈어", "프랑스어", "이탈리아어"], 1], [46, "geo", "Which U.S. national park is home to Old Faithful geyser?", "올드 페이스풀(Old Faithful) 간헐천이 있는 미국 국립공원은?", ["Yosemite", "Grand Canyon", "Yellowstone", "Zion"], ["요세미티", "그랜드 캐니언", "옐로스톤", "자이언"], 2], [47, "geo", "What is the highest mountain in South Korea?", "대한민국에서 가장 높은 산은?", ["Seoraksan", "Jirisan", "Hallasan", "Bukhansan"], ["설악산", "지리산", "한라산", "북한산"], 2], [48, "geo", "Which city spans two continents, Europe and Asia?", "유럽과 아시아 두 대륙에 걸쳐 있는 도시는?", ["Athens", "Istanbul", "Cairo", "Baku"], ["아테네", "이스탄불", "카이로", "바쿠"], 1], [49, "geo", "What is the capital of Switzerland?", "스위스의 사실상 수도(연방 도시)는?", ["Zurich", "Geneva", "Bern", "Basel"], ["취리히", "제네바", "베른", "바젤"], 2], [50, "geo", "Which ocean is the largest and deepest on Earth?", "지구에서 가장 넓고 깊은 대양은?", ["Atlantic Ocean", "Indian Ocean", "Pacific Ocean", "Southern Ocean"], ["대서양", "인도양", "태평양", "남극해"], 2], [51, "geo", "Machu Picchu is located in which South American country?", "마추픽추는 남아메리카 어느 나라에 있을까?", ["Bolivia", "Peru", "Ecuador", "Chile"], ["볼리비아", "페루", "에콰도르", "칠레"], 1], [52, "geo", "Which island nation lies directly southeast of India?", "인도의 바로 남동쪽에 위치한 섬나라는?", ["Maldives", "Sri Lanka", "Madagascar", "Mauritius"], ["몰디브", "스리랑카", "마다가스카르", "모리셔스"], 1], [53, "geo", "What is the longest river in South America?", "남아메리카에서 가장 긴 강은?", ["Orinoco", "Paraná", "Amazon", "São Francisco"], ["오리노코강", "파라나강", "아마존강", "상프란시스쿠강"], 2], [54, "geo", "Which country is completely landlocked inside South Africa?", "남아프리카공화국 영토 안에 완전히 둘러싸인 내륙국은?", ["Eswatini", "Lesotho", "Botswana", "Namibia"], ["에스와티니", "레소토", "보츠와나", "나미비아"], 1], [55, "geo", "What is the capital of New Zealand?", "뉴질랜드의 수도는?", ["Auckland", "Christchurch", "Wellington", "Queenstown"], ["오클랜드", "크라이스트처치", "웰링턴", "퀸스타운"], 2], [56, "geo", "Which European country is shaped like a boot?", "장화 모양의 반도로 유명한 유럽 국가는?", ["Greece", "Spain", "Italy", "Portugal"], ["그리스", "스페인", "이탈리아", "포르투갈"], 2], [57, "hist", "In what year did humans first land on the Moon?", "인류가 최초로 달에 착륙한 해는?", ["1965", "1969", "1971", "1973"], ["1965년", "1969년", "1971년", "1973년"], 1], [58, "hist", "Who invented the movable-type printing press in Europe around 1440?", "1440년경 유럽에서 금속활자 인쇄기를 발명한 인물은?", ["Leonardo da Vinci", "Johannes Gutenberg", "Galileo Galilei", "Martin Luther"], ["레오나르도 다빈치", "요하네스 구텐베르크", "갈릴레오 갈릴레이", "마르틴 루터"], 1], [59, "hist", "Which Korean king commissioned the creation of Hangul in 1443?", "1443년 훈민정음(한글) 창제를 주도한 조선의 왕은?", ["King Taejo", "King Sejong", "King Yeongjo", "King Jeongjo"], ["태조", "세종대왕", "영조", "정조"], 1], [60, "hist", "In what year did the Berlin Wall fall?", "베를린 장벽이 붕괴된 해는?", ["1985", "1987", "1989", "1991"], ["1985년", "1987년", "1989년", "1991년"], 2], [61, "hist", "Which ancient empire built the Colosseum in Rome?", "로마의 콜로세움을 건설한 고대 제국은?", ["Greek Empire", "Roman Empire", "Byzantine Empire", "Ottoman Empire"], ["그리스 제국", "로마 제국", "비잔티움 제국", "오스만 제국"], 1], [62, "hist", "Who was the first President of the United States?", "미국의 초대 대통령은?", ["Thomas Jefferson", "John Adams", "George Washington", "Benjamin Franklin"], ["토머스 제퍼슨", "존 애덤스", "조지 워싱턴", "벤저민 프랭클린"], 2], [63, "hist", "The Rosetta Stone helped scholars decipher which ancient writing system?", "로제타석은 어느 고대 문자를 해독하는 결정적 열쇠가 되었을까?", ["Cuneiform", "Egyptian hieroglyphs", "Linear B", "Sanskrit"], ["쐐기문자", "이집트 상형문자", "선문자 B", "산스크리트어"], 1], [64, "hist", "Which ship sank on its maiden voyage in April 1912?", "1912년 4월 처녀 항해 중 침몰한 여객선은?", ["Lusitania", "Titanic", "Britannic", "Olympic"], ["루시타니아호", "타이타닉호", "브리태닉호", "올림픽호"], 1], [65, "hist", "Who was the first woman to win a Nobel Prize?", "노벨상을 수상한 최초의 여성은?", ["Rosalind Franklin", "Marie Curie", "Ada Lovelace", "Jane Addams"], ["로절린드 프랭클린", "마리 퀴리", "에이다 러브레이스", "제인 애덤스"], 1], [66, "hist", "Which empire was ruled by Genghis Khan?", "칭기즈 칸이 건국하고 통치한 제국은?", ["Ottoman Empire", "Mongol Empire", "Persian Empire", "Mughal Empire"], ["오스만 제국", "몽골 제국", "페르시아 제국", "무굴 제국"], 1], [67, "hist", "In what year did World War II end?", "제2차 세계대전이 종전된 해는?", ["1943", "1944", "1945", "1946"], ["1943년", "1944년", "1945년", "1946년"], 2], [68, "hist", "Which Korean admiral led the famous victory at the Battle of Myeongnyang in 1597?", "1597년 명량해전을 승리로 이끈 조선의 장군은?", ["Gang Gam-chan", "Yi Sun-sin", "Eulji Mundeok", "Gwon Yul"], ["강감찬", "이순신", "을지문덕", "권율"], 1], [69, "hist", "What ancient trade network connected East Asia with the Mediterranean?", "동아시아와 지중해를 잇던 고대 교역로는?", ["Amber Road", "Spice Route", "Silk Road", "Incense Route"], ["호박의 길", "향신료의 길", "실크로드(비단길)", "향료의 길"], 2], [70, "hist", "Which Renaissance artist painted the ceiling of the Sistine Chapel?", "시스티나 성당의 천장화를 그린 르네상스 예술가는?", ["Raphael", "Donatello", "Michelangelo", "Botticelli"], ["라파엘로", "도나텔로", "미켈란젤로", "보티첼리"], 2], [71, "hist", "In what year did the French Revolution begin?", "프랑스 혁명이 시작된 해는?", ["1776", "1789", "1804", "1815"], ["1776년", "1789년", "1804년", "1815년"], 1], [72, "hist", "Who was the last active ruler of the Ptolemaic Kingdom of Egypt?", "고대 이집트 프톨레마이오스 왕조의 마지막 통치자는?", ["Nefertiti", "Hatshepsut", "Cleopatra VII", "Tutankhamun"], ["네페르티티", "하트셉수트", "클레오파트라 7세", "투탕카멘"], 2], [73, "hist", "Which document was signed by King John of England in 1215?", "1215년 영국 존 왕이 서명한 대헌장은?", ["Bill of Rights", "Magna Carta", "Treaty of Versailles", "Domesday Book"], ["권리장전", "마그나 카르타", "베르사유 조약", "둠즈데이 북"], 1], [74, "hist", "What was the name of the first artificial Earth satellite, launched in 1957?", "1957년 발사된 인류 최초의 인공위성 이름은?", ["Explorer 1", "Vostok 1", "Sputnik 1", "Apollo 1"], ["익스플로러 1호", "보스토크 1호", "스푸트니크 1호", "아폴로 1호"], 2], [75, "hist", "Which ancient city was buried by Mount Vesuvius in 79 AD?", "서기 79년 베수비오 화산 폭발로 매몰된 고대 로마 도시는?", ["Carthage", "Pompeii", "Troy", "Sparta"], ["카르타고", "폼페이", "트로이", "스파르타"], 1], [76, "hist", "Who discovered penicillin in 1928?", "1928년 페니실린을 발견한 과학자는?", ["Louis Pasteur", "Alexander Fleming", "Robert Koch", "Edward Jenner"], ["루이 파스퇴르", "알렉산더 플레밍", "로베르트 코흐", "에드워드 제너"], 1], [77, "hist", "Which dynasty preceded the Joseon Dynasty in Korea?", "조선 왕조 직전에 한반도를 통치했던 왕조는?", ["Silla", "Baekje", "Goryeo", "Goguryeo"], ["신라", "백제", "고려", "고구려"], 2], [78, "hist", "What structure was built across northern China to defend against invasions?", "북방 민족의 침입을 막기 위해 중국 북부에 축조된 거대 성벽은?", ["Terracotta Army", "Forbidden City", "Great Wall of China", "Grand Canal"], ["병마용", "자금성", "만리장성", "대운하"], 2], [79, "hist", "Who wrote the Declaration of Independence’s primary draft in 1776?", "1776년 미국 독립선언서의 초안을 주로 작성한 인물은?", ["George Washington", "Thomas Jefferson", "Alexander Hamilton", "James Madison"], ["조지 워싱턴", "토머스 제퍼슨", "알렉산더 해밀턴", "제임스 매디슨"], 1], [80, "hist", "Which explorer’s expedition completed the first circumnavigation of the Earth (1519–1522)?", "1519~1522년 인류 최초의 세계 일주를 완수한 원정대의 최초 지휘자는?", ["Vasco da Gama", "Christopher Columbus", "Ferdinand Magellan", "James Cook"], ["바스쿠 다 가마", "크리스토퍼 콜럼버스", "페르디난드 마젤란", "제임스 쿡"], 2], [81, "hist", "In what city were the first modern Olympic Games held in 1896?", "1896년 제1회 근대 올림픽이 열린 도시는?", ["Paris", "London", "Athens", "Rome"], ["파리", "런던", "아테네", "로마"], 2], [82, "hist", "Which country gifted the Statue of Liberty to the United States?", "미국에 자유의 여신상을 선물한 나라는?", ["United Kingdom", "France", "Spain", "Netherlands"], ["영국", "프랑스", "스페인", "네덜란드"], 1], [83, "cult", "Who painted “The Starry Night”?", "“별이 빛나는 밤”을 그린 화가는?", ["Claude Monet", "Vincent van Gogh", "Pablo Picasso", "Salvador Dalí"], ["클로드 모네", "빈센트 반 고흐", "파블로 피카소", "살바도르 달리"], 1], [84, "cult", "Which South Korean film won Best Picture at the 92nd Academy Awards?", "제92회 아카데미 시상식에서 작품상을 수상한 한국 영화는?", ["Oldboy", "Minari", "Parasite", "Burning"], ["올드보이", "미나리", "기생충", "버닝"], 2], [85, "cult", "Who wrote the play “Romeo and Juliet”?", "희곡 “로미오와 줄리엣”의 작가는?", ["Charles Dickens", "William Shakespeare", "Christopher Marlowe", "Oscar Wilde"], ["찰스 디킨스", "윌리엄 셰익스피어", "크리스토퍼 말로", "오스카 와일드"], 1], [86, "cult", "How many strings does a standard concert violin have?", "표준 바이올린의 줄(현)은 몇 개인가?", ["3", "4", "5", "6"], ["3개", "4개", "5개", "6개"], 1], [87, "cult", "Which Studio Ghibli film features the character Chihiro?", "주인공 치히로가 등장하는 스튜디오 지브리 애니메이션은?", ["My Neighbor Totoro", "Howl’s Moving Castle", "Spirited Away", "Princess Mononoke"], ["이웃집 토토로", "하울의 움직이는 성", "센과 치히로의 행방불명", "모노노케 히메"], 2], [88, "cult", "Who composed the “Four Seasons” violin concertos?", "바이올린 협주곡 “사계”를 작곡한 인물은?", ["Johann Sebastian Bach", "Wolfgang Amadeus Mozart", "Antonio Vivaldi", "Ludwig van Beethoven"], ["요한 제바스티안 바흐", "볼프강 아마데우스 모차르트", "안토니오 비발디", "루트비히 판 베토벤"], 2], [89, "cult", "In Greek mythology, who is the goddess of wisdom?", "그리스 신화에서 지혜의 여신은?", ["Hera", "Aphrodite", "Athena", "Artemis"], ["헤라", "아프로디테", "아테나", "아르테미스"], 2], [90, "cult", "Which museum in Paris houses the Mona Lisa?", "모나리자가 소장되어 있는 파리의 미술관은?", ["Musée d’Orsay", "Louvre Museum", "Centre Pompidou", "Musée Rodin"], ["오르세 미술관", "루브르 박물관", "퐁피두 센터", "로댕 미술관"], 1], [91, "cult", "Who wrote the novel “1984”?", "소설 “1984”의 작가는?", ["Aldous Huxley", "Ray Bradbury", "George Orwell", "H.G. Wells"], ["올더스 헉슬리", "레이 브래드버리", "조지 오웰", "H.G. 웰스"], 2], [92, "cult", "Which composer wrote the Ninth Symphony (“Ode to Joy”) while profoundly deaf?", "청력을 거의 잃은 상태에서 교향곡 9번 “합창”을 작곡한 인물은?", ["Mozart", "Beethoven", "Chopin", "Tchaikovsky"], ["모차르트", "베토벤", "쇼팽", "차이콥스키"], 1], [93, "cult", "What is the traditional Japanese art of paper folding called?", "일본의 전통 종이접기 예술을 무엇이라 부를까?", ["Ikebana", "Origami", "Calligraphy", "Bonsai"], ["이케바나", "오리가미", "서예", "분재"], 1], [94, "cult", "Which author created the detective Sherlock Holmes?", "탐정 셜록 홈즈를 창조한 작가는?", ["Agatha Christie", "Arthur Conan Doyle", "Edgar Allan Poe", "G.K. Chesterton"], ["애거서 크리스티", "아서 코난 도일", "에드거 앨런 포", "G.K. 체스터턴"], 1], [95, "cult", "In music notation, what does the Italian term “forte” mean?", "음악 기호에서 이탈리아어 “포르테(forte)”의 뜻은?", ["Softly", "Loudly", "Slowly", "Quickly"], ["여리게", "세게(크게)", "느리게", "빠르게"], 1], [96, "cult", "Which band released the iconic album “Abbey Road” in 1969?", "1969년 명반 “애비 로드(Abbey Road)”를 발표한 밴드는?", ["The Rolling Stones", "The Beatles", "Pink Floyd", "Led Zeppelin"], ["롤링 스톤스", "비틀즈", "핑크 플로이드", "레드 제플린"], 1], [97, "cult", "Who sculpted the marble statue of “David” in Florence?", "피렌체의 대리석 조각상 “다비드”를 만든 예술가는?", ["Bernini", "Donatello", "Michelangelo", "Rodin"], ["베르니니", "도나텔로", "미켈란젤로", "로댕"], 2], [98, "cult", "What is the highest-pitched instrument in a standard string quartet?", "표준 현악 4중주에서 가장 높은 음역을 담당하는 악기는?", ["Viola", "Cello", "Violin", "Double bass"], ["비올라", "첼로", "바이올린", "더블베이스"], 2], [99, "cult", "Which novel begins with “Call me Ishmael”?", "“나를 이슈메일이라 부르라”로 시작하는 고전 소설은?", ["Treasure Island", "Moby-Dick", "The Old Man and the Sea", "Robinson Crusoe"], ["보물섬", "모비 딕(백경)", "노인과 바다", "로빈슨 크루소"], 1], [100, "cult", "In cinema, what award is given for excellence at the Cannes Film Festival?", "칸 영화제의 최고 영예상은?", ["Golden Lion", "Golden Bear", "Palme d’Or", "Crystal Globe"], ["황금사자상", "황금곰상", "황금종려상", "크리스탈 글로브"], 2], [101, "cult", "Which artist is famous for painting melting clocks in “The Persistence of Memory”?", "“기억의 지속”에서 녹아내리는 시계를 그린 초현실주의 화가는?", ["René Magritte", "Salvador Dalí", "Joan Miró", "Frida Kahlo"], ["르네 마그리트", "살바도르 달리", "호안 미로", "프리다 칼로"], 1], [102, "cult", "Who wrote “The Little Prince”?", "“어린 왕자”를 쓴 프랑스 작가는?", ["Victor Hugo", "Albert Camus", "Antoine de Saint-Exupéry", "Jules Verne"], ["빅토르 위고", "알베르 카뮈", "앙투안 드 생텍쥐페리", "쥘 베른"], 2], [103, "cult", "How many keys are on a standard full-size piano?", "표준 풀사이즈 피아노의 건반은 총 몇 개인가?", ["76", "84", "88", "92"], ["76개", "84개", "88개", "92개"], 2], [104, "cult", "Which mythological creature is half-man, half-bull?", "그리스 신화에서 반인반우(몸은 사람, 머리는 황소)인 괴물은?", ["Centaur", "Minotaur", "Satyr", "Sphinx"], ["켄타우로스", "미노타우로스", "사티로스", "스핑크스"], 1], [105, "cult", "Which Spanish architect designed the Sagrada Família in Barcelona?", "바르셀로나의 사그라다 파밀리아 성당을 설계한 건축가는?", ["Santiago Calatrava", "Antoni Gaudí", "Frank Gehry", "Zaha Hadid"], ["산티아고 칼라트라바", "안토니 가우디", "프랭크 게리", "자하 하디드"], 1], [106, "cult", "What is the name of the fictional wizarding school in Harry Potter?", "해리 포터 시리즈에 나오는 마법 학교의 이름은?", ["Beauxbatons", "Durmstrang", "Hogwarts", "Ilvermorny"], ["보바통", "덤스트랭", "호그와트", "일버르모니"], 2], [107, "cult", "Which classical ballet features the “Dance of the Sugar Plum Fairy”?", "“사탕 요정의 춤”이 등장하는 고전 발레 작품은?", ["Swan Lake", "The Nutcracker", "Giselle", "Sleeping Beauty"], ["백조의 호수", "호두까기 인형", "지젤", "잠자는 숲속의 미녀"], 1], [108, "cult", "In Korean traditional art, what are the “Four Gentlemen” (사군자) plants?", "한국 전통 회화의 사군자(四君子)에 해당하는 네 식물은?", ["Pine, Bamboo, Lotus, Rose", "Plum, Orchid, Chrysanthemum, Bamboo", "Maple, Ginkgo, Pine, Bamboo", "Lotus, Peony, Orchid, Plum"], ["소나무·대나무·연꽃·장미", "매화·난초·국화·대나무", "단풍·은행·소나무·대나무", "연꽃·모란·난초·매화"], 1], [109, "life", "Which spice is the most expensive in the world by weight?", "무게당 가격이 세계에서 가장 비싼 향신료는?", ["Vanilla", "Cardamom", "Saffron", "Cinnamon"], ["바닐라", "카다몸", "사프란", "시나몬"], 2], [110, "life", "What is the main ingredient in traditional guacamole?", "전통 과카몰리의 주재료는?", ["Tomato", "Avocado", "Lime", "Jalapeño"], ["토마토", "아보카도", "라임", "할라피뇨"], 1], [111, "life", "Which country is the birthplace of the croissant’s ancestor (kipferl)?", "크루아상의 기원이 된 빵(키펠)이 처음 만들어진 나라는?", ["France", "Austria", "Belgium", "Italy"], ["프랑스", "오스트리아", "벨기에", "이탈리아"], 1], [112, "life", "What type of nut is used to make traditional marzipan?", "전통 마지팬(Marzipan)을 만드는 주재료 견과류는?", ["Hazelnut", "Walnut", "Almond", "Pistachio"], ["헤이즐넛", "호두", "아몬드", "피스타치오"], 2], [113, "life", "Which Italian cheese is traditionally used to make tiramisu?", "티라미수를 만들 때 전통적으로 사용하는 이탈리아 치즈는?", ["Ricotta", "Mozzarella", "Mascarpone", "Parmesan"], ["리코타", "모차렐라", "마스카르포네", "파르메산"], 2], [114, "life", "What is the only food that practically never spoils if stored sealed?", "밀봉 보관 시 사실상 영구적으로 상하지 않는 유일한 자연 식품은?", ["Olive oil", "Honey", "Maple syrup", "Vinegar"], ["올리브 오일", "꿀", "메이플 시럽", "식초"], 1], [115, "life", "Which grain is traditionally used to brew Japanese sake?", "일본 사케(청주)를 빚을 때 주로 사용하는 곡물은?", ["Barley", "Wheat", "Rice", "Millet"], ["보리", "밀", "쌀", "기장"], 2], [116, "life", "What gives chili peppers their spicy heat?", "고추의 매운맛을 내는 주요 성분은?", ["Piperine", "Capsaicin", "Menthol", "Tannin"], ["피페린", "캡사이신", "멘톨", "탄닌"], 1], [117, "life", "Which fruit is botanically a berry?", "식물학적으로 “장과(베리, berry)”에 해당하는 과일은?", ["Strawberry", "Raspberry", "Banana", "Blackberry"], ["딸기", "라즈베리", "바나나", "블랙베리"], 2], [118, "life", "What is the traditional base of Korean kimchi seasoning paste along with chili flakes?", "배추김치 양념에서 고춧가루와 함께 깊은 감칠맛을 내는 전통 발효 재료는?", ["Soy sauce only", "Jeotgal (salted seafood) / fish sauce", "Miso paste", "Oyster sauce"], ["간장만", "젓갈/액젓", "미소 된장", "굴소스"], 1], [119, "life", "Which coffee drink is made with espresso and hot water?", "에스프레소에 뜨거운 물을 부어 만드는 커피 음료는?", ["Latte", "Cappuccino", "Americano", "Macchiato"], ["라떼", "카푸치노", "아메리카노", "마키아토"], 2], [120, "life", "What is the main protein ingredient in traditional hummus?", "전통 후무스(Hummus)의 주재료 콩은?", ["Black beans", "Lentils", "Chickpeas", "Soybeans"], ["검은콩", "렌틸콩", "병아리콩", "대두"], 2], [121, "life", "Which tea is fully oxidized, giving it a dark color and bold flavor?", "찻잎을 완전히 산화(발효)시켜 진한 색과 풍미를 내는 차는?", ["Green tea", "White tea", "Black tea", "Oolong tea"], ["녹차", "백차", "홍차", "우롱차"], 2], [122, "life", "What does “al dente” mean when cooking pasta?", "파스타를 삶을 때 “알 덴테(al dente)”의 뜻은?", ["Very soft", "Firm to the bite", "Served cold", "Double boiled"], ["아주 부드럽게", "씹었을 때 약간의 탄력이 남게", "차갑게 내어", "두 번 삶아"], 1], [123, "life", "Which vegetable is also known as aubergine in British English?", "영국식 영어로 “오버진(aubergine)”이라 부르는 채소는?", ["Zucchini", "Eggplant", "Turnip", "Leek"], ["애호박", "가지", "순무", "리크(대파)"], 1], [124, "life", "What is the primary ingredient in tofu?", "두부의 주원료는?", ["Rice", "Soybeans", "Wheat", "Corn"], ["쌀", "대두(콩)", "밀", "옥수수"], 1], [125, "life", "Which country produces the most coffee in the world?", "세계에서 커피를 가장 많이 생산하는 나라는?", ["Colombia", "Vietnam", "Brazil", "Ethiopia"], ["콜롬비아", "베트남", "브라질", "에티오피아"], 2], [126, "life", "What is the name of the traditional French stew made with beef braised in red wine?", "소고기를 레드 와인에 푹 끓여 만드는 프랑스 전통 스튜는?", ["Ratatouille", "Bouillabaisse", "Boeuf Bourguignon", "Cassoulet"], ["라타투이", "부야베스", "뵈프 부르기뇽", "카술레"], 2], [127, "life", "Which herb is the primary ingredient in traditional Genoese pesto?", "제노바식 전통 페스토 소스의 주재료 허브는?", ["Parsley", "Cilantro", "Basil", "Oregano"], ["파슬리", "고수", "바질", "오레가노"], 2], [128, "life", "What standard paper size is twice the area of A5?", "A5 용지 면적의 정확히 2배인 국제 표준 종이 규격은?", ["A3", "A4", "A6", "B4"], ["A3", "A4", "A6", "B4"], 1], [129, "life", "Which color is produced by mixing equal parts of red and blue pigment?", "빨강과 파랑 물감을 섞으면 나오는 색은?", ["Green", "Orange", "Purple", "Brown"], ["초록", "주황", "보라", "갈색"], 2], [130, "life", "How many minutes are in a full day (24 hours)?", "하루(24시간)는 총 몇 분인가?", ["1,200", "1,440", "1,680", "2,400"], ["1,200분", "1,440분", "1,680분", "2,400분"], 1], [131, "life", "What is the name for a group of crows?", "영어에서 까마귀 떼를 부르는 독특한 집합 명사는?", ["A flock", "A murder", "A parliament", "A pride"], ["플록(flock)", "머더(murder)", "팔러먼트(parliament)", "프라이드(pride)"], 1], [132, "life", "Which spice comes from the dried inner bark of a tree?", "나무의 속껍질을 말려 만드는 향신료는?", ["Clove", "Nutmeg", "Cinnamon", "Ginger"], ["정향", "육두구", "계피(시나몬)", "생강"], 2], [133, "life", "What is the boiling/steeping temperature best suited for delicate green tea?", "섬세한 녹차를 우릴 때 떫은맛을 줄이는 적정 물 온도는?", ["100°C", "95°C", "70–80°C", "40°C"], ["100°C", "95°C", "70~80°C", "40°C"], 2], [134, "life", "In a standard deck of 52 playing cards, how many cards are in each suit?", "표준 트럼프 카드 52장에서 각 무늬(스페이드·하트 등)당 몇 장인가?", ["10", "12", "13", "14"], ["10장", "12장", "13장", "14장"], 2], [135, "game", "How many squares are on a standard chessboard?", "표준 체스판에는 총 몇 개의 칸이 있을까?", ["36", "49", "64", "81"], ["36칸", "49칸", "64칸", "81칸"], 2], [136, "game", "In poker, which hand ranks higher: a Flush or a Full House?", "포커에서 플러시(Flush)와 풀하우스(Full House) 중 더 높은 족보는?", ["Flush", "Full House", "They tie", "Depends on suit"], ["플러시", "풀하우스", "무승부", "무늬에 따라 다름"], 1], [137, "game", "How many players from one team are on the field at once in soccer (football)?", "축구에서 한 팀당 경기장에 동시에 출전하는 선수는 몇 명인가?", ["9", "10", "11", "12"], ["9명", "10명", "11명", "12명"], 2], [138, "game", "In tennis, what score does the word “love” represent?", "테니스에서 “러브(Love)”는 몇 점을 의미할까?", ["0", "15", "30", "40"], ["0점", "15점", "30점", "40점"], 0], [139, "game", "What does “HTTP” stand for in web addresses?", "웹 주소의 “HTTP”는 무엇의 약자인가?", ["HyperText Transfer Protocol", "High Tech Transmission Process", "Hyperlink Text Tracking Program", "Host Transfer Text Protocol"], ["HyperText Transfer Protocol", "High Tech Transmission Process", "Hyperlink Text Tracking Program", "Host Transfer Text Protocol"], 0], [140, "game", "In Go (Baduk), how many intersections are on a standard full-size board?", "표준 바둑판(19×19)의 교차점(착수점)은 총 몇 개인가?", ["256", "324", "361", "400"], ["256개", "324개", "361개", "400개"], 2], [141, "game", "Which chess piece can only move diagonally?", "체스에서 대각선으로만 이동할 수 있는 기물은?", ["Rook", "Knight", "Bishop", "Queen"], ["룩", "나이트", "비숍", "퀸"], 2], [142, "game", "In baseball, how many strikes make an out?", "야구에서 몇 스트라이크가 되면 아웃인가?", ["2", "3", "4", "5"], ["2개", "3개", "4개", "5개"], 1], [143, "game", "Which company created the Nintendo Switch?", "닌텐도 스위치(Nintendo Switch)를 제작한 회사는?", ["Sony", "Nintendo", "Sega", "Microsoft"], ["소니", "닌텐도", "세가", "마이크로소프트"], 1], [144, "game", "In basketball, how many points is a shot made from beyond the arc worth?", "농구에서 3점 라인 밖에서 성공한 슛은 몇 점인가?", ["1", "2", "3", "4"], ["1점", "2점", "3점", "4점"], 2], [145, "game", "How many dots (pips) are on a standard six-sided die in total?", "표준 6면체 주사위(1~6)에 찍힌 눈의 총합은?", ["18", "20", "21", "24"], ["18", "20", "21", "24"], 2], [146, "game", "What is the highest possible break in a standard game of snooker (without free ball)?", "스누커에서 프리볼 없이 한 이닝에 기록할 수 있는 최고 점수(맥시멈 브레이크)는?", ["100", "147", "155", "180"], ["100점", "147점", "155점", "180점"], 1], [147, "game", "In computing, how many bits make one byte?", "컴퓨터 과학에서 1바이트(byte)는 몇 비트(bit)인가?", ["4", "8", "16", "32"], ["4비트", "8비트", "16비트", "32비트"], 1], [148, "game", "Which Olympic sport combines cross-country skiing and rifle shooting?", "크로스컨트리 스키와 사격을 결합한 동계올림픽 종목은?", ["Nordic combined", "Biathlon", "Skeleton", "Curling"], ["노르딕 복합", "바이애슬론", "스켈레톤", "컬링"], 1], [149, "game", "In classic Settlers of Catan, how many victory points are needed to win?", "보드게임 “카탄(Catan)” 기본판에서 승리하려면 몇 점(승점)이 필요한가?", ["8", "10", "12", "15"], ["8점", "10점", "12점", "15점"], 1], [150, "game", "What programming language is primarily used to add interactivity inside web browsers?", "웹 브라우저 내부의 동적 상호작용을 구현하는 표준 프로그래밍 언어는?", ["Python", "JavaScript", "C++", "Swift"], ["파이썬", "자바스크립트", "C++", "스위프트"], 1], [151, "game", "How many holes are in a standard full round of golf?", "표준 골프 1라운드(풀 라운드)는 몇 홀인가?", ["9", "12", "18", "24"], ["9홀", "12홀", "18홀", "24홀"], 2], [152, "game", "In chess, what is the special move involving the king and a rook?", "체스에서 킹과 룩이 동시에 자리를 바꾸는 특수 규칙은?", ["En passant", "Castling", "Promotion", "Fork"], ["앙파상", "캐슬링", "프로모션", "포크"], 1], [153, "game", "Which country has won the most FIFA Men’s World Cup titles?", "FIFA 남자 월드컵 최다 우승국은?", ["Germany", "Argentina", "Italy", "Brazil"], ["독일", "아르헨티나", "이탈리아", "브라질"], 3], [154, "game", "In bowling, what is the maximum possible score in a single game?", "볼링 한 게임에서 기록할 수 있는 퍼펙트(최고) 점수는?", ["200", "250", "300", "350"], ["200점", "250점", "300점", "350점"], 2], [155, "game", "What does “CPU” stand for in a computer?", "컴퓨터에서 “CPU”는 무엇의 약자인가?", ["Central Processing Unit", "Core Power Utility", "Computer Program Unit", "Central Peripheral Unit"], ["Central Processing Unit", "Core Power Utility", "Computer Program Unit", "Central Peripheral Unit"], 0], [156, "game", "In Monopoly, what is the name of the starting corner square?", "보드게임 모노폴리에서 출발 칸의 이름은?", ["Start", "GO", "Home", "Bank"], ["Start", "GO", "Home", "Bank"], 1], [157, "game", "Which martial art originated in Korea and is an Olympic sport?", "한국에서 기원해 올림픽 정식 종목이 된 무도는?", ["Judo", "Karate", "Taekwondo", "Kendo"], ["유도", "가라테", "태권도", "검도"], 2], [158, "game", "In Texas Hold’em poker, how many community cards are dealt in total on the board?", "텍사스 홀덤 포커에서 보드에 깔리는 커뮤니티 카드는 총 몇 장인가?", ["3", "4", "5", "6"], ["3장", "4장", "5장", "6장"], 2], [159, "game", "What is the name of the famous Japanese tile-based game for 4 players?", "4명이 패를 모아 역을 만드는 일본·중화권의 유명 테이블 게임은?", ["Shogi", "Mahjong", "Hanafuda", "Othello"], ["쇼기", "마작", "화투", "오셀로"], 1], [160, "game", "What does “GPS” stand for?", "위치 추적 시스템 “GPS”는 무엇의 약자인가?", ["Global Positioning System", "Geo Path Satellite", "General Pointer Signal", "Global Pulse Sensor"], ["Global Positioning System", "Geo Path Satellite", "General Pointer Signal", "Global Pulse Sensor"], 0]];
+
+  function decodeHtmlEntities(str) {
+    const ta = document.createElement('textarea');
+    ta.innerHTML = String(str || '');
+    return ta.value;
+  }
+
+  function getTriviaSeen() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(TRIVIA_SEEN_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function markTriviaSeen(id) {
+    if (!id || typeof id !== 'number') return;
+    try {
+      const s = new Set(getTriviaSeen());
+      s.add(id);
+      localStorage.setItem(TRIVIA_SEEN_KEY, JSON.stringify([...s]));
+    } catch (e) {}
+  }
+
+  function buildOfflineTriviaDeck(cat, count) {
+    const pool = cat === 'all' ? TRIVIA_BANK : TRIVIA_BANK.filter(q => q[1] === cat);
+    const seen = new Set(getTriviaSeen());
+    let fresh = pool.filter(q => !seen.has(q[0]));
+    if (fresh.length < count) {
+      // Reset seen for this pool if exhausted
+      const remainingSeen = getTriviaSeen().filter(id => !pool.some(q => q[0] === id));
+      try { localStorage.setItem(TRIVIA_SEEN_KEY, JSON.stringify(remainingSeen)); } catch (e) {}
+      fresh = [...pool];
+    }
+    return shuffle(fresh).slice(0, count).map(q => {
+      const order = shuffle([0, 1, 2, 3]);
+      return {
+        id: q[0],
+        cat: q[1],
+        qEn: q[2],
+        qKo: q[3],
+        optsEn: order.map(i => q[4][i]),
+        optsKo: order.map(i => q[5][i]),
+        ans: order.indexOf(q[6]),
+        src: 'offline'
+      };
+    });
+  }
+
+  async function fetchOpenTdbDeck(cat, diff, count) {
+    const catObj = TRIVIA_CATS.find(c => c.id === cat) || TRIVIA_CATS[0];
+    const params = new URLSearchParams({ amount: String(count), type: 'multiple' });
+    if (catObj.otdb) params.set('category', catObj.otdb);
+    if (diff && diff !== 'any') params.set('difficulty', diff);
+    const url = 'https://opentdb.com/api.php?' + params.toString();
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!data || data.response_code !== 0 || !Array.isArray(data.results) || !data.results.length) {
+      throw new Error('Empty OpenTDB response');
+    }
+    return data.results.map((r, idx) => {
+      const correct = decodeHtmlEntities(r.correct_answer);
+      const wrongs = (r.incorrect_answers || []).map(decodeHtmlEntities);
+      const opts = shuffle([correct, ...wrongs]);
+      const qTxt = decodeHtmlEntities(r.question);
+      const cTxt = decodeHtmlEntities(r.category || 'Trivia');
+      return {
+        id: 'otdb_' + Date.now() + '_' + idx,
+        cat: cTxt,
+        qEn: qTxt,
+        qKo: qTxt,
+        optsEn: opts,
+        optsKo: opts,
+        ans: opts.indexOf(correct),
+        src: 'opentdb'
+      };
+    });
+  }
+
+  async function fetchGeminiTriviaDeck(topic, count) {
+    const apiKey = (localStorage.getItem(HW_API_KEY_STORAGE) || '').trim();
+    if (!apiKey) throw new Error('NO_KEY');
+    const prompt = `Generate ${count} accurate, fun, non-trivial multiple-choice trivia questions about "${topic}". Return ONLY a valid JSON array (no markdown fences) where each item is an object: {"qEn":"...","qKo":"...","optsEn":["A","B","C","D"],"optsKo":["A","B","C","D"],"ans":0} where ans is the 0-based index of the single unambiguously correct answer and optsEn/optsKo are aligned translations.`;
+    const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.7, responseMimeType: 'application/json' }
+      })
+    });
+    if (!res.ok) throw new Error('Gemini HTTP ' + res.status);
+    const data = await res.json();
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+    const arr = JSON.parse(cleaned);
+    if (!Array.isArray(arr) || !arr.length) throw new Error('Invalid JSON');
+    return arr.filter(x => x && x.qEn && Array.isArray(x.optsEn) && x.optsEn.length === 4 && typeof x.ans === 'number').slice(0, count).map((x, idx) => {
+      const order = shuffle([0, 1, 2, 3]);
+      const optsKo = Array.isArray(x.optsKo) && x.optsKo.length === 4 ? x.optsKo : x.optsEn;
+      return {
+        id: 'gem_' + Date.now() + '_' + idx,
+        cat: topic,
+        qEn: String(x.qEn),
+        qKo: String(x.qKo || x.qEn),
+        optsEn: order.map(i => String(x.optsEn[i])),
+        optsKo: order.map(i => String(optsKo[i])),
+        ans: order.indexOf(x.ans),
+        src: 'gemini'
+      };
+    });
+  }
+
+  function initTrivia() {
+    const hist = loadHistoryList(TRIVIA_HIST_KEY, []);
+    gState = {
+      phase: 'setup', // 'setup' | 'loading' | 'question' | 'reveal' | 'over'
+      mode: 'duel', // 'duel' | 'coop'
+      source: 'offline', // 'offline' | 'opentdb' | 'gemini'
+      cat: 'all',
+      diff: 'any',
+      topic: '',
+      totalQs: 10,
+      deck: [],
+      qIdx: 0,
+      turn: 'p1',
+      wager: 1,
+      picked: null,
+      p1Score: 0,
+      p2Score: 0,
+      streak: 0,
+      bestRunStreak: 0,
+      coopCorrect: 0,
+      errorMsg: '',
+      history: hist,
+      prevHistory: [...hist],
+      log: []
+    };
+  }
+
+  function renderTrivia(el) {
+    const s = gState;
+    const hasKey = !!(localStorage.getItem(HW_API_KEY_STORAGE) || '').trim();
+    const catLabel = (catId) => {
+      const found = TRIVIA_CATS.find(c => c.id === catId);
+      return found ? t(found.ko, found.en) : catId;
+    };
+
+    if (s.phase === 'setup') {
+      const seenCnt = getTriviaSeen().length;
+      el.innerHTML = `
+        <div class="panel">
+          <div class="panel-title">💡 ${t('상식 퀴즈 설정', 'Trivia Duel Setup')}</div>
+          <div class="banner banner-info" style="margin-bottom:10px;font-size:.82rem;">
+            ${t(`오프라인 160문제 내장 (${seenCnt}/160 풀이) · 온라인 OpenTDB & Gemini 맞춤 주제 지원!`,
+                 `160 bilingual offline questions built-in (${seenCnt}/160 seen) · Plus live OpenTDB & Gemini custom topics!`)}
+          </div>
+
+          <div style="font-size:.78rem;font-weight:800;color:var(--text-muted);margin-bottom:5px;">${t('플레이 방식', 'Game Mode')}</div>
+          <div class="trivia-wager-row">
+            <button class="trivia-wager-btn ${s.mode==='duel'?'active':''}" data-tr-mode="duel">⚔️ ${t('2인 대결 (베팅)', '2P Duel (Wager)')}</button>
+            <button class="trivia-wager-btn ${s.mode==='coop'?'active':''}" data-tr-mode="coop">🤝 ${t('협동 연승 도전', 'Co-op Streak')}</button>
+          </div>
+
+          <div style="font-size:.78rem;font-weight:800;color:var(--text-muted);margin-bottom:5px;">${t('문제 출처', 'Question Source')}</div>
+          <div class="trivia-wager-row">
+            <button class="trivia-wager-btn ${s.source==='offline'?'active':''}" data-tr-src="offline">📦 ${t('오프라인 (160)', 'Offline (160)')}</button>
+            <button class="trivia-wager-btn ${s.source==='opentdb'?'active':''}" data-tr-src="opentdb">🌐 OpenTDB</button>
+            <button class="trivia-wager-btn ${s.source==='gemini'?'active':''}" data-tr-src="gemini">✨ Gemini</button>
+          </div>
+
+          ${s.source === 'gemini' ? `
+            <div style="margin-bottom:10px;">
+              <div style="font-size:.78rem;font-weight:800;color:var(--text-muted);margin-bottom:5px;">${t('맞춤 주제 입력 (한/영 자동 생성)', 'Custom Topic (Bilingual EN/KR)')}</div>
+              <input id="trTopicInput" type="text" value="${esc(s.topic)}" placeholder="${t('예: 90년대 K-POP, 우주 탐사, LA 여행, 보드게임…', 'e.g. Space Exploration, 90s Movies, California, Board Games…')}"
+                style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font-size:.9rem;"/>
+              ${!hasKey ? `<div style="font-size:.74rem;color:#fca5a5;margin-top:5px;">⚠️ ${t('우측 상단 ⚙️ 설정에서 Gemini API 키를 저장하면 맞춤 주제 생성이 가능합니다.', 'Save your Gemini API key in ⚙️ Settings (top-right) to enable custom topics.')}</div>` : ''}
+            </div>
+          ` : `
+            <div style="font-size:.78rem;font-weight:800;color:var(--text-muted);margin-bottom:5px;">${t('카테고리', 'Category')}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+              ${TRIVIA_CATS.map(c => `<button class="chip ${s.cat===c.id?'active':''}" data-tr-cat="${c.id}">${t(c.ko, c.en)}</button>`).join('')}
+            </div>
+            ${s.source === 'opentdb' ? `
+              <div style="font-size:.78rem;font-weight:800;color:var(--text-muted);margin-bottom:5px;">${t('난이도 (OpenTDB · 영문)', 'Difficulty (OpenTDB · English)')}</div>
+              <div class="trivia-wager-row">
+                ${[['any',t('무작위','Any')],['easy',t('쉬움','Easy')],['medium',t('보통','Medium')],['hard',t('어려움','Hard')]].map(([k,l]) =>
+                  `<button class="trivia-wager-btn ${s.diff===k?'active':''}" data-tr-diff="${k}">${l}</button>`
+                ).join('')}
+              </div>
+            ` : ''}
+          `}
+
+          <div style="font-size:.78rem;font-weight:800;color:var(--text-muted);margin-bottom:5px;">${t('문제 수', 'Questions')}</div>
+          <div class="trivia-wager-row">
+            ${[6, 10, 14].map(n => `<button class="trivia-wager-btn ${s.totalQs===n?'active':''}" data-tr-cnt="${n}">${n}${t('문제',' Qs')}</button>`).join('')}
+          </div>
+
+          ${s.errorMsg ? `<div class="banner" style="background:rgba(239,68,68,.15);border-color:var(--red);color:#fecaca;margin-bottom:10px;font-size:.8rem;">${esc(s.errorMsg)}</div>` : ''}
+
+          <button class="btn btn-primary btn-block" id="trStart">🚀 ${t('퀴즈 시작!', 'Start Trivia!')}</button>
+          ${s.mode === 'coop' && s.history.length ? `<div style="margin-top:10px;">${renderHistoryPanel(s.history, s.history, '연승', 'streak', false)}</div>` : ''}
+        </div>
+      `;
+
+      el.querySelectorAll('[data-tr-mode]').forEach(b => b.onclick = () => { s.mode = b.getAttribute('data-tr-mode'); sfx('tap'); renderGameView(); });
+      el.querySelectorAll('[data-tr-src]').forEach(b => b.onclick = () => { s.source = b.getAttribute('data-tr-src'); s.errorMsg = ''; sfx('tap'); renderGameView(); });
+      el.querySelectorAll('[data-tr-cat]').forEach(b => b.onclick = () => { s.cat = b.getAttribute('data-tr-cat'); sfx('tap'); renderGameView(); });
+      el.querySelectorAll('[data-tr-diff]').forEach(b => b.onclick = () => { s.diff = b.getAttribute('data-tr-diff'); sfx('tap'); renderGameView(); });
+      el.querySelectorAll('[data-tr-cnt]').forEach(b => b.onclick = () => { s.totalQs = Number(b.getAttribute('data-tr-cnt')); sfx('tap'); renderGameView(); });
+      const topicInp = el.querySelector('#trTopicInput');
+      if (topicInp) topicInp.oninput = (e) => { s.topic = e.target.value; };
+
+      el.querySelector('#trStart').onclick = async () => {
+        sfx('tap');
+        s.errorMsg = '';
+        if (s.source === 'offline') {
+          s.deck = buildOfflineTriviaDeck(s.cat, s.totalQs);
+          s.phase = 'question';
+          renderGameView();
+          return;
+        }
+        if (s.source === 'gemini' && !s.topic.trim()) {
+          s.errorMsg = t('맞춤 주제를 먼저 입력해 주세요.', 'Please enter a custom topic first.');
+          renderGameView();
+          return;
+        }
+        s.phase = 'loading';
+        renderGameView();
+        try {
+          if (s.source === 'opentdb') {
+            s.deck = await fetchOpenTdbDeck(s.cat, s.diff, s.totalQs);
+          } else {
+            s.deck = await fetchGeminiTriviaDeck(s.topic.trim(), s.totalQs);
+          }
+          if (!s.deck.length) throw new Error('No questions');
+          s.phase = 'question';
+          renderGameView();
+        } catch (err) {
+          if (err && err.message === 'NO_KEY') {
+            s.phase = 'setup';
+            s.errorMsg = t('⚙️ 설정에 Gemini API 키가 없습니다. 오프라인 또는 OpenTDB를 이용하거나 키를 등록해 주세요.', 'No Gemini API key found in ⚙️ Settings. Add a key or use Offline / OpenTDB.');
+            renderGameView();
+          } else {
+            showToast(t('🌐 온라인 불러오기 실패 → 오프라인 퀴즈로 자동 전환합니다.', '🌐 Online fetch failed — switched to Offline Bank.'));
+            s.deck = buildOfflineTriviaDeck(s.cat, s.totalQs);
+            s.phase = 'question';
+            renderGameView();
+          }
+        }
+      };
+      return;
+    }
+
+    if (s.phase === 'loading') {
+      el.innerHTML = `
+        <div class="panel" style="text-align:center;padding:28px 16px;">
+          <div style="font-size:2rem;margin-bottom:8px;">🌐</div>
+          <div style="font-weight:800;margin-bottom:6px;">${s.source === 'gemini' ? t(`“${s.topic}” 맞춤 퀴즈 생성 중…`, `Generating “${s.topic}” trivia…`) : t('OpenTDB에서 최신 문제 불러오는 중…', 'Fetching fresh questions from OpenTDB…')}</div>
+          <div style="font-size:.8rem;color:var(--text-muted);">${t('오프라인일 경우 내장 160문제로 자동 전환됩니다.', 'Automatically falls back to offline bank if unreachable.')}</div>
+        </div>
+      `;
+      return;
+    }
+
+    if (s.phase === 'over') {
+      const winnerText = s.mode === 'coop'
+        ? `🤝 ${t('협동 결과', 'Co-op Result')}: ${s.coopCorrect}/${s.deck.length} · ${t('최고 연승', 'Best Streak')} ${s.bestRunStreak}🔥`
+        : (s.p1Score > s.p2Score
+            ? `🏆 ${esc(appState.p1Name)} ${t('승리!', 'Wins!')} (${s.p1Score} : ${s.p2Score})`
+            : s.p2Score > s.p1Score
+              ? `🏆 ${esc(appState.p2Name)} ${t('승리!', 'Wins!')} (${s.p1Score} : ${s.p2Score})`
+              : `🤝 ${t('무승부!', 'Tie Game!')} (${s.p1Score} : ${s.p2Score})`);
+      el.innerHTML = `
+        <div class="panel">
+          <div class="banner banner-win" style="margin-bottom:12px;">${winnerText}</div>
+          ${s.mode === 'coop' ? `<div style="margin-bottom:12px;">${renderHistoryPanel(s.prevHistory, s.history, '연승', 'streak', true)}</div>` : ''}
+          <button class="btn btn-primary btn-block" id="trAgain" style="margin-bottom:8px;">🔄 ${t('새 퀴즈 설정', 'New Trivia Game')}</button>
+          ${s.log.length ? `<div class="log-list">${s.log.slice(-6).reverse().map(x => `<div class="log-item">${x}</div>`).join('')}</div>` : ''}
+        </div>
+      `;
+      el.querySelector('#trAgain').onclick = () => { sfx('tap'); initTrivia(); renderGameView(); };
+      return;
+    }
+
+    const q = s.deck[s.qIdx];
+    const qText = appState.lang === 'ko' ? q.qKo : q.qEn;
+    const opts = appState.lang === 'ko' ? q.optsKo : q.optsEn;
+    const letters = ['A', 'B', 'C', 'D'];
+    const activeName = s.turn === 'p1' ? appState.p1Name : appState.p2Name;
+    const srcTag = q.src === 'offline' ? t('📦 오프라인', '📦 Offline') : (q.src === 'opentdb' ? '🌐 OpenTDB' : '✨ Gemini');
+
+    el.innerHTML = `
+      <div class="panel">
+        <div class="stat-row" style="margin-bottom:8px;">
+          ${s.mode === 'duel' ? `
+            <span>${esc(appState.p1Name)}: <strong style="color:var(--accent)">${s.p1Score}</strong></span>
+            <span class="pill-tag">Q ${s.qIdx + 1}/${s.deck.length}</span>
+            <span>${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Score}</strong></span>
+          ` : `
+            <span>🤝 ${t('정답', 'Correct')}: <strong style="color:var(--green)">${s.coopCorrect}/${s.qIdx + (s.phase==='reveal'?1:0)}</strong></span>
+            <span class="pill-tag">Q ${s.qIdx + 1}/${s.deck.length}</span>
+            <span>🔥 ${t('연승', 'Streak')}: <strong style="color:var(--accent)">${s.streak}</strong></span>
+          `}
+        </div>
+
+        ${s.mode === 'duel' && s.phase === 'question' ? renderTurnBanner(
+          t('문제 도전 차례', 'Active Player Turn'),
+          `${esc(activeName)}: ${t('확신도 베팅(1~3점)을 고르고 정답을 선택하세요', 'Set confidence wager (1–3 pts) and lock your answer')}`,
+          ''
+        ) : ''}
+
+        <div class="trivia-q-box">
+          <div class="trivia-meta-row">
+            <span class="trivia-cat-pill">${esc(catLabel(q.cat))}</span>
+            <span class="trivia-source-badge">${srcTag}</span>
+          </div>
+          <div class="trivia-q-text">${esc(qText)}</div>
+          <div style="margin-top:8px;">
+            <button class="mini-link" id="trSpeak">🔊 ${t('문제·보기 읽어주기', 'Read Question & Choices')}</button>
+          </div>
+        </div>
+
+        ${s.mode === 'duel' && s.phase === 'question' ? `
+          <div style="font-size:.76rem;color:var(--text-muted);margin-bottom:5px;font-weight:700;">
+            🎯 ${t('확신도 베팅 (오답 시 2·3점 베팅은 −1점)', 'Confidence Wager (2–3 pt wager risks −1 if wrong)')}
+          </div>
+          <div class="trivia-wager-row">
+            ${[1, 2, 3].map(w => `<button class="trivia-wager-btn ${s.wager===w?'active':''}" data-tr-wager="${w}">${w === 1 ? t('1점 (안전)', '1 pt (Safe)') : w === 2 ? t('2점 (확신)', '2 pts (Sure)') : t('3점 (올인!)', '3 pts (Bold!)')}</button>`).join('')}
+          </div>
+        ` : ''}
+
+        <div class="trivia-opts">
+          ${opts.map((opt, idx) => {
+            let cls = '';
+            if (s.phase === 'question' && s.picked === idx) cls = 'selected';
+            else if (s.phase === 'reveal') {
+              if (idx === q.ans) cls = 'correct';
+              else if (idx === s.picked) cls = 'wrong';
+            }
+            return `<button class="trivia-opt ${cls}" data-tr-opt="${idx}" ${s.phase==='reveal'?'disabled':''}>
+              <span class="trivia-opt-letter">${letters[idx]}</span>
+              <span>${esc(opt)}</span>
+            </button>`;
+          }).join('')}
+        </div>
+
+        ${s.phase === 'question' ? `
+          <button class="btn btn-primary btn-block" id="trLock" ${s.picked===null?'disabled':''}>
+            ${s.picked !== null ? `🔒 ${t(`보기 ${letters[s.picked]} 정답 확정`, `Lock Answer ${letters[s.picked]}`)}` : t('보기를 먼저 선택하세요', 'Select an Option First')}
+          </button>
+        ` : `
+          <div class="banner ${s.picked === q.ans ? 'banner-win' : 'banner-info'}" style="margin-bottom:10px;">
+            ${s.picked === q.ans
+              ? (s.mode === 'duel'
+                  ? `✅ ${t('정답!', 'Correct!')} ${esc(activeName)} +${s.wager}${t('점', ' pts')}`
+                  : `✅ ${t('정답!', 'Correct!')} 🔥 ${s.streak}${t('연승!', ' streak!')}`)
+              : `❌ ${t('오답! 정답은', 'Wrong! Answer:')} ${letters[q.ans]}. ${esc(opts[q.ans])}${s.mode==='duel' && s.wager > 1 ? ' (−1)' : ''}`}
+          </div>
+          <button class="btn btn-primary btn-block" id="trNext">
+            ${s.qIdx + 1 < s.deck.length ? t('다음 문제 →', 'Next Question →') : t('최종 결과 보기', 'See Final Results')}
+          </button>
+        `}
+      </div>
+    `;
+
+    const spBtn = el.querySelector('#trSpeak');
+    if (spBtn) spBtn.onclick = () => {
+      const koRead = `${q.qKo}. A, ${q.optsKo[0]}. B, ${q.optsKo[1]}. C, ${q.optsKo[2]}. D, ${q.optsKo[3]}.`;
+      const enRead = `${q.qEn}. A, ${q.optsEn[0]}. B, ${q.optsEn[1]}. C, ${q.optsEn[2]}. D, ${q.optsEn[3]}.`;
+      speak(koRead, enRead, true);
+    };
+
+    el.querySelectorAll('[data-tr-wager]').forEach(b => b.onclick = () => {
+      s.wager = Number(b.getAttribute('data-tr-wager'));
+      sfx('tap');
+      renderGameView();
+    });
+
+    el.querySelectorAll('[data-tr-opt]').forEach(b => b.onclick = () => {
+      if (s.phase !== 'question') return;
+      s.picked = Number(b.getAttribute('data-tr-opt'));
+      sfx('tap');
+      renderGameView();
+    });
+
+    const lockBtn = el.querySelector('#trLock');
+    if (lockBtn) lockBtn.onclick = () => {
+      if (s.picked === null) return;
+      markTriviaSeen(q.id);
+      const ok = s.picked === q.ans;
+      if (s.mode === 'duel') {
+        const delta = ok ? s.wager : (s.wager > 1 ? -1 : 0);
+        if (s.turn === 'p1') s.p1Score += delta;
+        else s.p2Score += delta;
+        s.log.push(`Q${s.qIdx+1} (${esc(activeName)}): ${ok ? '✅ +' + s.wager : '❌ ' + (delta ? '-1' : '0')} · ${esc(opts[q.ans])}`);
+      } else {
+        if (ok) {
+          s.coopCorrect += 1;
+          s.streak += 1;
+          if (s.streak > s.bestRunStreak) s.bestRunStreak = s.streak;
+        } else {
+          s.streak = 0;
+        }
+        s.log.push(`Q${s.qIdx+1}: ${ok ? '✅' : '❌'} ${esc(opts[q.ans])}`);
+      }
+      sfx(ok ? 'win' : 'bad');
+      speak(ok ? `정답! ${opts[q.ans]}` : `아쉽네요. 정답은 ${opts[q.ans]}입니다.`,
+            ok ? `Correct! ${opts[q.ans]}` : `Not quite. The answer is ${opts[q.ans]}.`);
+      s.phase = 'reveal';
+      renderGameView();
+    };
+
+    const nextBtn = el.querySelector('#trNext');
+    if (nextBtn) nextBtn.onclick = () => {
+      sfx('tap');
+      s.qIdx += 1;
+      s.picked = null;
+      s.wager = 1;
+      if (s.qIdx >= s.deck.length) {
+        s.phase = 'over';
+        if (s.mode === 'duel') {
+          if (s.p1Score > s.p2Score) addWin('p1');
+          else if (s.p2Score > s.p1Score) addWin('p2');
+        } else {
+          s.prevHistory = [...s.history];
+          s.history = [...s.history, s.bestRunStreak];
+          saveHistoryList(TRIVIA_HIST_KEY, s.history);
+        }
+      } else {
+        if (s.mode === 'duel') s.turn = s.turn === 'p1' ? 'p2' : 'p1';
+        s.phase = 'question';
+      }
+      renderGameView();
+    };
+  }
+
   const GAME_HANDLERS = {
     'hidden-word': {
       init: () => initHiddenWord('coop', null, 0), render: renderHiddenWord,
@@ -5410,6 +6246,21 @@
         '1단계: 출제자가 목표 숫자(1~10)를 확인하고 단어 힌트 1개를 말한 뒤 추측자에게 넘깁니다.',
         '2단계: 추측자가 1~10을 고릅니다. 정확 +3점, ±1 차이 +2점, ±2 차이 +1점!'
       ]
+    },
+    'trivia': {
+      init: initTrivia, render: renderTrivia,
+      rulesEn: [
+        'Offline & Online: Play 160 curated bilingual (EN/KR) questions completely offline (non-repeating until cycled), or switch to Online OpenTDB or Gemini Custom Topics.',
+        '2P Duel Mode: Take turns answering with a 1, 2, or 3-point Confidence Wager (a 2–3 pt wager risks −1 pt if wrong).',
+        'Co-op Streak Mode: Work together to build the longest unbroken streak, saved automatically to local history.',
+        'Bus/Carsick Tip: Tap 🔊 Read Question & Choices to listen eyes-free via TTS.'
+      ],
+      rulesKo: [
+        '오프라인 & 온라인: 한/영 160문제를 오프라인에서 중복 없이 즐기거나, 온라인 OpenTDB · Gemini 맞춤 주제 생성으로 확장할 수 있습니다.',
+        '2인 대결 모드: 번갈아 문제를 풀며 1~3점 확신도 베팅을 겁니다(2·3점 베팅 후 오답 시 −1점).',
+        '협동 연승 모드: 두 사람이 함께 최고 연승 기록에 도전하며 기록이 자동 저장됩니다.',
+        '멀미 방지 팁: 🔊 문제·보기 읽어주기 버튼으로 화면을 보지 않고 귀로 플레이할 수 있습니다.'
+      ]
     }
   };
 
@@ -5453,7 +6304,7 @@
     main.innerHTML = `
       <div class="filter-row">
         ${[
-          ['all', t('전체 (17)','All (17)')],
+          ['all', t('전체 (18)','All (18)')],
           ['bluff', t('블러핑/심리','Bluff & Theory')],
           ['deduction', t('추리/논리','Deduction')],
           ['tactics', t('자원/전략','Tactics')],
