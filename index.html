@@ -2523,18 +2523,74 @@
   ];
 
   const TWENTYQ_HISTORY_KEY = 'jw2_twentyq_history_v1';
+  const TWENTYQ_HINT_COSTS = [2, 3, 4, 5]; // Escalating cost in questions: Hint 1=2, Hint 2=3, Hint 3=4, Hint 4=5
+  const KO_CHOSEONG = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+
+  function extractKoChoseong(str) {
+    return Array.from(str).map(ch => {
+      const code = ch.charCodeAt(0);
+      if (code >= 0xAC00 && code <= 0xD7A3) {
+        return KO_CHOSEONG[Math.floor((code - 0xAC00) / 588)];
+      }
+      return ch;
+    }).join('');
+  }
+  function buildEnMask(str) {
+    return str.split(/\s+/).map(w => {
+      if (w.length <= 1) return w;
+      if (w.length === 2) return w[0] + '_';
+      return w[0] + ' ' + '_ '.repeat(w.length - 2) + w[w.length - 1];
+    }).join('   ');
+  }
+  function getTwentyQHint(item, level, lang) {
+    const ko = item[0], en = item[1], catKo = item[2], catEn = item[3];
+    if (level === 1) {
+      return {
+        labelKo: '카테고리', labelEn: 'Category',
+        valKo: catKo, valEn: catEn
+      };
+    }
+    if (level === 2) {
+      const koLen = ko.replace(/\s+/g, '').length;
+      const koWords = ko.trim().split(/\s+/).length;
+      const enLetters = en.replace(/[^A-Za-z0-9]/g, '').length;
+      const enWords = en.trim().split(/\s+/).length;
+      return {
+        labelKo: '글자 수', labelEn: 'Length',
+        valKo: koWords > 1 ? `${koLen}글자 (${koWords}단어)` : `${koLen}글자`,
+        valEn: `${enWords} ${enWords === 1 ? 'word' : 'words'} · ${enLetters} letters`
+      };
+    }
+    if (level === 3) {
+      const ch = extractKoChoseong(ko.trim());
+      const firstKo = ch.replace(/\s+/g, '')[0] || ko[0];
+      const firstEn = en.trim()[0].toUpperCase();
+      return {
+        labelKo: '첫 초성', labelEn: 'First Letter',
+        valKo: `“${firstKo}”로 시작`,
+        valEn: `Starts with “${firstEn}”`
+      };
+    }
+    const fullCh = extractKoChoseong(ko.trim()).split('').join(' ');
+    return {
+      labelKo: '전체 초성', labelEn: 'Letter Pattern',
+      valKo: fullCh,
+      valEn: buildEnMask(en.trim())
+    };
+  }
+
   function initTwentyQ(prevScore = 0, prevRounds = 0, nextKeeper = 'p1') {
     const item = drawNonRepeatBatch(TWENTYQ_DECK_KEY, TWENTYQ_BANK, 1)[0];
     gState = {
       item, // [ko, en, catKo, catEn]
       keeper: nextKeeper,
       used: 0,
-      showCat: false,
+      hintLevel: 0, // 0..4 unlocked
       phase: 'play', // 'play', 'won', 'lost'
       sessionScore: prevScore,
       roundsPlayed: prevRounds,
       runSummary: null,
-      log: []
+      log: [] // items: 'yes' | 'no' | 'kinda' | 'h1' | 'h2' | 'h3' | 'h4'
     };
     resetPeeks();
   }
@@ -2547,11 +2603,31 @@
     const left = Math.max(0, 20 - s.used);
     const potentialPts = Math.max(1, 21 - s.used);
     const leftColor = left <= 2 ? 'var(--red)' : 'var(--accent)';
+    const nextHintLvl = s.hintLevel + 1;
+    const nextHintCost = nextHintLvl <= 4 ? TWENTYQ_HINT_COSTS[nextHintLvl - 1] : null;
+    const canBuyHint = nextHintCost !== null && left >= nextHintCost;
+    const nextHintMeta = nextHintLvl <= 4 ? getTwentyQHint(s.item, nextHintLvl, appState.lang) : null;
+    const lastIsQ = s.log.length > 0 && ['yes','no','kinda'].includes(s.log[s.log.length - 1]);
+
+    const unlockedHintsHtml = s.hintLevel > 0 ? `
+      <div class="banner banner-info" style="margin-bottom:10px;text-align:left;font-size:.84rem;line-height:1.5;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <strong>💡 ${t('열린 힌트', 'Unlocked Hints')} (${s.hintLevel}/4)</strong>
+          ${!isPeekMode() ? `<button class="mini-link" id="tqSpeakHints">🔊 ${t('힌트 듣기', 'Hear Hints')}</button>` : ''}
+        </div>
+        ${Array.from({ length: s.hintLevel }, (_, idx) => {
+          const lvl = idx + 1;
+          const h = getTwentyQHint(s.item, lvl, appState.lang);
+          const cost = TWENTYQ_HINT_COSTS[idx];
+          return `<div>• <strong>${t(h.labelKo, h.labelEn)}</strong> (−${cost}Q): ${esc(appState.lang === 'ko' ? h.valKo : h.valEn)}</div>`;
+        }).join('')}
+      </div>
+    ` : '';
 
     el.innerHTML = `
       <div class="panel">
         <div class="stat-row" style="margin-bottom:10px;">
-          <span>${t('질문','Questions')}: <strong style="color:${leftColor}">${s.used} / 20</strong></span>
+          <span>${t('사용','Used')}: <strong style="color:${leftColor}">${s.used} / 20</strong></span>
           <span class="pill-tag">${t('누적 점수','Score')}: ${s.sessionScore} (${s.roundsPlayed}${t('판','R')})</span>
           ${s.phase === 'play' ? `<button class="mini-link" id="tqSwap">⇄ ${t('역할 교대','Swap Roles')}</button>` : ''}
         </div>
@@ -2565,13 +2641,18 @@
               `Secret: ${s.item[1]}. Category: ${s.item[3]}.`
             )}
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
             <span style="font-size:12px;color:var(--text-muted);">${left > 0 ? t('남은 질문 수','Questions left') : t('질문 종료 — 최종 정답!','Final guess!')}</span>
-            <button class="mini-link" id="tqCatToggle">${s.showCat ? `💡 ${esc(catText)}` : `💡 ${t('카테고리 힌트','Show Category')}`}</button>
+            ${nextHintMeta ? `
+              <button class="mini-link" id="tqHintBtn" ${canBuyHint ? '' : 'disabled'} style="${canBuyHint ? '' : 'opacity:0.45;cursor:not-allowed;'}">
+                💡 ${t(`힌트 ${nextHintLvl}: ${nextHintMeta.labelKo} (−${nextHintCost}Q)`, `Hint ${nextHintLvl}: ${nextHintMeta.labelEn} (−${nextHintCost}Q)`)}
+              </button>
+            ` : `<span style="font-size:11px;color:var(--text-muted);">💡 ${t('모든 힌트 공개됨','All 4 hints used')}</span>`}
           </div>
-          ${s.showCat ? `<div class="banner banner-info" style="margin-bottom:10px;">💡 ${t('카테고리','Category')}: <strong>${esc(catText)}</strong></div>` : ''}
+          ${unlockedHintsHtml}
           <div style="text-align:center;padding:4px 0 12px;">
             <div style="font-size:32px;font-weight:900;color:${leftColor};line-height:1.1;">${left}</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${t('힌트 비용: 1단계 −2Q · 2단계 −3Q · 3단계 −4Q · 4단계 −5Q','Hint costs: #1 −2Q · #2 −3Q · #3 −4Q · #4 −5Q')}</div>
           </div>
           ${left > 0 ? `
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
@@ -2584,10 +2665,10 @@
             <button class="btn btn-primary" id="tqSolved">🎉 ${t('정답 맞힘!','Solved!')} (+${potentialPts})</button>
             <button class="btn btn-secondary" id="tqGiveUp">🏳️ ${t('포기','Give Up')}</button>
           </div>
-          ${s.log.length > 0 ? `<div style="text-align:right;"><button class="mini-link" id="tqUndo">↩ ${t('마지막 질문 취소','Undo Last Q')}</button></div>` : ''}
+          ${lastIsQ ? `<div style="text-align:right;"><button class="mini-link" id="tqUndo">↩ ${t('마지막 질문 취소','Undo Last Q')}</button></div>` : ''}
         ` : s.phase === 'won' ? `
           <div class="banner banner-win" style="margin-bottom:10px;">
-            🎉 ${t('정답!','Solved!')} <strong>${esc(secretText)}</strong> (${s.used}${t('번 질문','Q')} → +${Math.max(1, 21 - s.used)}${t('점',' pts')})
+            🎉 ${t('정답!','Solved!')} <strong>${esc(secretText)}</strong> (${s.used}/20${s.hintLevel ? ` · ${t(`힌트 ${s.hintLevel}회`, `${s.hintLevel} hint${s.hintLevel>1?'s':''}`)}` : ''} → +${Math.max(1, 21 - s.used)}${t('점',' pts')})
           </div>
           ${s.runSummary && s.runSummary.allScores.length ? renderHistoryPanel(s.runSummary.prevScores, s.runSummary.allScores, '점', ' pts', true) : ''}
           <button class="btn btn-primary btn-block" id="tqNext">${t('다음 문제 (역할 교대)','Next Secret (Swap Roles)')} →</button>
@@ -2602,13 +2683,22 @@
 
       ${s.log.length ? `
         <div class="panel">
-          <div class="panel-title"><span>${t('질문 카운터','Question Log')}</span><span>${s.log.length}</span></div>
+          <div class="panel-title"><span>${t('질문 & 힌트 기록','Question & Hint Log')}</span><span>${s.used} / 20</span></div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            ${s.log.map((ans, i) => {
-              const cls = ans === 'yes' ? 'badge-pass' : ans === 'no' ? 'badge-fail' : 'badge-warn';
-              const sym = ans === 'yes' ? '✓' : ans === 'no' ? '✕' : '~';
-              return `<span class="${cls}" style="padding:4px 8px;border-radius:8px;font-size:12px;font-weight:700;">Q${i + 1} ${sym}</span>`;
-            }).join('')}
+            ${(() => {
+              let qNum = 0;
+              return s.log.map(entry => {
+                if (entry.startsWith('h')) {
+                  const lvl = Number(entry.slice(1));
+                  const cost = TWENTYQ_HINT_COSTS[lvl - 1];
+                  return `<span class="badge-warn" style="padding:4px 8px;border-radius:8px;font-size:12px;font-weight:700;">💡 H${lvl} (−${cost}Q)</span>`;
+                }
+                qNum += 1;
+                const cls = entry === 'yes' ? 'badge-pass' : entry === 'no' ? 'badge-fail' : 'badge-warn';
+                const sym = entry === 'yes' ? '✓' : entry === 'no' ? '✕' : '~';
+                return `<span class="${cls}" style="padding:4px 8px;border-radius:8px;font-size:12px;font-weight:700;">Q${qNum} ${sym}</span>`;
+              }).join('');
+            })()}
           </div>
         </div>
       ` : ''}
@@ -2628,17 +2718,34 @@
     });
     const undoBtn = el.querySelector('#tqUndo');
     if (undoBtn) undoBtn.onclick = () => {
-      if (!s.log.length) return;
+      if (!s.log.length || !['yes','no','kinda'].includes(s.log[s.log.length - 1])) return;
       sfx('tap');
       s.log.pop();
-      s.used = s.log.length;
+      s.used = Math.max(0, s.used - 1);
       renderGameView();
     };
-    const catBtn = el.querySelector('#tqCatToggle');
-    if (catBtn) catBtn.onclick = () => {
-      sfx('tap');
-      s.showCat = !s.showCat;
+    const hintBtn = el.querySelector('#tqHintBtn');
+    if (hintBtn) hintBtn.onclick = () => {
+      if (!canBuyHint || s.phase !== 'play') return;
+      sfx('lock');
+      s.hintLevel += 1;
+      s.used += nextHintCost;
+      s.log.push('h' + s.hintLevel);
+      const h = getTwentyQHint(s.item, s.hintLevel, appState.lang);
+      speak(`힌트 ${s.hintLevel}, ${h.labelKo}: ${h.valKo}. 질문 ${nextHintCost}개가 차감됩니다.`,
+            `Hint ${s.hintLevel}, ${h.labelEn}: ${h.valEn}. Costs ${nextHintCost} questions.`);
       renderGameView();
+    };
+    const speakHintsBtn = el.querySelector('#tqSpeakHints');
+    if (speakHintsBtn) speakHintsBtn.onclick = () => {
+      const koParts = [];
+      const enParts = [];
+      for (let lvl = 1; lvl <= s.hintLevel; lvl++) {
+        const h = getTwentyQHint(s.item, lvl, appState.lang);
+        koParts.push(`${h.labelKo}: ${h.valKo}`);
+        enParts.push(`${h.labelEn}: ${h.valEn}`);
+      }
+      speak(`열린 힌트. ${koParts.join('. ')}.`, `Unlocked hints. ${enParts.join('. ')}.`, true);
     };
     const swapBtn = el.querySelector('#tqSwap');
     if (swapBtn) swapBtn.onclick = () => {
@@ -6189,14 +6296,14 @@
       rulesEn: [
         'Co-op Goal: Guess the secret subject in 20 Yes/No questions or fewer.',
         'Keeper: Views the secret subject, answers Yes / No / Kinda out loud, and taps the matching button to track the count.',
-        'Category Hint: Tap Show Category anytime if the Guesser wants a starting nudge.',
-        'Scoring: Solving in Q questions earns (21 − Q) points. Swap roles after each round (or keep one player as Guesser).'
+        'Escalating Hints: Unlock up to 4 tiered hints (Category −2Q, Length −3Q, First Letter −4Q, Pattern −5Q) from your 20-question budget.',
+        'Scoring: Fewer questions/hints used = more points (21 − total used).'
       ],
       rulesKo: [
-        '협동 목표: 20번 이하의 예/아니오 질문으로 숨겨진 주제를 맞히세요.',
-        '출제자: 비밀 주제를 확인하고 말로 답하면서 예/아니오/애매함 버튼을 눌러 질문 횟수를 기록합니다.',
-        '카테고리 힌트: 막힐 때 [카테고리 힌트]를 눌러 분류를 공개할 수 있습니다.',
-        '점수: Q번 질문 만에 맞히면 (21 − Q)점을 얻습니다. [역할 교대]로 출제자를 자유롭게 바꿀 수 있습니다.'
+        '역할: 출제자 1명이 비밀 주제(예: 사물, 동물, 장소)를 확인하고, 추리자는 최대 20번의 예/아니오 질문을 던집니다.',
+        '진행: 출제자는 질문마다 예(✓), 아니오(✕), 애매함(~) 버튼을 눌러 질문 횟수를 기록합니다.',
+        '단계별 힌트: 막힐 때 최대 4단계 힌트를 열 수 있으며 단계가 오를수록 질문 비용이 커집니다(카테고리 −2Q · 글자 수 −3Q · 첫 초성 −4Q · 전체 초성 −5Q).',
+        '점수: 질문과 힌트 비용을 적게 쓸수록 높은 점수(21 − 총 사용량)!'
       ]
     },
     'goofspiel': {
