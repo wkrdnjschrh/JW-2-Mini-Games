@@ -282,6 +282,37 @@
   .num-btn.selected { background: var(--accent); color: #1b1410; border-color: var(--accent); }
   .num-btn.used { opacity: 0.28; text-decoration: line-through; pointer-events: none; }
 
+  /* Goose's Deal Feather Cards */
+  .feather-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .feather-card {
+    min-height: 76px;
+    padding: 9px 6px 8px;
+    border-radius: 18px 6px 18px 6px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: transform 0.1s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  }
+  .feather-card:active { transform: scale(0.97); }
+  .feather-card svg { width: 22px; height: 22px; opacity: 0.85; }
+  .feather-card .feather-num { font-size: 1.15rem; font-weight: 800; line-height: 1.1; }
+  .feather-card .feather-sub { font-size: 0.64rem; font-weight: 600; color: var(--text-muted); line-height: 1; min-height: 10px; }
+  .feather-card.selected {
+    background: var(--accent);
+    color: #1b1410;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(232, 168, 56, 0.35);
+  }
+  .feather-card.selected svg { opacity: 1; }
+  .feather-card.selected .feather-sub { color: rgba(27, 20, 16, 0.8); }
+  .feather-card.used { opacity: 0.24; pointer-events: none; filter: grayscale(0.6); }
+  .feather-card.used .feather-num { text-decoration: line-through; }
+
   /* Log & Badges */
   .log-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
   .log-item {
@@ -2092,6 +2123,8 @@
   }
 
   // ---------- 3. GOOSE'S DEAL (1-9 FEATHERS FOR BREADCRUMBS, 1 BEATS 9 + LOOKAHEAD) ----------
+  const FEATHER_SVG = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 3.8C16.5 3.6 12.2 5.4 9.1 8.5C6.4 11.2 5.1 14.7 5.2 17.8L3.5 20.5L5.2 20.5L6.5 18.8C9.6 18.9 13.1 17.6 15.8 14.9C18.9 11.8 20.7 7.5 20.2 3.8Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M5 19L17.5 6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12.5 8.5L15.5 9.5M9.5 11.5L13 12.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/></svg>`;
+
   function initGoofspiel() {
     gState = {
       prizes: shuffle([1,2,3,4,5,6,7,8,9]),
@@ -2102,6 +2135,7 @@
       p1Score: 0,
       p2Score: 0,
       p1Bid: null,
+      draftBid: null,
       phase: 'p1', // 'p1', 'p2', 'reveal', 'over'
       lastResult: '',
       log: []
@@ -2113,12 +2147,20 @@
     const nextPrize = s.round + 1 < 9 ? s.prizes[s.round + 1] : null;
     const pot = (prize || 0) + s.carry;
 
-    const featherBtn = (n, hand, attr) => {
+    const featherCard = (n, hand) => {
       const used = !hand.includes(n);
-      const isGolden = n === 1;
-      const goldStyle = isGolden && !used ? 'border-color:var(--amber);color:var(--amber);' : '';
-      return `<button class="num-btn ${used ? 'used' : ''}" style="${goldStyle}" ${attr}="${n}">${isGolden ? '✨1' : n}</button>`;
+      const isSel = !used && s.draftBid === n;
+      const sub = n === 1 ? t('9 역전', 'beats 9') : '';
+      return `<button class="feather-card ${isSel ? 'selected' : ''} ${used ? 'used' : ''}" data-gs-pick="${n}" ${used ? 'disabled' : ''}>${FEATHER_SVG}<span class="feather-num">${n}</span><span class="feather-sub">${sub}</span></button>`;
     };
+
+    const confirmLabel = s.phase === 'p1'
+      ? (s.draftBid !== null
+          ? `🔒 ${t(`깃털 ${s.draftBid}개 잠그기`, `Lock ${s.draftBid} Feather${s.draftBid === 1 ? '' : 's'}`)}`
+          : `🪶 ${t('깃털을 먼저 선택하세요', 'Select a Feather First')}`)
+      : (s.draftBid !== null
+          ? `🪿 ${t(`거래 공개! (${s.draftBid}🪶)`, `Reveal Deal! (${s.draftBid}🪶)`)}`
+          : `🪶 ${t('깃털을 먼저 선택하세요', 'Select a Feather First')}`);
 
     el.innerHTML = `
       <div class="panel">
@@ -2139,30 +2181,32 @@
             <span>🍞 ${t('이번 빵부스러기', 'Breadcrumbs Pot')}: <strong style="font-size:1.3rem;">${pot}</strong>${s.carry > 0 ? ` <span style="font-size:.78rem;">(${prize}+${t('이월','carry')} ${s.carry})</span>` : ''}</span>
             <span style="font-size:.82rem;opacity:.9;">${nextPrize !== null ? `👀 ${t('다음 예정','Next')}: <strong>${nextPrize}🍞</strong>` : `🔥 ${t('마지막 거래!','Final Deal!')}`}</span>
           </div>
-          <div style="font-size:.76rem;color:var(--muted);text-align:center;margin-bottom:10px;">
-            🪶 ${t('규칙: 큰 깃털이 승리 · 단, ✨1(황금 깃털)은 9를 이깁니다!','Rule: Higher Feathers win · Exception: ✨1 (Golden Feather) beats 9!')}
+          <div style="font-size:.76rem;color:var(--text-muted);text-align:center;margin-bottom:10px;">
+            🪶 ${t('규칙: 큰 깃털이 승리 · 단, 1(황금 깃털)은 9를 이깁니다!','Rule: Higher Feathers win · Exception: 1 (Golden Feather) beats 9!')}
           </div>
 
           ${s.phase === 'p1' ? `
             ${renderTurnBanner(
               t('1단계 · 비밀 깃털 제시', 'Step 1 · Secret Feather Bid'),
-              `${esc(appState.p1Name)}: ${t('제시할 깃털 수를 탭해 잠그세요', 'Tap a Feather bid to lock secretly')}`,
+              `${esc(appState.p1Name)}: ${t('깃털을 고른 뒤 잠그기 버튼을 누르세요', 'Select a Feather, then confirm to lock secretly')}`,
               ''
             )}
             ${!isPeekMode() ? `<div style="margin-bottom:8px;"><button class="mini-link" id="gsSpeakPot">🎧 ${t('상금·예고·상대 깃털 읽기', 'Read Pot, Next & P2 Feathers')}</button></div>` : ''}
-            <div class="num-grid" style="grid-template-columns:repeat(3,1fr);">
-              ${[1,2,3,4,5,6,7,8,9].map(n => featherBtn(n, s.p1Hand, 'data-gs-p1')).join('')}
+            <div class="feather-grid">
+              ${[1,2,3,4,5,6,7,8,9].map(n => featherCard(n, s.p1Hand)).join('')}
             </div>
+            <button class="btn btn-primary btn-block" id="gsConfirm" ${s.draftBid === null ? 'disabled' : ''}>${confirmLabel}</button>
           ` : s.phase === 'p2' ? `
             ${renderTurnBanner(
               t('2단계 · 상대 깃털 제시', 'Step 2 · Rival Feather Bid'),
-              `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(appState.p2Name)}: ${t('제시할 깃털을 선택하세요', 'Select your Feather bid')}`,
+              `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(appState.p2Name)}: ${t('깃털을 고른 뒤 거래 공개 버튼을 누르세요', 'Select a Feather, then confirm to reveal')}`,
               `🔒 ${esc(appState.p1Name)} ${t('깃털 제시 잠금 완료', 'locked in a secret Feather bid.')}`
             )}
             ${!isPeekMode() ? `<div style="margin-bottom:8px;"><button class="mini-link" id="gsSpeakP2Hand">🎧 ${t('남은 깃털 듣기', 'Hear P2 Feathers')}</button></div>` : ''}
-            <div class="num-grid" style="grid-template-columns:repeat(3,1fr);">
-              ${[1,2,3,4,5,6,7,8,9].map(n => featherBtn(n, s.p2Hand, 'data-gs-p2')).join('')}
+            <div class="feather-grid">
+              ${[1,2,3,4,5,6,7,8,9].map(n => featherCard(n, s.p2Hand)).join('')}
             </div>
+            <button class="btn btn-green btn-block" id="gsConfirm" ${s.draftBid === null ? 'disabled' : ''}>${confirmLabel}</button>
           ` : `
             <div class="banner banner-win" style="margin-bottom:10px;">${s.lastResult}</div>
             <button class="btn btn-primary btn-block" id="gsNext">${s.round >= 8 ? t('최종 결과 보기', 'See Final Result') : t('다음 거래', 'Next Deal')} →</button>
@@ -2188,19 +2232,28 @@
     const spP2 = el.querySelector('#gsSpeakP2Hand');
     if (spP2) spP2.onclick = () => speak(`남은 깃털: ${s.p2Hand.join(', ')}`, `Remaining feathers: ${s.p2Hand.join(', ')}`, true);
 
-    el.querySelectorAll('[data-gs-p1]').forEach(b => {
+    el.querySelectorAll('[data-gs-pick]').forEach(b => {
       b.onclick = () => {
-        s.p1Bid = Number(b.getAttribute('data-gs-p1'));
-        s.phase = 'p2';
-        sfx('lock');
-        speak(`잠금 완료. 빵부스러기 ${pot}점에 낼 깃털을 고르세요.`, `Locked. Choose your feathers for ${pot} breadcrumbs.`);
+        const n = Number(b.getAttribute('data-gs-pick'));
+        s.draftBid = (s.draftBid === n) ? null : n;
+        sfx('tap');
         renderGameView();
       };
     });
 
-    el.querySelectorAll('[data-gs-p2]').forEach(b => {
-      b.onclick = () => {
-        const p2Bid = Number(b.getAttribute('data-gs-p2'));
+    const conf = el.querySelector('#gsConfirm');
+    if (conf) conf.onclick = () => {
+      if (s.draftBid === null) return;
+      if (s.phase === 'p1') {
+        s.p1Bid = s.draftBid;
+        s.draftBid = null;
+        s.phase = 'p2';
+        sfx('lock');
+        speak(`잠금 완료. 빵부스러기 ${pot}점에 낼 깃털을 고르세요.`, `Locked. Choose your feathers for ${pot} breadcrumbs.`);
+        renderGameView();
+      } else if (s.phase === 'p2') {
+        const p2Bid = s.draftBid;
+        s.draftBid = null;
         s.p1Hand = s.p1Hand.filter(x => x !== s.p1Bid);
         s.p2Hand = s.p2Hand.filter(x => x !== p2Bid);
         if (s.p1Bid === p2Bid) {
@@ -2233,8 +2286,8 @@
         sfx(s.p1Bid === p2Bid ? 'tap' : 'lock');
         s.phase = 'reveal';
         renderGameView();
-      };
-    });
+      }
+    };
 
     const next = el.querySelector('#gsNext');
     if (next) next.onclick = () => {
@@ -2247,6 +2300,7 @@
       } else {
         s.phase = 'p1';
         s.p1Bid = null;
+        s.draftBid = null;
       }
       renderGameView();
     };
