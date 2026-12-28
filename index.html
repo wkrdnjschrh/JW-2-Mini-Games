@@ -460,8 +460,8 @@
   }
   .tj-piece.p1 { background: #3b2a17; border-color: var(--accent); color: #fce1a6; }
   .tj-piece.p2 { background: #193022; border-color: var(--green); color: #bdf2cd; transform: rotate(180deg); }
-  .tj-piece .tj-sym { font-size: 1.35rem; }
-  .tj-piece .tj-sub { font-size: 0.62rem; font-weight: 700; opacity: 0.85; letter-spacing: 0.02em; }
+  .tj-piece .tj-sym { font-size: 1.55rem; line-height: 1.05; }
+  .tj-piece .tj-sub { font-size: 0.56rem; font-weight: 700; opacity: 0.9; letter-spacing: 0.01em; margin-top: 1px; }
   .tj-dot {
     position: absolute;
     width: 5px; height: 5px;
@@ -838,8 +838,10 @@
     { id: 'twenty-q', emoji: '❓', cat: 'word', titleKo: '스무고개', titleEn: '20 Questions', subKo: '예/아니오 질문 20번 안에 비밀 주제 추리 (협동)', subEn: 'Co-op Yes/No verbal deduction in 20 questions', badge: 'Co-op' },
     { id: 'goofspiel', emoji: '🪿', cat: 'tactics', titleKo: '거위의 딜', titleEn: "Goose's Deal", subKo: '깃털(1~9)로 빵부스러기 경매 · 1이 9를 이김 · 다음 상금 예고', subEn: 'Bid 1–9 Feathers for Breadcrumbs · 1 beats 9 · Next-pot preview', badge: 'Tactics' },
     { id: 'gradation', emoji: '⬛', cat: 'bluff', titleKo: '그라데이션', titleEn: 'Gradation', subKo: '7개 그라데이션 통(0~9 오름차순 · 합 ≤30) 색깔 심리전', subEn: '7 gradient cups (0–9 ascending, sum ≤30) color-signal duel', badge: 'Bluff' },
-    { id: 'twelve-janggi', emoji: '♟️', cat: 'tactics', titleKo: '십이장기', titleEn: 'Twelve Janggi', subKo: '3×4 미니 장기 · 왕 포획 또는 적진 진입 생존 승리', subEn: '3×4 mini chess from The Genius · Capture King or survive Try', badge: 'Tactics' },
+    { id: 'twelve-janggi', emoji: '🦁', cat: 'tactics', titleKo: '십이장기 (동물 장기)', titleEn: 'Animal Janggi', subKo: '3×4 동물 장기 · 사자 포획 또는 적진 진입 생존 승리', subEn: '3×4 Animal Shogi / Twelve Janggi · Catch Lion or survive Try', badge: 'Tactics' },
     { id: 'one-card', emoji: '🎲', cat: 'bluff', titleKo: '원카드 블러핑', titleEn: 'One-Card Bluff', subKo: '1~6 히든 카드 · 1이 6을 이김 · 팟 레이즈 1회 제한', subEn: '1–6 single-card bluff · 1 beats 6 · capped pot-raise', badge: 'Bluff' },
+    { id: 'indian-poker', emoji: '🎴', cat: 'bluff', titleKo: '인디언 포커', titleEn: 'Indian Poker', subKo: '상대 카드만 보고 베팅 · 10으로 폴드 시 패널티 5칩', subEn: 'See opponent’s card only · 10-fold penalty (−5 chips)', badge: 'Bluff' },
+    { id: 'hit-stay', emoji: '🎯', cat: 'bluff', titleKo: '히트 앤 스테이', titleEn: 'Mini Hit & Stay', subKo: '데블스 플랜 S3 영감 · 목표(5~12) 초과 시 버스트 · 히트/스테이 심리전', subEn: 'Inspired by Devil’s Plan S3 · Don’t bust target (5–12) · Hit or Stay', badge: 'Bluff' },
     { id: 'three-lane', emoji: '⚔️', cat: 'tactics', titleKo: '삼로 공방전', titleEn: 'Three-Lane Blitz', subKo: '3개 전선 동시 에너지 배분 + 눈치 싸움', subEn: 'Simultaneous 3-lane tug-of-war resource duel', badge: 'Tactics' },
     { id: 'blind-split', emoji: '⚖️', cat: 'bluff', titleKo: '블라인드 분배전', titleEn: 'Blind Split', subKo: '절반만 아는 정보로 나누고 고르는 게임 이론', subEn: 'Asymmetric I-Cut-You-Choose with hidden lot values', badge: 'Game Theory' },
     { id: 'double-agent', emoji: '🕵️', cat: 'bluff', titleKo: '이중 스파이', titleEn: 'Double Agent', subKo: '3×3 거점 침투 + 지뢰 경고 블러핑', subEn: '3×3 raid grid with mine-warning bluffs', badge: 'Bluff' },
@@ -2907,11 +2909,11 @@
 
   // ---------- 3C. TWELVE JANGGI (3x4 MINI SHOGI / THE GENIUS) ----------
   const TJ_META = {
-    K: { ko: '왕', en: 'K', nameKo: '왕', nameEn: 'King', dirs: [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]] },
-    R: { ko: '장', en: 'R', nameKo: '장', nameEn: 'Rook', dirs: [[-1,0],[1,0],[0,-1],[0,1]] },
-    B: { ko: '상', en: 'B', nameKo: '상', nameEn: 'Bishop', dirs: [[-1,-1],[-1,1],[1,-1],[1,1]] },
-    P: { ko: '자', en: 'P', nameKo: '자', nameEn: 'Pawn', dirs: [[-1,0]] },
-    Q: { ko: '후', en: 'Q', nameKo: '후', nameEn: 'Feudal', dirs: [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,0]] }
+    K: { ko: '🦁', en: '🦁', nameKo: '사자', nameEn: 'Lion', dirs: [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]] },
+    R: { ko: '🦒', en: '🦒', nameKo: '기린', nameEn: 'Giraffe', dirs: [[-1,0],[1,0],[0,-1],[0,1]] },
+    B: { ko: '🐘', en: '🐘', nameKo: '코끼리', nameEn: 'Elephant', dirs: [[-1,-1],[-1,1],[1,-1],[1,1]] },
+    P: { ko: '🐥', en: '🐥', nameKo: '병아리', nameEn: 'Chick', dirs: [[-1,0]] },
+    Q: { ko: '🐔', en: '🐔', nameKo: '닭', nameEn: 'Hen', dirs: [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,0]] }
   };
   const TJ_DOT_POS = {
     '-1,-1': 'top:3px;left:3px;',
@@ -3016,7 +3018,7 @@
           inner = `<div class="tj-piece ${cell.owner}">
             ${dots}
             <span class="tj-sym">${esc(tjLabel(cell.type))}</span>
-            <span class="tj-sub">${appState.lang === 'ko' ? cell.type : TJ_META[cell.type].ko}</span>
+            <span class="tj-sub">${esc(appState.lang === 'ko' ? TJ_META[cell.type].nameKo : TJ_META[cell.type].nameEn)}</span>
           </div>`;
         }
         return `<button class="tj-cell ${zoneCls} ${isLegal ? 'legal' : ''} ${isLegal && cell ? 'has-piece' : ''} ${isSel ? 'selected' : ''}" data-tj-cell="${r}:${c}" aria-label="${tjCoord(r, c)}">${inner}</button>`;
@@ -3024,7 +3026,7 @@
     ).join('');
 
     const campWarn = !s.winner && (s.kingInCamp.p1 || s.kingInCamp.p2)
-      ? `<div class="banner banner-info" style="margin-bottom:8px;font-size:0.82rem;">⚠️ ${esc(pName(s.kingInCamp.p1 ? 'p1' : 'p2'))} ${t('왕이 적진에 진입했습니다! 다음 턴까지 생존하면 승리!', 'King reached enemy camp! Survive this turn to win!')}</div>`
+      ? `<div class="banner banner-info" style="margin-bottom:8px;font-size:0.82rem;">⚠️ ${esc(pName(s.kingInCamp.p1 ? 'p1' : 'p2'))} ${t('사자(🦁)가 적진에 진입했습니다! 다음 턴까지 생존하면 승리!', 'Lion (🦁) reached enemy camp! Survive this turn to win!')}</div>`
       : '';
 
     el.innerHTML = `
@@ -3045,7 +3047,7 @@
 
         ${!s.winner ? `
           <div style="font-size:0.74rem;color:var(--text-muted);text-align:center;margin-top:10px;">
-            ${t('내 말이나 포로를 탭한 뒤 강조된 칸으로 이동하세요 · 자(P)가 적진에 도달하면 후(Q)로 승급', 'Tap your piece or capture, then tap a highlighted tile · Pawn promotes to Q in enemy back row')}
+            ${t('내 동물이나 포로를 탭한 뒤 강조된 칸으로 이동하세요 · 병아리(🐥)가 적진에 닿으면 닭(🐔)으로 승급', 'Tap your animal or capture, then tap a highlighted tile · Chick (🐥) promotes to Hen (🐔) in enemy back row')}
           </div>
         ` : `
           <button class="btn btn-primary btn-block" id="tjPlayAgain" style="margin-top:10px;">${t('새 대국 시작','New Match')}</button>
@@ -3105,7 +3107,7 @@
               if (captured.type === 'K') {
                 s.log.push(moveNote);
                 s.winner = cur;
-                s.winReason = t('왕(K) 포획!', 'Captured the King!');
+                s.winReason = t('사자(🦁) 포획!', 'Caught the Lion!');
                 addWin(cur);
                 s.selected = null;
                 renderGameView();
@@ -3121,7 +3123,7 @@
             if (s.kingInCamp[opp]) {
               s.log.push(moveNote);
               s.winner = cur === 'p1' ? 'p2' : 'p1';
-              s.winReason = t('왕(K) 적진 생존 (트라이 승리)!', 'King survived in enemy camp (Try)!');
+              s.winReason = t('사자(🦁) 적진 생존 (트라이 승리)!', 'Lion survived in enemy camp (Try)!');
               addWin(s.winner);
               s.selected = null;
               renderGameView();
@@ -3143,7 +3145,7 @@
             if (s.kingInCamp[opp]) {
               s.log.push(moveNote);
               s.winner = opp;
-              s.winReason = t('왕(K) 적진 생존 (트라이 승리)!', 'King survived in enemy camp (Try)!');
+              s.winReason = t('사자(🦁) 적진 생존 (트라이 승리)!', 'Lion survived in enemy camp (Try)!');
               addWin(s.winner);
               s.selected = null;
               renderGameView();
@@ -3349,6 +3351,552 @@
     if (nxt) nxt.onclick = () => { sfx('tap'); startOneCardHand(); renderGameView(); };
     const rst = el.querySelector('#ocRestart');
     if (rst) rst.onclick = () => { sfx('tap'); initOneCard(); renderGameView(); };
+  }
+
+  // ---------- 4B. INDIAN POKER ----------
+  function initIndianPoker() {
+    gState = {
+      deck: [],
+      p1Chips: 15, p2Chips: 15,
+      pot: 0,
+      p1Card: 1, p2Card: 1,
+      starter: 'p1', actor: 'p1',
+      phase: 'bet', // bet | showdown | gameover
+      toCall: 0, raises: 0, checks: 0,
+      winner: null, lastEvent: '',
+      handNum: 0,
+      log: []
+    };
+    startIndianPokerHand();
+  }
+  function startIndianPokerHand() {
+    const s = gState;
+    if (s.p1Chips <= 0 || s.p2Chips <= 0) {
+      s.phase = 'gameover';
+      s.winner = s.p1Chips > s.p2Chips ? 'p1' : 'p2';
+      addWin(s.winner);
+      return;
+    }
+    if (s.deck.length < 2) {
+      const fresh = [];
+      for (let v = 1; v <= 10; v++) { fresh.push(v, v); }
+      s.deck = shuffle(fresh);
+    }
+    s.handNum += 1;
+    const ante1 = Math.min(1, s.p1Chips);
+    const ante2 = Math.min(1, s.p2Chips);
+    s.p1Chips -= ante1; s.p2Chips -= ante2;
+    s.pot = ante1 + ante2;
+    s.p1Card = s.deck.pop();
+    s.p2Card = s.deck.pop();
+    s.starter = s.handNum % 2 === 1 ? 'p1' : 'p2';
+    s.actor = s.starter;
+    s.phase = 'bet';
+    s.toCall = 0; s.raises = 0; s.checks = 0;
+    s.winner = null;
+    s.lastEvent = t(`핸드 #${s.handNum}: 앤티 1칩씩 (팟 ${s.pot}) · 상대 카드만 확인하세요!`, `Hand #${s.handNum}: Ante 1 each (pot ${s.pot}) · Peek opponent's card only!`);
+    resetPeeks();
+  }
+  function renderIndianPoker(el) {
+    const s = gState;
+    const actName = pName(s.actor);
+    const opp = s.actor === 'p1' ? 'p2' : 'p1';
+    const actChips = s.actor === 'p1' ? s.p1Chips : s.p2Chips;
+    const oppChips = s.actor === 'p1' ? s.p2Chips : s.p1Chips;
+    const betSize = Math.min(2, actChips, oppChips);
+    const canBet = betSize > 0 && s.toCall === 0;
+    const callAmt = Math.min(s.toCall, actChips);
+    const maxExtra = Math.min(2, Math.max(0, actChips - callAmt), oppChips);
+    const canRaise = s.raises < 1 && s.toCall > 0 && maxExtra > 0;
+
+    let bodyHtml = '';
+    if (s.phase === 'bet') {
+      const p1See = `<div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:4px;">${esc(pName('p2'))} ${t('카드 (내 카드 아님!)','card (NOT yours!)')}</div><div class="big-num" style="color:var(--green)">${s.p2Card}</div>`;
+      const p2See = `<div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:4px;">${esc(pName('p1'))} ${t('카드 (내 카드 아님!)','card (NOT yours!)')}</div><div class="big-num" style="color:var(--accent)">${s.p1Card}</div>`;
+      bodyHtml = `
+        ${renderTurnBanner(
+          t(`베팅 · 핸드 #${s.handNum}`, `BET · HAND #${s.handNum}`),
+          s.toCall === 0
+            ? `${esc(actName)} — ${t('체크 또는 베팅', 'Check or Bet')}`
+            : `${esc(actName)} — ${t(`${callAmt}칩 콜 필요`, `Call ${callAmt} to stay`)}`,
+          s.lastEvent
+        )}
+        ${renderSecretBoxes(
+          p1See, `${pName('p2')} 카드는 ${s.p2Card}입니다`, `${pName('p2')}'s card is ${s.p2Card}`,
+          p2See, `${pName('p1')} 카드는 ${s.p1Card}입니다`, `${pName('p1')}'s card is ${s.p1Card}`,
+          s.actor
+        )}
+        <div class="panel">
+          <div class="btn-row">
+            ${s.toCall === 0 ? `
+              <button class="btn btn-block" id="ipCheck">${t('체크 (패스)','Check')}</button>
+              ${canBet ? `<button class="btn btn-primary btn-block" id="ipBet">${t(`베팅 (${betSize}칩)`, `Bet (${betSize})`)}</button>` : ''}
+            ` : `
+              <button class="btn btn-danger btn-block" id="ipFold">${t('폴드 (10이면 -5!)', 'Fold (10 = −5!)')}</button>
+              <button class="btn btn-green btn-block" id="ipCall">${t(`콜 (${callAmt})`, `Call (${callAmt})`)}</button>
+              ${canRaise ? `<button class="btn btn-primary btn-block" id="ipRaise">${t(`레이즈 (+${maxExtra})`, `Raise (+${maxExtra})`)}</button>` : ''}
+            `}
+          </div>
+          <div style="font-size:0.74rem;color:var(--text-muted);text-align:center;margin-top:8px;">
+            ${t(`덱 남은 장수: ${s.deck.length} · 10으로 폴드 시 패널티 5칩`, `Deck left: ${s.deck.length} · Folding a 10 pays −5 chips`)}
+          </div>
+        </div>
+      `;
+    } else if (s.phase === 'showdown') {
+      bodyHtml = `
+        <div class="panel">
+          <div class="banner banner-win" style="margin-bottom:10px;">${s.lastEvent}</div>
+          <div class="secret-grid">
+            <div class="secret-box revealed">
+              <div style="font-size:0.76rem;color:var(--text-muted)">${esc(pName('p1'))}</div>
+              <div class="big-num" style="color:var(--accent)">${s.p1Card}</div>
+            </div>
+            <div class="secret-box revealed">
+              <div style="font-size:0.76rem;color:var(--text-muted)">${esc(pName('p2'))}</div>
+              <div class="big-num" style="color:var(--green)">${s.p2Card}</div>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" id="ipNext" style="margin-top:12px;">${t('다음 핸드','Next Hand')}</button>
+        </div>
+      `;
+    } else {
+      bodyHtml = `
+        <div class="panel">
+          <div class="banner banner-win" style="margin-bottom:12px;">🏆 ${esc(pName(s.winner))} ${t('최종 승리!','Wins the Match!')}</div>
+          <button class="btn btn-primary btn-block" id="ipRestart">${t('새 게임 시작','Play Again')}</button>
+        </div>
+      `;
+    }
+
+    el.innerHTML = `
+      <div class="panel">
+        <div class="stat-row">
+          <span>🟡 ${esc(pName('p1'))}: <strong style="color:var(--accent)">${s.p1Chips}</strong></span>
+          <span class="pill-tag">${t('팟','Pot')} ${s.pot}</span>
+          <span>🟢 ${esc(pName('p2'))}: <strong style="color:var(--green)">${s.p2Chips}</strong></span>
+          <button class="mini-link" id="ipRestartTop">↻ ${t('초기화','Reset')}</button>
+        </div>
+      </div>
+      ${bodyHtml}
+      ${s.log.length ? `
+        <div class="panel">
+          <div class="panel-title"><span>${t('핸드 기록','Hand Log')}</span><span>${s.log.length}</span></div>
+          <div class="log-list">
+            ${s.log.slice().reverse().map(x => `<div class="log-item"><span>${x}</span></div>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+    `;
+
+    bindSecretEvents(el, renderGameView);
+    const ck = el.querySelector('#ipCheck');
+    if (ck) ck.onclick = () => {
+      sfx('tap');
+      s.checks += 1;
+      if (s.checks >= 2) {
+        if (s.p1Card > s.p2Card) {
+          s.p1Chips += s.pot;
+          s.lastEvent = `🏆 ${esc(pName('p1'))} (${s.p1Card} > ${s.p2Card}) +${s.pot}`;
+          s.log.push(`#${s.handNum}: ${esc(pName('p1'))} ${s.p1Card} vs ${s.p2Card} → +${s.pot}`);
+        } else if (s.p2Card > s.p1Card) {
+          s.p2Chips += s.pot;
+          s.lastEvent = `🏆 ${esc(pName('p2'))} (${s.p2Card} > ${s.p1Card}) +${s.pot}`;
+          s.log.push(`#${s.handNum}: ${esc(pName('p2'))} ${s.p2Card} vs ${s.p1Card} → +${s.pot}`);
+        } else {
+          const half = Math.floor(s.pot / 2);
+          s.p1Chips += half + (s.pot % 2 === 1 && s.starter === 'p1' ? 1 : 0);
+          s.p2Chips += half + (s.pot % 2 === 1 && s.starter === 'p2' ? 1 : 0);
+          s.lastEvent = `🤝 ${t(`무승부 (${s.p1Card} = ${s.p2Card}) · 팟 분할`, `Tie (${s.p1Card} = ${s.p2Card}) · Split pot`)}`;
+          s.log.push(`#${s.handNum}: ${t('무승부','Tie')} (${s.p1Card}=${s.p2Card})`);
+        }
+        s.phase = 'showdown';
+        sfx('win');
+      } else {
+        s.lastEvent = `${esc(actName)} ${t('체크','checked')}.`;
+        s.actor = opp;
+        resetPeeks();
+      }
+      renderGameView();
+    };
+    const bt = el.querySelector('#ipBet');
+    if (bt) bt.onclick = () => {
+      if (s.actor === 'p1') s.p1Chips -= betSize; else s.p2Chips -= betSize;
+      s.pot += betSize;
+      s.toCall = betSize;
+      s.lastEvent = `${esc(actName)} ${t(`베팅 ${betSize}칩`, `bet ${betSize}`)}.`;
+      s.actor = opp;
+      resetPeeks();
+      sfx('lock');
+      renderGameView();
+    };
+    const fd = el.querySelector('#ipFold');
+    if (fd) fd.onclick = () => {
+      const foldedCard = s.actor === 'p1' ? s.p1Card : s.p2Card;
+      let penalty = 0;
+      if (foldedCard === 10) {
+        penalty = Math.min(5, s.actor === 'p1' ? s.p1Chips : s.p2Chips);
+        if (s.actor === 'p1') s.p1Chips -= penalty; else s.p2Chips -= penalty;
+      }
+      const totalGain = s.pot + penalty;
+      if (opp === 'p1') s.p1Chips += totalGain; else s.p2Chips += totalGain;
+      const penTxt = penalty > 0 ? t(` (10 폴드 패널티 +${penalty}!)`, ` (10-fold penalty +${penalty}!)`) : '';
+      s.lastEvent = `🏃 ${esc(actName)} ${t('폴드','folded')} (${foldedCard}) → ${esc(pName(opp))} +${totalGain}${penTxt}`;
+      s.log.push(`#${s.handNum}: ${esc(actName)} ${t('폴드','Fold')} (${foldedCard}) → ${esc(pName(opp))} +${totalGain}${penalty ? ' ⚠️' : ''}`);
+      s.phase = 'showdown';
+      sfx(penalty > 0 ? 'bad' : 'tap');
+      renderGameView();
+    };
+    const cl = el.querySelector('#ipCall');
+    if (cl) cl.onclick = () => {
+      if (s.actor === 'p1') s.p1Chips -= callAmt; else s.p2Chips -= callAmt;
+      s.pot += callAmt;
+      if (s.p1Card > s.p2Card) {
+        s.p1Chips += s.pot;
+        s.lastEvent = `🏆 ${esc(pName('p1'))} (${s.p1Card} > ${s.p2Card}) +${s.pot}`;
+        s.log.push(`#${s.handNum}: ${esc(pName('p1'))} ${s.p1Card} vs ${s.p2Card} → +${s.pot}`);
+      } else if (s.p2Card > s.p1Card) {
+        s.p2Chips += s.pot;
+        s.lastEvent = `🏆 ${esc(pName('p2'))} (${s.p2Card} > ${s.p1Card}) +${s.pot}`;
+        s.log.push(`#${s.handNum}: ${esc(pName('p2'))} ${s.p2Card} vs ${s.p1Card} → +${s.pot}`);
+      } else {
+        const half = Math.floor(s.pot / 2);
+        s.p1Chips += half + (s.pot % 2 === 1 && s.starter === 'p1' ? 1 : 0);
+        s.p2Chips += half + (s.pot % 2 === 1 && s.starter === 'p2' ? 1 : 0);
+        s.lastEvent = `🤝 ${t(`무승부 (${s.p1Card} = ${s.p2Card}) · 팟 분할`, `Tie (${s.p1Card} = ${s.p2Card}) · Split pot`)}`;
+        s.log.push(`#${s.handNum}: ${t('무승부','Tie')} (${s.p1Card}=${s.p2Card})`);
+      }
+      s.phase = 'showdown';
+      sfx('win');
+      renderGameView();
+    };
+    const rz = el.querySelector('#ipRaise');
+    if (rz) rz.onclick = () => {
+      const pay = callAmt + maxExtra;
+      if (s.actor === 'p1') s.p1Chips -= pay; else s.p2Chips -= pay;
+      s.pot += pay;
+      s.toCall = maxExtra;
+      s.raises += 1;
+      s.lastEvent = `${esc(actName)} ${t(`레이즈 +${maxExtra}`, `raised +${maxExtra}`)}.`;
+      s.actor = opp;
+      resetPeeks();
+      sfx('lock');
+      renderGameView();
+    };
+    const nxt = el.querySelector('#ipNext');
+    if (nxt) nxt.onclick = () => { sfx('tap'); startIndianPokerHand(); renderGameView(); };
+    ['#ipRestart', '#ipRestartTop'].forEach(sel => {
+      const r = el.querySelector(sel);
+      if (r) r.onclick = () => { sfx('tap'); initIndianPoker(); renderGameView(); };
+    });
+  }
+
+  // ---------- 4C. MINI HIT & STAY (DEVIL'S PLAN S3 INSPIRED) ----------
+  function hsBuildDeck() {
+    const counts = [[-1,7],[1,7],[2,6],[3,5],[4,4],[5,3],[6,2],[7,1]];
+    const d = [];
+    for (const [val, cnt] of counts) {
+      for (let i = 0; i < cnt; i++) d.push(val);
+    }
+    return shuffle(d);
+  }
+  function hsSum(arr) { return arr.reduce((a, b) => a + b, 0); }
+  function initHitStay() {
+    gState = {
+      deck: [],
+      limit: 10,
+      p1Chips: 15, p2Chips: 15,
+      pot: 0,
+      p1Hid: [], p1Pub: [],
+      p2Hid: [], p2Pub: [],
+      stayed: { p1: false, p2: false },
+      starter: 'p1', actor: 'p1',
+      phase: 'bet1', // bet1 | draw | bet2 | showdown | gameover
+      toCall: 0, raises: 0, checks: 0,
+      winner: null, lastEvent: '',
+      handNum: 0,
+      log: []
+    };
+    startHitStayHand();
+  }
+  function startHitStayHand() {
+    const s = gState;
+    if (s.p1Chips <= 0 || s.p2Chips <= 0) {
+      s.phase = 'gameover';
+      s.winner = s.p1Chips > s.p2Chips ? 'p1' : 'p2';
+      addWin(s.winner);
+      return;
+    }
+    s.handNum += 1;
+    s.deck = hsBuildDeck();
+    s.limit = randInt(5, 12);
+    const a1 = Math.min(1, s.p1Chips), a2 = Math.min(1, s.p2Chips);
+    s.p1Chips -= a1; s.p2Chips -= a2;
+    s.pot = a1 + a2;
+    s.p1Hid = [s.deck.pop(), s.deck.pop()];
+    s.p1Pub = [s.deck.pop()];
+    s.p2Hid = [s.deck.pop(), s.deck.pop()];
+    s.p2Pub = [s.deck.pop()];
+    s.stayed = { p1: false, p2: false };
+    s.starter = s.handNum % 2 === 1 ? 'p1' : 'p2';
+    s.actor = s.starter;
+    s.phase = 'bet1';
+    s.toCall = 0; s.raises = 0; s.checks = 0;
+    s.winner = null;
+    s.lastEvent = t(`핸드 #${s.handNum} · 목표 한도 ${s.limit}! (앤티 1씩)`, `Hand #${s.handNum} · Target Limit ${s.limit}! (Ante 1 each)`);
+    resetPeeks();
+  }
+  function hsResolveShowdown(s) {
+    const t1 = hsSum(s.p1Hid) + hsSum(s.p1Pub);
+    const t2 = hsSum(s.p2Hid) + hsSum(s.p2Pub);
+    const c1 = s.p1Hid.length + s.p1Pub.length;
+    const c2 = s.p2Hid.length + s.p2Pub.length;
+    const b1 = t1 > s.limit, b2 = t2 > s.limit;
+    let res = 'tie';
+    if (b1 && b2) res = 'tie';
+    else if (b1) res = 'p2';
+    else if (b2) res = 'p1';
+    else if (t1 !== t2) res = t1 > t2 ? 'p1' : 'p2';
+    else if (c1 !== c2) res = c1 > c2 ? 'p1' : 'p2';
+
+    const tag1 = b1 ? `${t1}(BUST)` : `${t1}`;
+    const tag2 = b2 ? `${t2}(BUST)` : `${t2}`;
+    if (res === 'p1') {
+      s.p1Chips += s.pot;
+      s.lastEvent = `🏆 ${esc(pName('p1'))} ${t('승리!','Wins!')} ${tag1} vs ${tag2} · +${s.pot}`;
+      s.log.push(`#${s.handNum} (≤${s.limit}): ${esc(pName('p1'))} ${tag1} vs ${tag2} → +${s.pot}`);
+    } else if (res === 'p2') {
+      s.p2Chips += s.pot;
+      s.lastEvent = `🏆 ${esc(pName('p2'))} ${t('승리!','Wins!')} ${tag2} vs ${tag1} · +${s.pot}`;
+      s.log.push(`#${s.handNum} (≤${s.limit}): ${esc(pName('p2'))} ${tag2} vs ${tag1} → +${s.pot}`);
+    } else {
+      const half = Math.floor(s.pot / 2);
+      s.p1Chips += half + (s.pot % 2 === 1 && s.starter === 'p1' ? 1 : 0);
+      s.p2Chips += half + (s.pot % 2 === 1 && s.starter === 'p2' ? 1 : 0);
+      s.lastEvent = `🤝 ${t(`무승부 (${tag1} vs ${tag2}) · 팟 분할`, `Tie (${tag1} vs ${tag2}) · Split pot`)}`;
+      s.log.push(`#${s.handNum} (≤${s.limit}): ${t('무승부','Tie')} (${tag1} vs ${tag2})`);
+    }
+    s.phase = 'showdown';
+    sfx('win');
+  }
+  function renderHitStay(el) {
+    const s = gState;
+    const actName = pName(s.actor);
+    const opp = s.actor === 'p1' ? 'p2' : 'p1';
+    const actChips = s.actor === 'p1' ? s.p1Chips : s.p2Chips;
+    const oppChips = s.actor === 'p1' ? s.p2Chips : s.p1Chips;
+    const betSize = Math.min(2, actChips, oppChips);
+    const canBet = betSize > 0 && s.toCall === 0;
+    const callAmt = Math.min(s.toCall, actChips);
+    const maxExtra = Math.min(2, Math.max(0, actChips - callAmt), oppChips);
+    const canRaise = s.raises < 1 && s.toCall > 0 && maxExtra > 0;
+
+    const fmtCard = (v) => `<span style="display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:30px;padding:0 6px;border-radius:7px;background:${v < 0 ? '#2b191d' : 'var(--bg-card)'};border:1px solid ${v < 0 ? 'var(--red)' : 'var(--border)'};color:${v < 0 ? 'var(--red)' : 'var(--text)'};font-weight:800;font-size:0.9rem;">${v > 0 ? `+${v}` : v}</span>`;
+    const p1Tot = hsSum(s.p1Hid) + hsSum(s.p1Pub);
+    const p2Tot = hsSum(s.p2Hid) + hsSum(s.p2Pub);
+
+    const pubBoard = `
+      <div class="panel" style="padding:10px 12px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:4px;">🟡 ${esc(pName('p1'))} ${t('공개','Public')} (${s.stayed.p1 ? 'STAY' : `${s.p1Pub.length}`})</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;">${s.p1Pub.map(fmtCard).join('')}</div>
+          </div>
+          <div>
+            <div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:4px;">🟢 ${esc(pName('p2'))} ${t('공개','Public')} (${s.stayed.p2 ? 'STAY' : `${s.p2Pub.length}`})</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;">${s.p2Pub.map(fmtCard).join('')}</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const p1Sec = `<div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:4px;">${t('히든 2장','2 Hidden')}</div><div style="display:flex;gap:5px;justify-content:center;">${s.p1Hid.map(fmtCard).join('')}</div><div style="margin-top:6px;font-weight:800;color:${p1Tot > s.limit ? 'var(--red)' : 'var(--accent)'};">${t('내 합계','My Total')}: ${p1Tot} / ${s.limit}${p1Tot > s.limit ? ' (BUST!)' : ''}</div>`;
+    const p2Sec = `<div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:4px;">${t('히든 2장','2 Hidden')}</div><div style="display:flex;gap:5px;justify-content:center;">${s.p2Hid.map(fmtCard).join('')}</div><div style="margin-top:6px;font-weight:800;color:${p2Tot > s.limit ? 'var(--red)' : 'var(--green)'};">${t('내 합계','My Total')}: ${p2Tot} / ${s.limit}${p2Tot > s.limit ? ' (BUST!)' : ''}</div>`;
+
+    let bodyHtml = '';
+    if (s.phase === 'bet1' || s.phase === 'bet2') {
+      const roundLabel = s.phase === 'bet1' ? t('1차 베팅','BET 1') : t('최종 베팅','FINAL BET');
+      bodyHtml = `
+        ${renderTurnBanner(
+          `${roundLabel} · ≤ ${s.limit}`,
+          s.toCall === 0 ? `${esc(actName)} — ${t('체크 또는 베팅','Check or Bet')}` : `${esc(actName)} — ${t(`${callAmt}칩 콜 필요`, `Call ${callAmt}`)}`,
+          s.lastEvent
+        )}
+        ${pubBoard}
+        ${renderSecretBoxes(
+          p1Sec, `히든 ${s.p1Hid.join(', ')}, 합계 ${p1Tot}`, `Hidden ${s.p1Hid.join(', ')}, total ${p1Tot}`,
+          p2Sec, `히든 ${s.p2Hid.join(', ')}, 합계 ${p2Tot}`, `Hidden ${s.p2Hid.join(', ')}, total ${p2Tot}`,
+          s.actor
+        )}
+        <div class="panel">
+          <div class="btn-row">
+            ${s.toCall === 0 ? `
+              <button class="btn btn-block" id="hsCheck">${t('체크','Check')}</button>
+              ${canBet ? `<button class="btn btn-primary btn-block" id="hsBet">${t(`베팅 (${betSize})`, `Bet (${betSize})`)}</button>` : ''}
+            ` : `
+              <button class="btn btn-danger btn-block" id="hsFold">${t('폴드','Fold')}</button>
+              <button class="btn btn-green btn-block" id="hsCall">${t(`콜 (${callAmt})`, `Call (${callAmt})`)}</button>
+              ${canRaise ? `<button class="btn btn-primary btn-block" id="hsRaise">${t(`레이즈 (+${maxExtra})`, `Raise (+${maxExtra})`)}</button>` : ''}
+            `}
+          </div>
+        </div>
+      `;
+    } else if (s.phase === 'draw') {
+      const actCards = s.actor === 'p1' ? (s.p1Hid.length + s.p1Pub.length) : (s.p2Hid.length + s.p2Pub.length);
+      const canHit = s.deck.length > 0 && actCards < 7;
+      bodyHtml = `
+        ${renderTurnBanner(
+          t(`히트/스테이 · ≤ ${s.limit}`, `HIT / STAY · ≤ ${s.limit}`),
+          `${esc(actName)} — ${t('공개 카드 1장 뽑기 또는 멈춤', 'Draw 1 public card or Stay')}`,
+          s.lastEvent
+        )}
+        ${pubBoard}
+        ${renderSecretBoxes(
+          p1Sec, `히든 ${s.p1Hid.join(', ')}, 합계 ${p1Tot}`, `Hidden ${s.p1Hid.join(', ')}, total ${p1Tot}`,
+          p2Sec, `히든 ${s.p2Hid.join(', ')}, 합계 ${p2Tot}`, `Hidden ${s.p2Hid.join(', ')}, total ${p2Tot}`,
+          s.actor
+        )}
+        <div class="panel">
+          <div class="btn-row">
+            ${canHit ? `<button class="btn btn-primary btn-block" id="hsHit">${t('히트 (+1 공개)', 'Hit (+1 Public)')}</button>` : ''}
+            <button class="btn btn-green btn-block" id="hsStay">${t('스테이 (고정)', 'Stay (Lock)')}</button>
+          </div>
+          <div style="font-size:0.73rem;color:var(--text-muted);text-align:center;margin-top:8px;">
+            ${t(`덱 구성: -1×7, 1×7, 2×6, 3×5, 4×4, 5×3, 6×2, 7×1 · 동점 시 카드 수 많은 쪽 승`, `Deck: −1×7, 1×7, 2×6, 3×5, 4×4, 5×3, 6×2, 7×1 · Tiebreak: more cards`)}
+          </div>
+        </div>
+      `;
+    } else if (s.phase === 'showdown') {
+      bodyHtml = `
+        <div class="panel">
+          <div class="banner banner-win" style="margin-bottom:10px;">${s.lastEvent}</div>
+          <div class="secret-grid">
+            <div class="secret-box revealed">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:4px;">🟡 ${esc(pName('p1'))} (${s.p1Hid.length + s.p1Pub.length}${t('장','c')})</div>
+              <div style="display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-bottom:6px;">${[...s.p1Hid, ...s.p1Pub].map(fmtCard).join('')}</div>
+              <div style="font-size:1.3rem;font-weight:900;color:${p1Tot > s.limit ? 'var(--red)' : 'var(--accent)'};">${p1Tot}${p1Tot > s.limit ? ' BUST' : ''}</div>
+            </div>
+            <div class="secret-box revealed">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:4px;">🟢 ${esc(pName('p2'))} (${s.p2Hid.length + s.p2Pub.length}${t('장','c')})</div>
+              <div style="display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-bottom:6px;">${[...s.p2Hid, ...s.p2Pub].map(fmtCard).join('')}</div>
+              <div style="font-size:1.3rem;font-weight:900;color:${p2Tot > s.limit ? 'var(--red)' : 'var(--green)'};">${p2Tot}${p2Tot > s.limit ? ' BUST' : ''}</div>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" id="hsNext" style="margin-top:12px;">${t('다음 핸드','Next Hand')}</button>
+        </div>
+      `;
+    } else {
+      bodyHtml = `
+        <div class="panel">
+          <div class="banner banner-win" style="margin-bottom:12px;">🏆 ${esc(pName(s.winner))} ${t('최종 승리!','Wins the Match!')}</div>
+          <button class="btn btn-primary btn-block" id="hsRestart">${t('새 게임 시작','Play Again')}</button>
+        </div>
+      `;
+    }
+
+    el.innerHTML = `
+      <div class="panel">
+        <div class="stat-row">
+          <span>🟡 ${esc(pName('p1'))}: <strong style="color:var(--accent)">${s.p1Chips}</strong></span>
+          <span class="pill-tag">🎯 ≤${s.limit} · ${t('팟','Pot')} ${s.pot}</span>
+          <span>🟢 ${esc(pName('p2'))}: <strong style="color:var(--green)">${s.p2Chips}</strong></span>
+          <button class="mini-link" id="hsRestartTop">↻ ${t('초기화','Reset')}</button>
+        </div>
+      </div>
+      ${bodyHtml}
+      ${s.log.length ? `
+        <div class="panel">
+          <div class="panel-title"><span>${t('핸드 기록','Hand Log')}</span><span>${s.log.length}</span></div>
+          <div class="log-list">
+            ${s.log.slice().reverse().map(x => `<div class="log-item"><span>${x}</span></div>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+    `;
+
+    bindSecretEvents(el, renderGameView);
+    const advanceAfterBet = () => {
+      if (s.phase === 'bet1') {
+        s.phase = 'draw';
+        s.actor = s.starter;
+        s.toCall = 0; s.raises = 0; s.checks = 0;
+        s.lastEvent = t('1차 베팅 완료 → 히트 / 스테이 단계!', 'Bet 1 complete → Hit or Stay phase!');
+      } else {
+        hsResolveShowdown(s);
+      }
+      resetPeeks();
+    };
+    const ck = el.querySelector('#hsCheck');
+    if (ck) ck.onclick = () => {
+      sfx('tap');
+      s.checks += 1;
+      if (s.checks >= 2) {
+        advanceAfterBet();
+      } else {
+        s.lastEvent = `${esc(actName)} ${t('체크','checked')}.`;
+        s.actor = opp;
+        resetPeeks();
+      }
+      renderGameView();
+    };
+    const bt = el.querySelector('#hsBet');
+    if (bt) bt.onclick = () => {
+      if (s.actor === 'p1') s.p1Chips -= betSize; else s.p2Chips -= betSize;
+      s.pot += betSize; s.toCall = betSize;
+      s.lastEvent = `${esc(actName)} ${t(`베팅 ${betSize}`, `bet ${betSize}`)}.`;
+      s.actor = opp; resetPeeks(); sfx('lock'); renderGameView();
+    };
+    const fd = el.querySelector('#hsFold');
+    if (fd) fd.onclick = () => {
+      if (opp === 'p1') s.p1Chips += s.pot; else s.p2Chips += s.pot;
+      s.lastEvent = `🏃 ${esc(actName)} ${t('폴드','folded')} → ${esc(pName(opp))} +${s.pot}`;
+      s.log.push(`#${s.handNum} (≤${s.limit}): ${esc(actName)} ${t('폴드','Fold')} → ${esc(pName(opp))} +${s.pot}`);
+      s.phase = 'showdown'; sfx('tap'); renderGameView();
+    };
+    const cl = el.querySelector('#hsCall');
+    if (cl) cl.onclick = () => {
+      if (s.actor === 'p1') s.p1Chips -= callAmt; else s.p2Chips -= callAmt;
+      s.pot += callAmt;
+      advanceAfterBet();
+      if (s.phase !== 'showdown') sfx('lock');
+      renderGameView();
+    };
+    const rz = el.querySelector('#hsRaise');
+    if (rz) rz.onclick = () => {
+      const pay = callAmt + maxExtra;
+      if (s.actor === 'p1') s.p1Chips -= pay; else s.p2Chips -= pay;
+      s.pot += pay; s.toCall = maxExtra; s.raises += 1;
+      s.lastEvent = `${esc(actName)} ${t(`레이즈 +${maxExtra}`, `raised +${maxExtra}`)}.`;
+      s.actor = opp; resetPeeks(); sfx('lock'); renderGameView();
+    };
+    const hit = el.querySelector('#hsHit');
+    if (hit) hit.onclick = () => {
+      const card = s.deck.pop();
+      if (s.actor === 'p1') s.p1Pub.push(card); else s.p2Pub.push(card);
+      s.lastEvent = `${esc(actName)} ${t('히트! 공개 카드', 'Hit! Public card')} <strong>${card > 0 ? `+${card}` : card}</strong>`;
+      if (!s.stayed[opp]) { s.actor = opp; resetPeeks(); }
+      sfx('lock');
+      renderGameView();
+    };
+    const st = el.querySelector('#hsStay');
+    if (st) st.onclick = () => {
+      s.stayed[s.actor] = true;
+      s.lastEvent = `${esc(actName)} ${t('스테이(고정)!','stayed!')}`;
+      if (s.stayed.p1 && s.stayed.p2) {
+        s.phase = 'bet2';
+        s.actor = s.starter;
+        s.toCall = 0; s.raises = 0; s.checks = 0;
+        s.lastEvent = t('양쪽 스테이 → 최종 베팅!', 'Both stayed → Final betting round!');
+      } else {
+        s.actor = opp;
+      }
+      resetPeeks(); sfx('tap'); renderGameView();
+    };
+    const nxt = el.querySelector('#hsNext');
+    if (nxt) nxt.onclick = () => { sfx('tap'); startHitStayHand(); renderGameView(); };
+    ['#hsRestart', '#hsRestartTop'].forEach(sel => {
+      const r = el.querySelector(sel);
+      if (r) r.onclick = () => { sfx('tap'); initHitStay(); renderGameView(); };
+    });
   }
 
   // ---------- 5. THREE-LANE BLITZ ----------
@@ -4666,16 +5214,16 @@
     'twelve-janggi': {
       init: initTwelveJanggi, render: renderTwelveJanggi,
       rulesEn: [
-        'Board: 3×4 mini chess with 4 piece types (dots show legal move directions): King (8 dirs), Rook (4 orthogonal), Bishop (4 diagonal), Pawn (forward only).',
-        'Promotion: When a Pawn moves into the opponent\'s back row, it promotes to Feudal (Q), moving orthogonally or diagonally forward (6 dirs).',
-        'Captures & Drops: Captured pieces go to your tray (promoted Q reverts to P). On your turn, either move a piece OR drop a capture onto any empty tile (except the opponent\'s back row).',
-        'Winning: Capture the opponent\'s King, OR move your King into the opponent\'s back row and survive 1 turn.'
+        'Board: 3×4 Animal Shogi / Twelve Janggi (dots show legal move directions): Lion 🦁 (8 dirs), Giraffe 🦒 (4 orthogonal), Elephant 🐘 (4 diagonal), Chick 🐥 (forward only).',
+        'Promotion: When a Chick 🐥 moves into the opponent\'s back row, it promotes to Hen 🐔 (orthogonal + forward diagonals, 6 dirs).',
+        'Captures & Drops: Captured animals join your tray (Hen reverts to Chick). On your turn, move an animal OR drop a capture onto any empty tile (except the opponent\'s back row).',
+        'Winning: Catch the opponent\'s Lion 🦁, OR move your Lion into the opponent\'s back row and survive 1 turn (Try).'
       ],
       rulesKo: [
-        '보드: 3×4 미니 장기로, 말 위의 점이 이동 방향을 뜻합니다 — 왕(8방향), 장(상하좌우), 상(대각 4방향), 자(앞 1칸).',
-        '승급: 자(P)가 상대 진영 끝 줄에 이동해 도달하면 후(Q, 상하좌우 + 대각 앞 2방향)로 승급합니다.',
-        '포로 배치: 잡은 말은 내 포로가 됩니다(후는 자로 복귀). 내 턴에 말을 이동하거나, 상대 끝 줄을 제외한 빈 칸에 포로를 내려놓을 수 있습니다.',
-        '승리: 상대 왕(K)을 잡거나, 내 왕이 상대 진영 끝 줄에 들어가 1턴을 버티면(트라이) 승리합니다!'
+        '보드: 3×4 동물 장기(십이장기) — 말 위의 점이 이동 방향입니다: 사자 🦁(8방향), 기린 🦒(상하좌우), 코끼리 🐘(대각 4방향), 병아리 🐥(앞 1칸).',
+        '승급: 병아리 🐥가 상대 진영 끝 줄에 도달하면 닭 🐔(상하좌우 + 대각 앞 2방향)으로 승급합니다.',
+        '포로 배치: 잡은 동물은 내 포로가 됩니다(닭은 병아리로 복귀). 내 턴에 이동하거나 상대 끝 줄을 제외한 빈 칸에 내려놓을 수 있습니다.',
+        '승리: 상대 사자 🦁를 잡거나, 내 사자가 상대 진영 끝 줄에 들어가 1턴을 버티면(트라이) 승리합니다!'
       ]
     },
     'gradation': {
@@ -4706,6 +5254,36 @@
         '베팅: 체크 또는 팟 베팅(2). 베팅을 받으면 폴드, 콜, 팟 레이즈(핸드당 1회 제한) 중 선택합니다.',
         '쇼다운: 높은 숫자가 이기지만, 예외적으로 1은 6을 이깁니다! (15핸드에 1번꼴 발생)',
         '승리: 상대 칩을 모두 가져오면 승리합니다.'
+      ]
+    },
+    'indian-poker': {
+      init: initIndianPoker, render: renderIndianPoker,
+      rulesEn: [
+        'Setup: 20-card deck (two each of 1–10). Both start with 15 chips and ante 1 per hand.',
+        'Hidden Rule: In your secret peek box you see the OPPONENT\'s card — never your own!',
+        'Betting & 10-Penalty: Check or Bet (2); facing a bet, Fold / Call / Raise (+2, max 1). Folding while holding a 10 pays an extra 5-chip penalty!',
+        'Showdown: Higher card wins the pot (tie splits). First to win all opponent chips wins.'
+      ],
+      rulesKo: [
+        '준비: 1~10 숫자 각 2장(총 20장). 각자 15칩으로 시작하며 매 핸드 앤티 1칩을 냅니다.',
+        '핵심 규칙: 내 비밀 확인 칸에는 내 카드가 아닌 상대의 카드가 보입니다!',
+        '베팅 및 10 패널티: 체크/베팅(2), 폴드/콜/레이즈(+2, 최대 1회). 10을 들고 폴드하면 5칩을 추가로 상대에게 줍니다!',
+        '쇼다운: 높은 숫자가 팟을 가져갑니다(동점 분할). 상대 칩을 모두 따면 승리.'
+      ]
+    },
+    'hit-stay': {
+      init: initHitStay, render: renderHitStay,
+      rulesEn: [
+        'Deck & Limit: Weighted 35-card deck (−1×7, 1×7, 2×6, 3×5, 4×4, 5×3, 6×2, 7×1) and a random target limit (5–12) each hand.',
+        'Hands: Each player starts with 2 hidden cards (secret box) and 1 public card. Ante 1 chip each.',
+        'Flow: Bet 1 → Hit (+1 public card) or Stay until both lock in → Final Bet → Showdown.',
+        'Showdown: Closest total to the target WITHOUT exceeding it wins. Exceeding busts. Ties break by more cards!'
+      ],
+      rulesKo: [
+        '덱과 목표: 가중치 35장 덱(−1×7, 1×7, 2×6, 3×5, 4×4, 5×3, 6×2, 7×1)과 매 핸드 무작위 목표 숫자(5~12)가 공개됩니다.',
+        '카드: 각자 히든 2장(비밀 칸) + 공개 1장으로 시작합니다(앤티 1칩).',
+        '진행: 1차 베팅 → 히트(공개 카드 +1) 또는 스테이 → 최종 베팅 → 쇼다운.',
+        '승부: 목표를 넘지 않고 가장 가까운 쪽 승리(초과 시 버스트). 동점 시 카드 장수가 많은 쪽이 이깁니다!'
       ]
     },
     'three-lane': {
@@ -4851,7 +5429,7 @@
     main.innerHTML = `
       <div class="filter-row">
         ${[
-          ['all', t('전체 (15)','All (15)')],
+          ['all', t('전체 (17)','All (17)')],
           ['bluff', t('블러핑/심리','Bluff & Theory')],
           ['deduction', t('추리/논리','Deduction')],
           ['tactics', t('자원/전략','Tactics')],
