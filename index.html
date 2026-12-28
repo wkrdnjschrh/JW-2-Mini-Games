@@ -749,7 +749,7 @@
     { id: 'twenty-q', emoji: '❓', cat: 'word', titleKo: '스무고개', titleEn: '20 Questions', subKo: '예/아니오 질문 20번 안에 비밀 주제 추리 (협동)', subEn: 'Co-op Yes/No verbal deduction in 20 questions', badge: 'Co-op' },
     { id: 'goofspiel', emoji: '🪿', cat: 'tactics', titleKo: '거위의 딜', titleEn: "Goose's Deal", subKo: '깃털(1~9)로 빵부스러기 경매 · 1이 9를 이김 · 다음 상금 예고', subEn: 'Bid 1–9 Feathers for Breadcrumbs · 1 beats 9 · Next-pot preview', badge: 'Tactics' },
     { id: 'gradation', emoji: '⬛', cat: 'bluff', titleKo: '그라데이션', titleEn: 'Gradation', subKo: '7개 그라데이션 통(0~9 오름차순 · 합 ≤30) 색깔 심리전', subEn: '7 gradient cups (0–9 ascending, sum ≤30) color-signal duel', badge: 'Bluff' },
-    { id: 'one-card', emoji: '🎲', cat: 'bluff', titleKo: '원카드 블러핑', titleEn: 'One-Card Bluff', subKo: '1~10 히든 카드 포커 심리전', subEn: '1–10 single-card hidden betting duel', badge: 'Bluff' },
+    { id: 'one-card', emoji: '🎲', cat: 'bluff', titleKo: '원카드 블러핑', titleEn: 'One-Card Bluff', subKo: '1~6 히든 카드 · 1이 6을 이김 · 팟 레이즈 1회 제한', subEn: '1–6 single-card bluff · 1 beats 6 · capped pot-raise', badge: 'Bluff' },
     { id: 'three-lane', emoji: '⚔️', cat: 'tactics', titleKo: '삼로 공방전', titleEn: 'Three-Lane Blitz', subKo: '3개 전선 동시 에너지 배분 + 눈치 싸움', subEn: 'Simultaneous 3-lane tug-of-war resource duel', badge: 'Tactics' },
     { id: 'blind-split', emoji: '⚖️', cat: 'bluff', titleKo: '블라인드 분배전', titleEn: 'Blind Split', subKo: '절반만 아는 정보로 나누고 고르는 게임 이론', subEn: 'Asymmetric I-Cut-You-Choose with hidden lot values', badge: 'Game Theory' },
     { id: 'double-agent', emoji: '🕵️', cat: 'bluff', titleKo: '이중 스파이', titleEn: 'Double Agent', subKo: '3×3 거점 침투 + 지뢰 경고 블러핑', subEn: '3×3 raid grid with mine-warning bluffs', badge: 'Bluff' },
@@ -2814,13 +2814,13 @@
     };
   }
 
-  // ---------- 4. ONE-CARD BLUFF ----------
+  // ---------- 4. ONE-CARD BLUFF (CAND B1: 1-6, 1>6, BET 2 POT, CAPPED POT-RAISE) ----------
   function initOneCard() {
     gState = {
       p1Chips: 15, p2Chips: 15, pot: 0, round: 0,
       p1Card: null, p2Card: null,
-      actor: 'p1', toCall: 0, checkedOnce: false,
-      phase: 'bet', msg: '', lastEvent: ''
+      actor: 'p1', toCall: 0, raises: 0, checkedOnce: false,
+      phase: 'bet', msg: '', lastEvent: '', log: []
     };
     startOneCardHand();
   }
@@ -2831,12 +2831,12 @@
       addWin(s.p1Chips > 0 ? 'p1' : 'p2');
       return;
     }
-    const deck = shuffle([1,2,3,4,5,6,7,8,9,10]);
+    const deck = shuffle([1,2,3,4,5,6]);
     s.round += 1;
     s.p1Chips -= 1; s.p2Chips -= 1; s.pot = 2;
     s.p1Card = deck[0]; s.p2Card = deck[1];
     s.actor = s.round % 2 === 1 ? 'p1' : 'p2';
-    s.toCall = 0; s.checkedOnce = false;
+    s.toCall = 0; s.raises = 0; s.checkedOnce = false;
     s.phase = 'bet'; s.msg = '';
     s.lastEvent = `${t('핸드','Hand')} #${s.round} — ${t('앤티 1칩씩 투입 (팟 2)', '1-chip ante posted (Pot: 2)')}`;
     resetPeeks();
@@ -2846,8 +2846,9 @@
     const actName = pName(s.actor);
     const actChips = s.actor === 'p1' ? s.p1Chips : s.p2Chips;
     const oppChips = s.actor === 'p1' ? s.p2Chips : s.p1Chips;
-    const maxBet = Math.min(actChips, oppChips);
-    const maxRaiseExtra = Math.min(2, Math.max(0, actChips - s.toCall), oppChips);
+    const betAmt = Math.min(2, actChips, oppChips);
+    const potAfterCall = s.pot + Math.min(s.toCall, actChips);
+    const raiseExtra = s.raises < 1 ? Math.min(potAfterCall, Math.max(0, actChips - s.toCall), oppChips) : 0;
 
     el.innerHTML = `
       <div class="panel">
@@ -2863,7 +2864,7 @@
         ` : `
           ${s.phase === 'bet' ? renderTurnBanner(
             t('베팅 차례', 'Betting Turn'),
-            `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(actName)}${s.toCall > 0 ? ` (${t('콜 비용','To Call')}: ${s.toCall})` : ''}`,
+            `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(actName)}${s.toCall > 0 ? ` (${t('콜 비용','To Call')}: ${Math.min(s.toCall, actChips)})` : ''}`,
             s.lastEvent
           ) : ''}
 
@@ -2881,13 +2882,11 @@
             <div class="btn-row">
               ${s.toCall === 0 ? `
                 <button class="btn btn-secondary" id="ocCheck">${t('체크', 'Check')}</button>
-                <button class="btn btn-primary" data-oc-bet="1" ${maxBet<1?'disabled':''}>${t('베팅 1', 'Bet 1')}</button>
-                <button class="btn btn-primary" data-oc-bet="2" ${maxBet<2?'disabled':''}>${t('베팅 2', 'Bet 2')}</button>
-                <button class="btn btn-primary" data-oc-bet="3" ${maxBet<3?'disabled':''}>${t('베팅 3', 'Bet 3')}</button>
+                <button class="btn btn-primary" id="ocBetPot" ${betAmt <= 0 ? 'disabled' : ''}>${t('팟 베팅', 'Bet Pot')} (${betAmt})</button>
               ` : `
                 <button class="btn btn-red" id="ocFold">${t('폴드', 'Fold')}</button>
                 <button class="btn btn-green" id="ocCall">${t('콜', 'Call')} (${Math.min(s.toCall, actChips)})</button>
-                <button class="btn btn-primary" id="ocRaise" ${maxRaiseExtra <= 0 ? 'disabled' : ''}>${t('레이즈', 'Raise')} +${maxRaiseExtra || 2}</button>
+                ${s.raises < 1 && raiseExtra > 0 ? `<button class="btn btn-primary" id="ocRaise">${t('팟 레이즈', 'Pot Raise')} (+${raiseExtra})</button>` : ''}
               `}
             </div>
           ` : `
@@ -2895,20 +2894,31 @@
           `}
         `}
         <div style="margin-top:10px;font-size:.76rem;color:var(--text-muted);text-align:center;">
-          ${t('규칙: 높은 숫자 승리 · 단, 1은 10을 이김!', 'Rule: Higher card wins · Exception: 1 beats 10!')}
+          ${t('규칙: 1~6 카드 · 높은 숫자 승리 · 단, 1은 6을 이김! (레이즈 1회 제한)', 'Rule: 1–6 deck · Higher card wins · Exception: 1 beats 6! (Max 1 raise)')}
         </div>
       </div>
+
+      ${s.log.length ? `
+        <div class="panel">
+          <div class="panel-title"><span>${t('핸드 기록', 'Hand Log')}</span></div>
+          <div class="log-list">
+            ${s.log.slice().reverse().map(x => `<div class="log-item"><span>${x}</span></div>`).join('')}
+          </div>
+        </div>
+      ` : ''}
     `;
 
     bindSecretEvents(el, renderGameView);
     function resolveShowdown() {
       let winner = 'tie';
-      if (s.p1Card === 1 && s.p2Card === 10) winner = 'p1';
-      else if (s.p2Card === 1 && s.p1Card === 10) winner = 'p2';
+      const upset = (s.p1Card === 1 && s.p2Card === 6) || (s.p2Card === 1 && s.p1Card === 6);
+      if (s.p1Card === 1 && s.p2Card === 6) winner = 'p1';
+      else if (s.p2Card === 1 && s.p1Card === 6) winner = 'p2';
       else if (s.p1Card > s.p2Card) winner = 'p1';
       else if (s.p2Card > s.p1Card) winner = 'p2';
-      if (winner === 'p1') { s.p1Chips += s.pot; s.msg = `${esc(appState.p1Name)} (${s.p1Card}) beats ${esc(appState.p2Name)} (${s.p2Card}) → +${s.pot}`; }
-      else { s.p2Chips += s.pot; s.msg = `${esc(appState.p2Name)} (${s.p2Card}) beats ${esc(appState.p1Name)} (${s.p1Card}) → +${s.pot}`; }
+      if (winner === 'p1') { s.p1Chips += s.pot; s.msg = `${upset ? '✨ ' : ''}${esc(appState.p1Name)} (${s.p1Card}) beats ${esc(appState.p2Name)} (${s.p2Card}) → +${s.pot}`; }
+      else { s.p2Chips += s.pot; s.msg = `${upset ? '✨ ' : ''}${esc(appState.p2Name)} (${s.p2Card}) beats ${esc(appState.p1Name)} (${s.p1Card}) → +${s.pot}`; }
+      s.log.push(`H${s.round}: ${s.msg}`);
       s.phase = 'showdown';
       resetPeeks();
       sfx('win');
@@ -2928,25 +2938,24 @@
         renderGameView();
       }
     };
-    el.querySelectorAll('[data-oc-bet]').forEach(b => {
-      b.onclick = () => {
-        const amt = Math.min(Number(b.getAttribute('data-oc-bet')), maxBet);
-        if (amt <= 0) return;
-        if (s.actor === 'p1') s.p1Chips -= amt; else s.p2Chips -= amt;
-        s.pot += amt;
-        s.toCall = amt;
-        s.lastEvent = `${esc(actName)} ${t('베팅', 'bet')} <strong>${amt}</strong>.`;
-        s.actor = s.actor === 'p1' ? 'p2' : 'p1';
-        resetPeeks();
-        sfx('lock');
-        renderGameView();
-      };
-    });
+    const betPot = el.querySelector('#ocBetPot');
+    if (betPot) betPot.onclick = () => {
+      if (betAmt <= 0) return;
+      if (s.actor === 'p1') s.p1Chips -= betAmt; else s.p2Chips -= betAmt;
+      s.pot += betAmt;
+      s.toCall = betAmt;
+      s.lastEvent = `${esc(actName)} ${t('팟 베팅', 'bet pot')} <strong>${betAmt}</strong>.`;
+      s.actor = s.actor === 'p1' ? 'p2' : 'p1';
+      resetPeeks();
+      sfx('lock');
+      renderGameView();
+    };
     const fold = el.querySelector('#ocFold');
     if (fold) fold.onclick = () => {
       const winKey = s.actor === 'p1' ? 'p2' : 'p1';
       if (winKey === 'p1') s.p1Chips += s.pot; else s.p2Chips += s.pot;
       s.msg = `${esc(actName)} ${t('폴드!','folded!')} ${esc(pName(winKey))} +${s.pot}`;
+      s.log.push(`H${s.round}: ${s.msg}`);
       s.phase = 'showdown';
       resetPeeks();
       sfx('tap');
@@ -2961,13 +2970,14 @@
     };
     const raise = el.querySelector('#ocRaise');
     if (raise) raise.onclick = () => {
-      const extra = maxRaiseExtra;
-      if (extra <= 0) return;
-      const total = s.toCall + extra;
+      if (raiseExtra <= 0 || s.raises >= 1) return;
+      const callAmt = Math.min(s.toCall, actChips);
+      const total = callAmt + raiseExtra;
       if (s.actor === 'p1') s.p1Chips -= total; else s.p2Chips -= total;
       s.pot += total;
-      s.toCall = extra;
-      s.lastEvent = `${esc(actName)} ${t('레이즈', 'raised by')} <strong>+${extra}</strong>.`;
+      s.toCall = raiseExtra;
+      s.raises += 1;
+      s.lastEvent = `${esc(actName)} ${t('팟 레이즈', 'pot-raised by')} <strong>+${raiseExtra}</strong>.`;
       s.actor = s.actor === 'p1' ? 'p2' : 'p1';
       resetPeeks();
       sfx('lock');
@@ -4309,15 +4319,15 @@
     'one-card': {
       init: initOneCard, render: renderOneCard,
       rulesEn: [
-        'Setup: Both start with 15 chips and ante 1 chip per hand. Each player gets 1 hidden card (1–10).',
-        'Betting: Alternate Check, Bet (1–3), Fold, Call, or Raise.',
-        'Showdown: Higher card wins the pot — EXCEPT 1 beats 10!',
+        'Setup: Both start with 15 chips and ante 1 chip per hand (starting pot = 2). Each player gets 1 hidden card (1–6).',
+        'Betting: Check or Bet Pot (2). Facing a bet: Fold, Call, or Pot Raise (capped at 1 raise per hand).',
+        'Showdown: Higher card wins the pot — EXCEPT 1 beats 6! (Occurs 1 in 15 hands.)',
         'Winning: First player to win all opponent chips wins the match.'
       ],
       rulesKo: [
-        '준비: 각자 15칩으로 시작해 매 핸드 1칩씩 앤티를 내고 1~10 비밀 카드 1장을 받습니다.',
-        '베팅: 체크, 베팅(1~3), 폴드, 콜, 레이즈로 심리전을 펼칩니다.',
-        '쇼다운: 높은 숫자가 이기지만, 예외적으로 1은 10을 이깁니다!',
+        '준비: 각자 15칩으로 시작해 매 핸드 1칩씩 앤티를 내고(시작 팟 2) 1~6 비밀 카드 1장을 받습니다.',
+        '베팅: 체크 또는 팟 베팅(2). 베팅을 받으면 폴드, 콜, 팟 레이즈(핸드당 1회 제한) 중 선택합니다.',
+        '쇼다운: 높은 숫자가 이기지만, 예외적으로 1은 6을 이깁니다! (15핸드에 1번꼴 발생)',
         '승리: 상대 칩을 모두 가져오면 승리합니다.'
       ]
     },
