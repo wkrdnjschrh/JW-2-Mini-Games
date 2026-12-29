@@ -3760,6 +3760,7 @@
         if (captured.type === 'K') {
           next.winner = cur;
           next.winReason = 'capture';
+          next.turn = opp;
           return next;
         }
         next.hand[cur].push(captured.type === 'Q' ? 'P' : captured.type);
@@ -3767,6 +3768,7 @@
       if (next.kingInCamp[opp]) {
         next.winner = opp;
         next.winReason = 'try';
+        next.turn = opp;
         return next;
       }
       if (nextType === 'K' && mv.r === promoRow) next.kingInCamp[cur] = true;
@@ -3778,6 +3780,7 @@
       if (next.kingInCamp[opp]) {
         next.winner = opp;
         next.winReason = 'try';
+        next.turn = opp;
         return next;
       }
     }
