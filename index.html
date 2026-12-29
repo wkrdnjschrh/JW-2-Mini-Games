@@ -494,6 +494,7 @@
   .tj-drop-btn.p1 { border-color: var(--accent); color: #fce1a6; }
   .tj-drop-btn.p2 { border-color: var(--green); color: #bdf2cd; }
   .tj-drop-btn.selected { background: var(--accent); color: #1b1410; border-color: var(--accent); }
+  .tj-drop-btn.best-drop { box-shadow: 0 0 0 2px #38bdf8, 0 0 10px rgba(56, 189, 248, 0.45); border-color: #38bdf8; }
 
   /* Goose's Deal Arena & Pond */
   .goose-arena {
@@ -3714,6 +3715,12 @@
     if (mv.kind === 'board') return `${mv.type || ''}${tjCoord(mv.sr, mv.sc)}-${tjCoord(mv.r, mv.c)}`;
     return `${mv.type}@${tjCoord(mv.r, mv.c)}`;
   }
+  function tjMoveDisplay(mv) {
+    if (!mv) return '';
+    const icon = mv.type ? tjLabel(mv.type) : '';
+    if (mv.kind === 'board') return `${icon}${tjCoord(mv.sr, mv.sc)}→${tjCoord(mv.r, mv.c)}`;
+    return `${icon}@${tjCoord(mv.r, mv.c)}`;
+  }
   function tjMoveKey(mv) {
     if (!mv) return '';
     return mv.kind === 'board' ? `B:${mv.sr},${mv.sc}:${mv.r},${mv.c}` : `D:${mv.type}:${mv.r},${mv.c}`;
@@ -3836,30 +3843,36 @@
         evalP1: p1Won ? TJ_MATE : -TJ_MATE,
         mateP1: p1Won ? 0 : -0,
         bestMove: null,
-        topMoves: []
+        topMoves: [],
+        moveEvals: {}
       };
     }
     const t0 = Date.now();
     const tt = new Map();
     let nodes = 0;
     let aborted = false;
+    let canAbort = false;
 
-    function negamax(p, depth, alpha, beta, ply) {
+    function negamax(p, depth, alpha, beta, ply, pathKeys) {
       nodes++;
-      if ((nodes & 1023) === 0 && Date.now() - t0 > timeBudgetMs) {
+      if (canAbort && (nodes & 1023) === 0 && Date.now() - t0 > timeBudgetMs) {
         aborted = true;
         return 0;
       }
       if (p.winner) {
         return p.winner === p.turn ? (TJ_MATE - ply) : (-TJ_MATE + ply);
       }
-      if (depth === 0) return tjEval(p);
       const key = tjPosKey(p);
+      if (ply > 0 && pathKeys.has(key)) return 0;
+      if (depth === 0) return tjEval(p);
       const ent = tt.get(key);
       if (ent && ent.depth >= depth) {
-        if (ent.flag === 0) return ent.score;
-        if (ent.flag === 1 && ent.score >= beta) return ent.score;
-        if (ent.flag === 2 && ent.score <= alpha) return ent.score;
+        let sc = ent.score;
+        if (sc > TJ_MATE - 1000) sc -= ply;
+        else if (sc < -TJ_MATE + 1000) sc += ply;
+        if (ent.flag === 0) return sc;
+        if (ent.flag === 1 && sc >= beta) return sc;
+        if (ent.flag === 2 && sc <= alpha) return sc;
       }
       const moves = tjGenAllMoves(p);
       if (!moves.length) return -TJ_MATE + ply;
@@ -3867,10 +3880,14 @@
       let best = -Infinity;
       let bestKey = null;
       const origAlpha = alpha;
+      pathKeys.add(key);
       for (const mv of moves) {
         const child = tjApplyPos(p, mv);
-        const val = -negamax(child, depth - 1, -beta, -alpha, ply + 1);
-        if (aborted) return 0;
+        const val = -negamax(child, depth - 1, -beta, -alpha, ply + 1, pathKeys);
+        if (aborted) {
+          pathKeys.delete(key);
+          return 0;
+        }
         if (val > best) {
           best = val;
           bestKey = tjMoveKey(mv);
@@ -3878,20 +3895,27 @@
         if (val > alpha) alpha = val;
         if (alpha >= beta) break;
       }
+      pathKeys.delete(key);
       const flag = best <= origAlpha ? 2 : (best >= beta ? 1 : 0);
-      if (tt.size < 80000) tt.set(key, { depth, score: best, flag, bestKey });
+      let storeScore = best;
+      if (storeScore > TJ_MATE - 1000) storeScore += ply;
+      else if (storeScore < -TJ_MATE + 1000) storeScore -= ply;
+      if (tt.size < 80000) tt.set(key, { depth, score: storeScore, flag, bestKey });
       return best;
     }
 
+    const rootKey = tjPosKey(pos);
     const rootMoves = tjGenAllMoves(pos);
     let lastCompleted = { depth: 0, scored: [] };
     for (let d = 1; d <= maxDepth; d++) {
+      canAbort = d > 1;
       const scored = [];
       const prevBestKey = lastCompleted.scored.length ? tjMoveKey(lastCompleted.scored[0].mv) : null;
       rootMoves.sort((a, b) => tjMoveScore(b, prevBestKey) - tjMoveScore(a, prevBestKey));
+      const pathKeys = new Set([rootKey]);
       for (const mv of rootMoves) {
         const child = tjApplyPos(pos, mv);
-        const val = -negamax(child, d - 1, -TJ_MATE - 10, TJ_MATE + 10, 1);
+        const val = -negamax(child, d - 1, -TJ_MATE - 10, TJ_MATE + 10, 1, pathKeys);
         if (aborted) break;
         scored.push({ mv, score: val });
       }
@@ -3903,10 +3927,14 @@
     }
 
     const signP1 = pos.turn === 'p1' ? 1 : -1;
+    const moveEvals = {};
+    for (const x of lastCompleted.scored) {
+      moveEvals[tjMoveKey(x.mv)] = x.score * signP1;
+    }
     const topMoves = lastCompleted.scored.slice(0, 4).map(x => ({
       mv: x.mv,
       key: tjMoveKey(x.mv),
-      label: tjMoveStr(x.mv),
+      label: tjMoveDisplay(x.mv),
       evalP1: x.score * signP1,
       scoreSide: x.score
     }));
@@ -3924,7 +3952,8 @@
       evalP1: best ? best.evalP1 : tjEval(pos) * signP1,
       mateP1,
       bestMove: best ? best.mv : null,
-      topMoves
+      topMoves,
+      moveEvals
     };
   }
 
@@ -3952,15 +3981,20 @@
             }
             const legal = tjGenAllMoves(pos);
             const findByStr = (str) => legal.find(m => tjMoveStr(m) === str || tjMoveKey(m) === str) || null;
-            const topMoves = Array.isArray(data.moves)
-              ? data.moves.slice(0, 4).map(item => {
+            const moveEvals = {};
+            const mappedMoves = Array.isArray(data.moves)
+              ? data.moves.map(item => {
                   const mv = findByStr(item.move);
+                  if (!mv) return null;
                   const w = item.wld;
                   const idtm = typeof item.dtm === 'number' ? item.dtm : null;
                   const e = w === 'win' ? (TJ_MATE - (idtm || 1)) * signP1 : w === 'loss' ? -(TJ_MATE - (idtm || 1)) * signP1 : 0;
-                  return mv ? { mv, key: tjMoveKey(mv), label: tjMoveStr(mv), evalP1: e, wld: w, dtm: idtm } : null;
+                  const k = tjMoveKey(mv);
+                  moveEvals[k] = e;
+                  return { mv, key: k, label: tjMoveDisplay(mv), evalP1: e, wld: w, dtm: idtm };
                 }).filter(Boolean)
               : [];
+            const topMoves = mappedMoves.slice(0, 4);
             const bestMove = (data.bestMove ? findByStr(data.bestMove) : null) || (topMoves[0] ? topMoves[0].mv : null);
             return {
               source: 'tablebase',
@@ -3970,7 +4004,8 @@
               wld: data.wld,
               dtm,
               bestMove,
-              topMoves
+              topMoves,
+              moveEvals
             };
           }
         }
@@ -3978,6 +4013,7 @@
         clearTimeout(timer);
       }
     }
+    await new Promise(r => setTimeout(r, 15));
     return tjAnalyzeLocal(pos, 9, 420);
   }
 
@@ -4006,14 +4042,18 @@
   function tjRequestAnalysis(s, pos) {
     const key = tjPosKey(pos);
     if (s.anCache[key]) {
+      s.anPendingKey = null;
       s.anResult = s.anCache[key];
       return;
     }
+    if (s.anPendingKey === key) return;
     const reqId = ++s.anReqId;
+    s.anPendingKey = key;
     s.anResult = null;
     tjAnalyzeHybrid(pos).then(res => {
       s.anCache[key] = res;
       if (gState === s && s.analyzing && s.anReqId === reqId) {
+        s.anPendingKey = null;
         s.anResult = res;
         renderGameView();
       }
@@ -4046,6 +4086,7 @@
     const bestFromKey = (bestMv && bestMv.kind === 'board') ? `${bestMv.sr},${bestMv.sc}` : null;
     const bestToKey = bestMv ? `${bestMv.r},${bestMv.c}` : null;
 
+    const bestDropIdx = (isAn && bestMv && bestMv.kind === 'hand') ? activePos.hand[cur].indexOf(bestMv.type) : -1;
     const renderTray = (who) => {
       const pieces = activePos.hand[who];
       const active = !activePos.winner && cur === who;
@@ -4059,7 +4100,8 @@
             ? `<span style="font-size:0.76rem;color:var(--text-muted);font-style:italic;">${t('없음', 'None')}</span>`
             : pieces.map((tp, idx) => {
                 const isSel = active && s.selected && s.selected.kind === 'hand' && s.selected.idx === idx;
-                return `<button class="tj-drop-btn ${who} ${isSel ? 'selected' : ''}" data-tj-drop="${who}:${idx}" ${active ? '' : 'disabled'}>${esc(tjLabel(tp))}</button>`;
+                const isBestDrop = active && who === cur && idx === bestDropIdx;
+                return `<button class="tj-drop-btn ${who} ${isSel ? 'selected' : ''} ${isBestDrop ? 'best-drop' : ''}" data-tj-drop="${who}:${idx}" ${active ? '' : 'disabled'}>${esc(tjLabel(tp))}</button>`;
               }).join('')}
         </div>
       `;
@@ -4101,18 +4143,21 @@
       if (!s.anBranchPos && s.anIdx < s.moveHistory.length && s.anResult && s.anResult.topMoves && s.anResult.topMoves.length) {
         const played = s.moveHistory[s.anIdx];
         const playedKey = tjMoveKey(played);
+        const playedDisp = tjMoveDisplay(played);
         const top = s.anResult.topMoves[0];
         if (top && playedKey === top.key) {
-          accuracyBadge = `<span class="tj-an-badge ok">★ ${t('최선 수', 'Best')}: ${esc(tjMoveStr(played))}</span>`;
-        } else {
+          accuracyBadge = `<span class="tj-an-badge ok">★ ${t('최선 수', 'Best')}: ${esc(playedDisp)}</span>`;
+        } else if (top) {
           const prevSnap = s.snapshots[s.anIdx];
           const nextSnap = s.snapshots[s.anIdx + 1];
-          const nextRes = s.anCache[tjPosKey(nextSnap)];
-          if (nextRes && top) {
+          const nextRes = nextSnap ? s.anCache[tjPosKey(nextSnap)] : null;
+          const hasMoveEval = s.anResult.moveEvals && Object.prototype.hasOwnProperty.call(s.anResult.moveEvals, playedKey);
+          const playedEvalP1 = hasMoveEval ? s.anResult.moveEvals[playedKey] : (nextRes ? nextRes.evalP1 : null);
+          if (playedEvalP1 !== null) {
             const moverSign = prevSnap.turn === 'p1' ? 1 : -1;
-            const dropCp = (top.evalP1 - nextRes.evalP1) * moverSign;
-            if (dropCp >= 250) accuracyBadge = `<span class="tj-an-badge blunder">?? ${t('블런더', 'Blunder')}: ${esc(tjMoveStr(played))}</span>`;
-            else if (dropCp >= 100) accuracyBadge = `<span class="tj-an-badge local">?! ${t('실수', 'Inaccuracy')}: ${esc(tjMoveStr(played))}</span>`;
+            const dropCp = (top.evalP1 - playedEvalP1) * moverSign;
+            if (dropCp >= 250) accuracyBadge = `<span class="tj-an-badge blunder">?? ${t('블런더', 'Blunder')}: ${esc(playedDisp)}</span>`;
+            else if (dropCp >= 100) accuracyBadge = `<span class="tj-an-badge local">?! ${t('실수', 'Inaccuracy')}: ${esc(playedDisp)}</span>`;
           }
         }
       }
@@ -4204,6 +4249,7 @@
       s.anBranchPos = null;
       s.selected = null;
       s.anResult = null;
+      s.anPendingKey = null;
       renderGameView();
     };
     const exitAnalysis = () => {
@@ -4212,6 +4258,7 @@
       s.anBranchPos = null;
       s.selected = null;
       s.anResult = null;
+      s.anPendingKey = null;
       renderGameView();
     };
     const togAn = el.querySelector('#tjToggleAn');
@@ -4221,7 +4268,7 @@
     const exitAn = el.querySelector('#tjAnExit');
     if (exitAn) exitAn.onclick = exitAnalysis;
     const backGame = el.querySelector('#tjAnBackGame');
-    if (backGame) backGame.onclick = () => { sfx('tap'); s.anBranchPos = null; s.selected = null; s.anResult = null; renderGameView(); };
+    if (backGame) backGame.onclick = () => { sfx('tap'); s.anBranchPos = null; s.selected = null; s.anResult = null; s.anPendingKey = null; renderGameView(); };
 
     const jumpPly = (idx) => {
       sfx('tap');
@@ -4229,6 +4276,7 @@
       s.anBranchPos = null;
       s.selected = null;
       s.anResult = null;
+      s.anPendingKey = null;
       renderGameView();
     };
     const bFirst = el.querySelector('#tjAnFirst'); if (bFirst) bFirst.onclick = () => jumpPly(0);
@@ -4245,6 +4293,7 @@
         s.anBranchPos = tjApplyPos(activePos, item.mv);
         s.selected = null;
         s.anResult = null;
+        s.anPendingKey = null;
         renderGameView();
       };
     });
@@ -4293,6 +4342,7 @@
             s.anBranchPos = tjApplyPos(activePos, mv);
             s.selected = null;
             s.anResult = null;
+            s.anPendingKey = null;
             renderGameView();
             return;
           }
