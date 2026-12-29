@@ -461,8 +461,7 @@
   }
   .tj-piece.p1 { background: #3b2a17; border-color: var(--accent); color: #fce1a6; }
   .tj-piece.p2 { background: #193022; border-color: var(--green); color: #bdf2cd; transform: rotate(180deg); }
-  .tj-piece .tj-sym { font-size: 1.55rem; line-height: 1.05; }
-  .tj-piece .tj-sub { font-size: 0.56rem; font-weight: 700; opacity: 0.9; letter-spacing: 0.01em; margin-top: 1px; }
+  .tj-piece .tj-sym { font-size: 2.35rem; line-height: 1; }
   .tj-dot {
     position: absolute;
     width: 5px; height: 5px;
@@ -485,7 +484,8 @@
   .tj-drop-btn {
     padding: 5px 10px;
     border-radius: 8px;
-    font-size: 0.8rem;
+    font-size: 1.35rem;
+    line-height: 1.1;
     font-weight: 800;
     border: 1.5px solid var(--border);
     background: var(--bg-card);
@@ -4079,7 +4079,6 @@
           inner = `<div class="tj-piece ${cell.owner}">
             ${dots}
             <span class="tj-sym">${esc(tjLabel(cell.type))}</span>
-            <span class="tj-sub">${esc(appState.lang === 'ko' ? TJ_META[cell.type].nameKo : TJ_META[cell.type].nameEn)}</span>
           </div>`;
         }
         return `<button class="tj-cell ${zoneCls} ${isLegal ? 'legal' : ''} ${isLegal && cell ? 'has-piece' : ''} ${isSel ? 'selected' : ''} ${isBestFrom ? 'best-from' : ''} ${isBestTo ? 'best-to' : ''}" data-tj-cell="${r}:${c}" aria-label="${tjCoord(r, c)}">${inner}</button>`;
