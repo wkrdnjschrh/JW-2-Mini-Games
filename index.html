@@ -3835,6 +3835,27 @@
     if (mv.kind === 'hand') s += 120;
     return s;
   }
+  function tjGenTacticalMoves(pos) {
+    if (pos.winner) return [];
+    const cur = pos.turn;
+    const promoRow = cur === 'p1' ? 0 : 3;
+    const moves = [];
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 3; c++) {
+        const piece = pos.board[r][c];
+        if (!piece || piece.owner !== cur) continue;
+        const dsts = tjMovesFrom(pos.board, r, c);
+        for (const [nr, nc] of dsts) {
+          const cap = pos.board[nr][nc];
+          const isPromo = piece.type === 'P' && nr === promoRow;
+          if (cap || isPromo) {
+            moves.push({ kind: 'board', sr: r, sc: c, r: nr, c: nc, type: piece.type, cap: cap ? cap.type : null });
+          }
+        }
+      }
+    }
+    return moves;
+  }
   function tjAnalyzeLocal(pos, maxDepth = 9, timeBudgetMs = 420) {
     if (pos.winner) {
       const p1Won = pos.winner === 'p1';
@@ -3853,6 +3874,41 @@
     let aborted = false;
     let canAbort = false;
 
+    function qsearch(p, alpha, beta, ply, qply) {
+      nodes++;
+      if (canAbort && (nodes & 1023) === 0 && Date.now() - t0 > timeBudgetMs) {
+        aborted = true;
+        return 0;
+      }
+      if (p.winner) {
+        return p.winner === p.turn ? (TJ_MATE - ply) : (-TJ_MATE + ply);
+      }
+      const standPat = tjEval(p);
+      const opp = otherPlayer(p.turn);
+      const inTryDanger = !!p.kingInCamp[opp];
+      if (!inTryDanger) {
+        if (standPat >= beta) return beta;
+        if (standPat > alpha) alpha = standPat;
+      }
+      if (qply >= 8) return standPat;
+
+      const tacts = tjGenTacticalMoves(p);
+      if (!tacts.length) {
+        return inTryDanger ? (-TJ_MATE + ply + 1) : standPat;
+      }
+      tacts.sort((a, b) => tjMoveScore(b, null) - tjMoveScore(a, null));
+      let best = inTryDanger ? -Infinity : standPat;
+      for (const mv of tacts) {
+        const child = tjApplyPos(p, mv);
+        const val = -qsearch(child, -beta, -alpha, ply + 1, qply + 1);
+        if (aborted) return 0;
+        if (val > best) best = val;
+        if (val > alpha) alpha = val;
+        if (alpha >= beta) break;
+      }
+      return best;
+    }
+
     function negamax(p, depth, alpha, beta, ply, pathKeys) {
       nodes++;
       if (canAbort && (nodes & 1023) === 0 && Date.now() - t0 > timeBudgetMs) {
@@ -3864,7 +3920,7 @@
       }
       const key = tjPosKey(p);
       if (ply > 0 && pathKeys.has(key)) return 0;
-      if (depth === 0) return tjEval(p);
+      if (depth === 0) return qsearch(p, alpha, beta, ply, 0);
       const ent = tt.get(key);
       if (ent && ent.depth >= depth) {
         let sc = ent.score;
