@@ -3280,11 +3280,18 @@
   // ---------- 3B. GRADATION (DEVIL'S PLAN S3 DAY 6) ----------
   const GRAD_SLOTS = ['black', 'dgray', 'lgray', 'white', 'lgray', 'dgray', 'black'];
   const GRAD_META = {
-    black: { ko: '검정', en: 'Black', shortKo: '검정', shortEn: 'BLK', bg: '#09090b', fg: '#ffffff', bd: '#71717a', icon: '⬛' },
-    dgray: { ko: '진회색', en: 'Dark Gray', shortKo: '진회', shortEn: 'DK', bg: '#4b5563', fg: '#ffffff', bd: '#9ca3af', icon: '◼️' },
-    lgray: { ko: '연회색', en: 'Light Gray', shortKo: '연회', shortEn: 'LT', bg: '#cbd5e1', fg: '#0f172a', bd: '#94a3b8', icon: '◽' },
-    white: { ko: '흰색', en: 'White', shortKo: '흰색', shortEn: 'WHT', bg: '#ffffff', fg: '#09090b', bd: '#cbd5e1', icon: '⬜' }
+    black: { ko: '검정', en: 'Black', bg: '#09090b', fg: '#ffffff', bd: '#71717a' },
+    dgray: { ko: '진회색', en: 'Dark Gray', bg: '#4b5563', fg: '#ffffff', bd: '#9ca3af' },
+    lgray: { ko: '연회색', en: 'Light Gray', bg: '#cbd5e1', fg: '#0f172a', bd: '#94a3b8' },
+    white: { ko: '흰색', en: 'White', bg: '#ffffff', fg: '#09090b', bd: '#cbd5e1' }
   };
+  function gradSwatch(col, txt = '') {
+    const m = GRAD_META[col];
+    if (txt !== '') {
+      return `<span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;font-size:0.78rem;font-weight:900;background:${m.bg};color:${m.fg};border:1.5px solid ${m.bd};vertical-align:middle;">${esc(String(txt))}</span>`;
+    }
+    return `<span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${m.bg};border:1.5px solid ${m.bd};vertical-align:middle;"></span>`;
+  }
   const GRAD_PRESETS = [
     [0, 0, 1, 3, 8, 9, 9],
     [0, 1, 2, 3, 7, 8, 9],
@@ -3343,15 +3350,6 @@
     const s = gState;
     const resp = s.lead === 'p1' ? 'p2' : 'p1';
     const colorName = c => appState.lang === 'ko' ? GRAD_META[c].ko : GRAD_META[c].en;
-    const colorShort = c => appState.lang === 'ko' ? GRAD_META[c].shortKo : GRAD_META[c].shortEn;
-    const renderGradLegend = () => `
-      <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-        ${['black', 'dgray', 'lgray', 'white'].map(k => {
-          const m = GRAD_META[k];
-          return `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;font-size:0.7rem;font-weight:700;background:${m.bg};color:${m.fg};border:1.5px solid ${m.bd};">${esc(colorName(k))}</span>`;
-        }).join('')}
-      </div>
-    `;
 
     function renderSetupEditor(whoKey, draft) {
       const check = validateGradation(draft);
@@ -3366,14 +3364,12 @@
           <span>${t('합계','Sum')}: <strong style="color:${sum > 30 ? 'var(--red)' : sum === 30 ? 'var(--green)' : 'var(--accent)'}">${sum} / 30</strong></span>
           <button class="mini-link" id="gradRand">🎲 ${t('랜덤 추천 배치 (합 28~30)','Random Valid Setup')}</button>
         </div>
-        ${renderGradLegend()}
         <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px;">
           ${draft.map((v, i) => {
             const col = GRAD_SLOTS[i];
             const m = GRAD_META[col];
             return `
-              <div style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:10px;background:${m.bg};color:${m.fg};border:1.5px solid ${m.bd};">
-                <span style="font-size:0.62rem;font-weight:800;opacity:0.88;letter-spacing:0.02em;">${esc(colorShort(col))}</span>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border-radius:10px;background:${m.bg};color:${m.fg};border:1.5px solid ${m.bd};">
                 <button class="icon-btn" style="width:100%;min-height:26px;padding:0;justify-content:center;background:rgba(128,128,128,0.25);color:${m.fg};border:none;font-size:11px;" data-grad-adj="${i}:1">▲</button>
                 <div style="font-size:1.15rem;font-weight:900;">${v}</div>
                 <button class="icon-btn" style="width:100%;min-height:26px;padding:0;justify-content:center;background:rgba(128,128,128,0.25);color:${m.fg};border:none;font-size:11px;" data-grad-adj="${i}:-1">▼</button>
@@ -3394,14 +3390,12 @@
         `;
       }
       return `
-        ${renderGradLegend()}
         <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:8px;">
           ${cups.map((c, i) => {
             const m = GRAD_META[c.color];
             return `
-              <button data-grad-pick="${i}" ${c.used ? 'disabled' : ''} style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;padding:4px 2px;border-radius:10px;background:${m.bg};color:${m.fg};border:1.5px solid ${m.bd};opacity:${c.used ? '0.2' : '1'};cursor:${c.used ? 'default' : 'pointer'};font-weight:900;">
-                <span style="font-size:0.6rem;font-weight:800;opacity:0.85;letter-spacing:0.02em;">${esc(colorShort(c.color))}</span>
-                <span style="font-size:1.15rem;line-height:1;">${c.used ? '✕' : c.val}</span>
+              <button data-grad-pick="${i}" ${c.used ? 'disabled' : ''} style="display:flex;align-items:center;justify-content:center;aspect-ratio:1/1.1;border-radius:10px;background:${m.bg};color:${m.fg};border:1.5px solid ${m.bd};opacity:${c.used ? '0.2' : '1'};cursor:${c.used ? 'default' : 'pointer'};font-weight:900;font-size:1.15rem;">
+                <span>${c.used ? '✕' : c.val}</span>
               </button>
             `;
           }).join('')}
@@ -3414,11 +3408,8 @@
       cups.forEach(c => { if (!c.used) rem[c.color]++; });
       return ['black', 'dgray', 'lgray', 'white']
         .filter(k => rem[k] > 0)
-        .map(k => {
-          const m = GRAD_META[k];
-          return `<span style="display:inline-flex;align-items:center;padding:1px 5px;border-radius:5px;font-size:0.68rem;font-weight:800;background:${m.bg};color:${m.fg};border:1px solid ${m.bd};">${esc(colorShort(k))}×${rem[k]}</span>`;
-        })
-        .join(' ');
+        .map(k => `<span style="display:inline-flex;align-items:center;gap:3px;margin-right:4px;">${gradSwatch(k)}<span>×${rem[k]}</span></span>`)
+        .join('');
     }
 
     const isRevealedUsed = c => c.used && !(s.phase === 'respond' && c === s.leadPick);
@@ -3469,8 +3460,7 @@
             `${esc(pName(resp))}: ${t('상대의 통 색깔을 보고 맞설 통을 고르세요', 'See the lead cup color and choose your response')}`,
             ''
           )}
-          <div style="display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;border-radius:12px;background:${GRAD_META[s.leadPick.color].bg};color:${GRAD_META[s.leadPick.color].fg};border:2px solid ${GRAD_META[s.leadPick.color].bd};margin-bottom:10px;font-weight:800;">
-            <span>${GRAD_META[s.leadPick.color].icon}</span>
+          <div style="display:flex;align-items:center;justify-content:center;padding:12px;border-radius:12px;background:${GRAD_META[s.leadPick.color].bg};color:${GRAD_META[s.leadPick.color].fg};border:2px solid ${GRAD_META[s.leadPick.color].bd};margin-bottom:10px;font-weight:800;">
             <span>${esc(pName(s.lead))}${t('의 제출 통: ',' led: ')}${esc(colorName(s.leadPick.color))} ${t('통','Cup')} (?)</span>
           </div>
           <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
@@ -3564,8 +3554,8 @@
           s.respPick = cup;
           const lCup = s.leadPick;
           const rCup = cup;
-          const lStr = `${esc(pName(s.lead))} ${GRAD_META[lCup.color].icon}${lCup.val}`;
-          const rStr = `${esc(pName(resp))} ${GRAD_META[rCup.color].icon}${rCup.val}`;
+          const lStr = `${esc(pName(s.lead))} ${gradSwatch(lCup.color, lCup.val)}`;
+          const rStr = `${esc(pName(resp))} ${gradSwatch(rCup.color, rCup.val)}`;
           if (lCup.val > rCup.val) {
             if (s.lead === 'p1') s.p1Score += 1; else s.p2Score += 1;
             s.lastResult = `${lStr} > ${rStr} → ${esc(pName(s.lead))} +1`;
