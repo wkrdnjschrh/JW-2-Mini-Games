@@ -821,7 +821,7 @@
 <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true">
   <div class="modal-card">
     <div class="panel-title" style="margin:0;">
-      <span>Player &amp; Audio Settings <small style="font-weight:600;color:var(--text-muted);font-size:0.72rem;">v14</small></span>
+      <span>Player &amp; Audio Settings <small style="font-weight:600;color:var(--text-muted);font-size:0.72rem;">v14.1</small></span>
       <button class="icon-btn" id="closeSettingsBtn">✕</button>
     </div>
     <div>
@@ -2997,6 +2997,7 @@
     const prize = s.prizes[s.round];
     const nextPrize = s.round + 1 < 9 ? s.prizes[s.round + 1] : null;
     const pot = (prize || 0) + s.carry;
+    const displayPot = (s.phase === 'reveal' && s.lastPot != null) ? s.lastPot : pot;
     const futureCrumbs = s.prizes.slice(s.round + 1).reduce((a, b) => a + b, 0) + s.carry;
 
     // Determine moods for the two facing geese
@@ -3091,8 +3092,8 @@
               <div style="font-size:.82rem;font-weight:900;color:#fde68a;">${s.p1Score} : ${s.p2Score}</div>
             ` : `
               <div style="font-size:.7rem;color:var(--text-muted);font-weight:700;">🍞 ${t('빵부스러기','Crumbs')}</div>
-              <div class="goose-pot-num">${pot}</div>
-              ${s.carry > 0 ? `<div class="goose-stash-tag">🌊 +${s.carry} ${t('쟁여둠','Stash')}</div>` : ''}
+              <div class="goose-pot-num">${displayPot}</div>
+              ${s.carry > 0 ? `<div class="goose-stash-tag">🌊 ${s.phase === 'reveal' && s.lastWinner === 'tie' ? `${s.carry} ${t('이월','Stashed')}` : `+${s.carry} ${t('쟁여둠','Stash')}`}</div>` : ''}
               <div style="font-size:.74rem;color:var(--text-muted);font-weight:700;margin-top:2px;">${nextPrize !== null ? `${t('다음','Next')}: <strong style="color:var(--text);">${nextPrize}🍞</strong>` : t('마지막!','Final!')}</div>
             `}
           </div>
@@ -3208,6 +3209,7 @@
           (w) => t(`“황금 깃털 대역전! ${w} 거위: 9가 뭐죠? 😎✨”`, `“GOLDEN FEATHER UPSET! ${w}’s goose: 9 who? 😎✨”`)
         ];
         let isGoldenUpset = false;
+        s.lastPot = pot;
         if (s.p1Bid === p2Bid) {
           s.carry = pot;
           s.lastWinner = 'tie';
