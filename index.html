@@ -821,7 +821,7 @@
 <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true">
   <div class="modal-card">
     <div class="panel-title" style="margin:0;">
-      <span>Player &amp; Audio Settings <small style="font-weight:600;color:var(--text-muted);font-size:0.72rem;">v14.2</small></span>
+      <span>Player &amp; Audio Settings <small style="font-weight:600;color:var(--text-muted);font-size:0.72rem;">v14.3</small></span>
       <button class="icon-btn" id="closeSettingsBtn">✕</button>
     </div>
     <div>
@@ -835,10 +835,6 @@
     <div>
       <label style="font-size:0.78rem;color:var(--text-muted);display:block;margin-bottom:4px;">TTS Speech Speed: <span id="ttsRateVal">1.00x</span></label>
       <input type="range" id="ttsRateSlider" min="0.75" max="1.35" step="0.05" value="1.0" style="width:100%;accent-color:var(--accent);">
-    </div>
-    <div>
-      <label style="font-size:0.78rem;color:var(--text-muted);display:block;margin-bottom:4px;">Animal Janggi Tablebase API URL (Optional)</label>
-      <input class="input-box" id="tjTbUrlInput" placeholder="https://your-oracle-server/tj-tb (leave blank for offline JS)">
     </div>
     <div class="btn-row">
       <button class="btn btn-secondary" id="testTtsBtn">🎧 Test Earbud TTS</button>
@@ -1472,16 +1468,9 @@
     } catch (e) {}
     return next;
   }
-  const TJ_TB_URL_KEY = 'jw2_tj_tb_url_v1';
+  const TJ_TB_DEFAULT_URL = ['https:', '', '150.136.215.232.sslip.io', 'tj-tb'].join('/');
   function getTjTbUrl() {
-    try { return (localStorage.getItem(TJ_TB_URL_KEY) || '').trim(); } catch (e) { return ''; }
-  }
-  function setTjTbUrl(val) {
-    try {
-      const clean = (val || '').trim().replace(/\/+$/, '');
-      if (clean) localStorage.setItem(TJ_TB_URL_KEY, clean);
-      else localStorage.removeItem(TJ_TB_URL_KEY);
-    } catch (e) {}
+    return TJ_TB_DEFAULT_URL;
   }
   const HW_API_KEY_STORAGE = 'jw2_gemini_api_key_v1';
   const HW_SECRET_DECK_KEY = 'jw2_hw_secret_deck_v1';
@@ -7453,8 +7442,6 @@
     document.getElementById('p2NameInput').value = appState.p2Name;
     document.getElementById('ttsRateSlider').value = appState.ttsRate;
     document.getElementById('ttsRateVal').textContent = Number(appState.ttsRate).toFixed(2) + 'x';
-    const tbEl = document.getElementById('tjTbUrlInput');
-    if (tbEl) tbEl.value = getTjTbUrl();
     modal.classList.remove('hidden');
   };
   document.getElementById('closeSettingsBtn').onclick = () => modal.classList.add('hidden');
@@ -7472,8 +7459,6 @@
     appState.p1Name = document.getElementById('p1NameInput').value.trim() || 'Player A';
     appState.p2Name = document.getElementById('p2NameInput').value.trim() || 'Player B';
     appState.ttsRate = Number(document.getElementById('ttsRateSlider').value);
-    const tbEl = document.getElementById('tjTbUrlInput');
-    if (tbEl) setTjTbUrl(tbEl.value);
     saveState();
     modal.classList.add('hidden');
     sfx('lock');
