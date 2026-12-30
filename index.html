@@ -3073,10 +3073,10 @@
 
     el.innerHTML = `
       <div class="panel">
-        <div class="stat-row" style="margin-bottom:8px;">
-          <span>🪿 ${esc(appState.p1Name)}: <strong style="color:var(--accent)">${s.p1Score}🍞</strong></span>
-          <span class="pill-tag">${t('거래','Deal')} ${Math.min(s.round+1,9)}/9 · ${t('23점 선승','First to 23')}</span>
-          <span>🪿 ${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Score}🍞</strong></span>
+        <div class="stat-row" style="margin-bottom:8px;gap:6px;flex-wrap:nowrap;font-size:0.84rem;">
+          <span style="white-space:nowrap;">🪿 ${esc(appState.p1Name)}: <strong style="color:var(--accent)">${s.p1Score}🍞</strong></span>
+          <span class="pill-tag" style="white-space:nowrap;flex-shrink:0;">${t('거래','Deal')} ${Math.min(s.round+1,9)}/9</span>
+          <span style="white-space:nowrap;">🪿 ${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Score}🍞</strong></span>
         </div>
 
         <div class="goose-arena">
@@ -3092,7 +3092,8 @@
             ` : `
               <div style="font-size:.7rem;color:var(--text-muted);font-weight:700;">🍞 ${t('빵부스러기','Crumbs')}</div>
               <div class="goose-pot-num">${pot}</div>
-              ${s.carry > 0 ? `<div class="goose-stash-tag">🌊 ${t('연못 쟁여둠','Pond Stash')} +${s.carry}</div>` : `<div style="font-size:.72rem;color:var(--text-muted);">${nextPrize !== null ? `${t('다음','Next')}: ${nextPrize}🍞` : t('마지막!','Final!')}</div>`}
+              ${s.carry > 0 ? `<div class="goose-stash-tag">🌊 +${s.carry} ${t('쟁여둠','Stash')}</div>` : ''}
+              <div style="font-size:.74rem;color:var(--text-muted);font-weight:700;margin-top:2px;">${nextPrize !== null ? `${t('다음','Next')}: <strong style="color:var(--text);">${nextPrize}🍞</strong>` : t('마지막!','Final!')}</div>
             `}
           </div>
           <div class="goose-side right">
@@ -3119,7 +3120,7 @@
           <button class="btn btn-primary btn-block" id="gsRestart">${t('새 게임', 'Play Again')}</button>
         ` : `
           <div style="font-size:.75rem;color:var(--text-muted);text-align:center;margin-bottom:10px;">
-            🪶 ${t('큰 깃털 승리 · 1(황금 깃털)은 9를 이김 · 23점(또는 역전 불가) 즉시 우승','Higher wins · 1 (Golden) beats 9 · Clinch at 23+ (or uncatchable)')}${s.carry > 0 && nextPrize !== null ? ` · 👀 ${t('다음','Next')}: ${nextPrize}🍞` : ''}
+            🪶 ${t('큰 깃털 승리 · 1(황금 깃털)은 9를 이김','Higher wins · 1 (Golden) beats 9')}
           </div>
 
           ${s.phase === 'p1' ? `
