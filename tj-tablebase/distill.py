@@ -109,7 +109,7 @@ def move_str(mv: tuple) -> str:
     return f"{tp}@{coord(nr, nc)}"
 
 
-def gen_moves(pos: dict) -> list:
+def gen_moves(pos: dict, allow_back_row_drops: bool = False) -> list:
     if pos["winner"]:
         return []
     cur = pos["turn"]
@@ -128,7 +128,7 @@ def gen_moves(pos: dict) -> list:
                     dst = board[nr][nc]
                     if not dst or dst[0] != cur:
                         moves.append(("B", r, c, nr, nc, tp))
-    forbid_row = 0 if cur == "p1" else 3
+    forbid_row = -1 if allow_back_row_drops else (0 if cur == "p1" else 3)
     for tp in sorted(set(pos["hand"][cur])):
         for r in range(4):
             if r == forbid_row:
@@ -175,7 +175,7 @@ def apply_move(pos: dict, mv: tuple) -> dict:
 
 
 # ==================== 1. EXACT OPENING BOOK ====================
-def build_opening_book(tb: Tablebase, full_depth: int = 3, top_depth: int = 5, top_k: int = 3, max_entries: int = 900) -> dict:
+def build_opening_book(tb: Tablebase, full_depth: int = 3, top_depth: int = 5, top_k: int = 3, max_entries: int = 900, allow_back_row_drops: bool = False) -> dict:
     book = {}
     q = deque()
     for starter in ("p1", "p2"):
@@ -198,7 +198,7 @@ def build_opening_book(tb: Tablebase, full_depth: int = 3, top_depth: int = 5, t
 
         if depth >= top_depth:
             continue
-        legal = {move_str(m): m for m in gen_moves(pos)}
+        legal = {move_str(m): m for m in gen_moves(pos, allow_back_row_drops=allow_back_row_drops)}
         ranked_moves = [item["move"] for item in res.get("moves", []) if item["move"] in legal]
         expand = ranked_moves if depth < full_depth else ranked_moves[:top_k]
         for mstr in expand:
@@ -287,7 +287,7 @@ def extract_features(pos: dict) -> list:
     return f
 
 
-def sample_positions(tb: Tablebase, count: int = 25000, seed: int = 42) -> list:
+def sample_positions(tb: Tablebase, count: int = 25000, seed: int = 42, allow_back_row_drops: bool = False) -> list:
     rng = random.Random(seed)
     seen = set()
     dataset = []  # (features, target_wld)
@@ -296,7 +296,7 @@ def sample_positions(tb: Tablebase, count: int = 25000, seed: int = 42) -> list:
         pos = initial_pos(rng.choice(["p1", "p2"]))
         max_plies = rng.randint(6, 40)
         for _ in range(max_plies):
-            moves = gen_moves(pos)
+            moves = gen_moves(pos, allow_back_row_drops=allow_back_row_drops)
             if not moves:
                 break
             # Prefer non-king-capture moves so games last longer and reach diverse mid/endgames
@@ -390,6 +390,7 @@ def main():
     ap.add_argument("--samples", type=int, default=25000, help="Number of positions for Texel tuning")
     ap.add_argument("--book-out", default="./tj_book.json", help="Output path for opening book JSON")
     ap.add_argument("--weights-out", default="./tj_weights.json", help="Output path for tuned weights JSON")
+    ap.add_argument("--allow-back-row-drops", action="store_true", help="Allow drops on opponent back row (original Dobutsu Shogi)")
     args = ap.parse_args()
 
     tb = Tablebase(args.lib, args.tb)
@@ -401,7 +402,7 @@ def main():
 
     # 1. Opening book
     print("\n[1/2] Building exact opening book...")
-    book = build_opening_book(tb)
+    book = build_opening_book(tb, allow_back_row_drops=args.allow_back_row_drops)
     with open(args.book_out, "w", encoding="utf-8") as f:
         json.dump(book, f, separators=(",", ":"))
     book_kb = os.path.getsize(args.book_out) / 1024.0
@@ -409,7 +410,7 @@ def main():
 
     # 2. Texel tuning
     print(f"\n[2/2] Sampling {args.samples} non-terminal positions for Texel tuning...")
-    data = sample_positions(tb, count=args.samples)
+    data = sample_positions(tb, count=args.samples, allow_back_row_drops=args.allow_back_row_drops)
     random.Random(123).shuffle(data)
     split = int(len(data) * 0.8)
     train, val = data[:split], data[split:]
