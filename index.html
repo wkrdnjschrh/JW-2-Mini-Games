@@ -821,7 +821,7 @@
 <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true">
   <div class="modal-card">
     <div class="panel-title" style="margin:0;">
-      <span>Player &amp; Audio Settings <small style="font-weight:600;color:var(--text-muted);font-size:0.72rem;">v14.3</small></span>
+      <span>Player &amp; Audio Settings <small style="font-weight:600;color:var(--text-muted);font-size:0.72rem;">v14.4</small></span>
       <button class="icon-btn" id="closeSettingsBtn">✕</button>
     </div>
     <div>
@@ -1469,8 +1469,17 @@
     return next;
   }
   const TJ_TB_DEFAULT_URL = ['https:', '', '150.136.215.232.sslip.io', 'tj-tb'].join('/');
+  const TJ_RULE_MODE_KEY = 'jw2_tj_rule_mode_v1';
   function getTjTbUrl() {
     return TJ_TB_DEFAULT_URL;
+  }
+  function getTjRuleMode() {
+    try { return localStorage.getItem(TJ_RULE_MODE_KEY) === 'dobutsu' ? 'dobutsu' : 'tj'; } catch (e) { return 'tj'; }
+  }
+  function setTjRuleMode(mode) {
+    const clean = mode === 'dobutsu' ? 'dobutsu' : 'tj';
+    try { localStorage.setItem(TJ_RULE_MODE_KEY, clean); } catch (e) {}
+    return clean;
   }
   const HW_API_KEY_STORAGE = 'jw2_gemini_api_key_v1';
   const HW_SECRET_DECK_KEY = 'jw2_hw_secret_deck_v1';
@@ -3617,7 +3626,7 @@
   function tjCloneBoard(b) {
     return b.map(row => row.map(c => c ? { owner: c.owner, type: c.type } : null));
   }
-  function tjInitialPos(starter) {
+  function tjInitialPos(starter, ruleMode = 'tj') {
     return {
       board: [
         [{ owner: 'p2', type: 'R' }, { owner: 'p2', type: 'K' }, { owner: 'p2', type: 'B' }],
@@ -3629,7 +3638,8 @@
       turn: starter,
       kingInCamp: { p1: false, p2: false },
       winner: null,
-      winReason: ''
+      winReason: '',
+      ruleMode: ruleMode === 'dobutsu' ? 'dobutsu' : 'tj'
     };
   }
   function tjClonePos(p) {
@@ -3639,7 +3649,8 @@
       turn: p.turn,
       kingInCamp: { p1: p.kingInCamp.p1, p2: p.kingInCamp.p2 },
       winner: p.winner || null,
-      winReason: p.winReason || ''
+      winReason: p.winReason || '',
+      ruleMode: p.ruleMode === 'dobutsu' ? 'dobutsu' : 'tj'
     };
   }
   function tjPosKey(p) {
@@ -3654,14 +3665,16 @@
     const h2 = p.hand.p2.slice().sort().join('');
     return `${s}|${h1}|${h2}|${p.turn}|${p.kingInCamp.p1 ? 1 : 0}${p.kingInCamp.p2 ? 1 : 0}`;
   }
-  function initTwelveJanggi(forceStarter = null) {
+  function initTwelveJanggi(forceStarter = null, forceRuleMode = null) {
+    const ruleMode = forceRuleMode ? setTjRuleMode(forceRuleMode) : getTjRuleMode();
     const starter = pickMatchStarter('twelve-janggi', forceStarter);
-    const initPos = tjInitialPos(starter);
+    const initPos = tjInitialPos(starter, ruleMode);
     gState = {
       board: tjCloneBoard(initPos.board),
       hand: { p1: [], p2: [] },
       turn: starter,
       starter,
+      ruleMode,
       selected: null,
       kingInCamp: { p1: false, p2: false },
       winner: null,
@@ -3691,8 +3704,8 @@
     }
     return out;
   }
-  function tjDropTargets(board, owner) {
-    const forbidRow = owner === 'p1' ? 0 : 3;
+  function tjDropTargets(board, owner, ruleMode = 'tj') {
+    const forbidRow = ruleMode === 'dobutsu' ? -1 : (owner === 'p1' ? 0 : 3);
     const out = [];
     for (let r = 0; r < 4; r++) {
       if (r === forbidRow) continue;
@@ -3738,7 +3751,7 @@
       }
     }
     const seenTypes = new Set();
-    const drops = tjDropTargets(pos.board, cur);
+    const drops = tjDropTargets(pos.board, cur, pos.ruleMode || 'tj');
     for (let i = 0; i < pos.hand[cur].length; i++) {
       const tp = pos.hand[cur][i];
       if (seenTypes.has(tp)) continue;
@@ -4077,12 +4090,13 @@
   }
 
   async function tjAnalyzeHybrid(pos) {
+    const ruleMode = pos.ruleMode === 'dobutsu' ? 'dobutsu' : 'tj';
     const tbUrl = getTjTbUrl();
     if (tbUrl && navigator.onLine !== false) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 2400);
       try {
-        const res = await fetch(`${tbUrl}?pos=${encodeURIComponent(tjPosKey(pos))}`, { signal: ctrl.signal });
+        const res = await fetch(`${tbUrl}?pos=${encodeURIComponent(tjPosKey(pos))}&mode=${encodeURIComponent(ruleMode)}`, { signal: ctrl.signal });
         clearTimeout(timer);
         if (res.ok) {
           const data = await res.json();
@@ -4132,7 +4146,7 @@
         clearTimeout(timer);
       }
     }
-    const bookEntry = TJ_BOOK[tjPosKey(pos)];
+    const bookEntry = ruleMode === 'tj' ? TJ_BOOK[tjPosKey(pos)] : null;
     if (bookEntry) {
       const [code, dtm, bestStr] = bookEntry;
       const wld = code === 'W' ? 'win' : (code === 'L' ? 'loss' : 'draw');
@@ -4210,7 +4224,8 @@
   }
 
   function tjRequestAnalysis(s, pos) {
-    const key = tjPosKey(pos);
+    const rm = pos.ruleMode === 'dobutsu' ? 'dobutsu' : (s.ruleMode || 'tj');
+    const key = `${rm}|${tjPosKey(pos)}`;
     if (s.anCache[key]) {
       s.anPendingKey = null;
       s.anResult = s.anCache[key];
@@ -4232,6 +4247,7 @@
 
   function renderTwelveJanggi(el) {
     const s = gState;
+    const ruleMode = s.ruleMode === 'dobutsu' ? 'dobutsu' : 'tj';
     const isAn = !!s.analyzing;
     const activePos = isAn
       ? (s.anBranchPos || s.snapshots[s.anIdx] || s.snapshots[0])
@@ -4248,7 +4264,7 @@
       if (s.selected.kind === 'board') {
         tjMovesFrom(activePos.board, s.selected.r, s.selected.c).forEach(([nr, nc]) => legalSet.add(`${nr},${nc}`));
       } else if (s.selected.kind === 'hand') {
-        tjDropTargets(activePos.board, cur).forEach(([nr, nc]) => legalSet.add(`${nr},${nc}`));
+        tjDropTargets(activePos.board, cur, ruleMode).forEach(([nr, nc]) => legalSet.add(`${nr},${nc}`));
       }
     }
 
@@ -4322,7 +4338,7 @@
         } else if (top) {
           const prevSnap = s.snapshots[s.anIdx];
           const nextSnap = s.snapshots[s.anIdx + 1];
-          const nextRes = nextSnap ? s.anCache[tjPosKey(nextSnap)] : null;
+          const nextRes = nextSnap ? s.anCache[`${ruleMode}|${tjPosKey(nextSnap)}`] : null;
           const hasMoveEval = s.anResult.moveEvals && Object.prototype.hasOwnProperty.call(s.anResult.moveEvals, playedKey);
           const playedEvalP1 = hasMoveEval ? s.anResult.moveEvals[playedKey] : (nextRes ? nextRes.evalP1 : null);
           if (playedEvalP1 !== null) {
@@ -4367,8 +4383,16 @@
       `;
     }
 
+    const modeSwitchHtml = `
+      <div style="display:flex;gap:6px;margin-bottom:10px;background:rgba(255,255,255,0.04);padding:4px;border-radius:10px;border:1px solid var(--border);">
+        <button class="btn ${ruleMode === 'tj' ? 'btn-primary' : 'btn-secondary'}" id="tjModeTj" style="flex:1;padding:6px 8px;font-size:0.74rem;min-height:0;">🦁 ${t('십이장기', 'Twelve Janggi')}</button>
+        <button class="btn ${ruleMode === 'dobutsu' ? 'btn-primary' : 'btn-secondary'}" id="tjModeDobutsu" style="flex:1;padding:6px 8px;font-size:0.74rem;min-height:0;">🐾 ${t('동물장기 (오리지널)', 'Dōbutsu Shōgi')}</button>
+      </div>
+    `;
+
     el.innerHTML = `
       <div class="panel">
+        ${modeSwitchHtml}
         <div class="stat-row" style="margin-bottom:10px;flex-wrap:wrap;gap:6px;">
           <span>${activePos.winner ? `🏆 ${esc(pName(activePos.winner))}` : `${cur === 'p1' ? '🟡' : '🟢'} ${t('차례','Turn')}: <strong style="color:${cur === 'p1' ? 'var(--accent)' : 'var(--green)'}">${esc(pName(cur))}</strong>`}</span>
           <div style="display:flex;gap:8px;align-items:center;">
@@ -4390,7 +4414,9 @@
 
         ${!isAn ? (!s.winner ? `
           <div style="font-size:0.74rem;color:var(--text-muted);text-align:center;margin-top:10px;">
-            ${t('내 동물이나 포로를 탭한 뒤 강조된 칸으로 이동하세요 · 병아리(🐥)가 적진에 닿으면 닭(🐔)으로 승급', 'Tap your animal or capture, then tap a highlighted tile · Chick (🐥) promotes to Hen (🐔) in enemy back row')}
+            ${ruleMode === 'dobutsu'
+              ? t('오리지널 동물장기: 상대 끝 줄에도 포로 배치 가능 (후공 이론상 78수 필승)', 'Original Dōbutsu Shōgi: drops allowed on all empty tiles, including enemy back row (P2 wins in 78 plies)')
+              : t('십이장기: 상대 끝 줄에는 포로 배치 불가 · 병아리(🐥) 적진 도달 시 닭(🐔) 승급', 'Twelve Janggi: drops forbidden on enemy back row · Chick (🐥) promotes to Hen (🐔) on enemy back row')}
           </div>
         ` : `
           <div class="btn-row" style="margin-top:10px;">
@@ -4470,10 +4496,23 @@
       };
     });
 
+    const switchRuleMode = (nextMode) => {
+      if (nextMode === ruleMode) return;
+      sfx('tap');
+      const wasAn = isAn;
+      initTwelveJanggi(s.starter, nextMode);
+      if (wasAn) gState.analyzing = true;
+      renderGameView();
+    };
+    const mTj = el.querySelector('#tjModeTj');
+    if (mTj) mTj.onclick = () => switchRuleMode('tj');
+    const mDb = el.querySelector('#tjModeDobutsu');
+    if (mDb) mDb.onclick = () => switchRuleMode('dobutsu');
+
     const sw1 = el.querySelector('#tjSwap1st');
     if (sw1) sw1.onclick = () => {
       sfx('tap');
-      initTwelveJanggi(otherPlayer(s.starter));
+      initTwelveJanggi(otherPlayer(s.starter), ruleMode);
       renderGameView();
     };
 
@@ -7097,13 +7136,13 @@
       rulesEn: [
         'Board: 3×4 Animal Shogi / Twelve Janggi (dots show legal move directions): Lion 🦁 (8 dirs), Giraffe 🦒 (4 orthogonal), Elephant 🐘 (4 diagonal), Chick 🐥 (forward only).',
         'Promotion: When a Chick 🐥 moves into the opponent\'s back row, it promotes to Hen 🐔 (orthogonal + forward diagonals, 6 dirs).',
-        'Captures & Drops: Captured animals join your tray (Hen reverts to Chick). On your turn, move an animal OR drop a capture onto any empty tile (except the opponent\'s back row).',
+        'Captures & Drops: Captured animals join your tray (Hen reverts to Chick). On your turn, move an animal OR drop a capture onto an empty tile — Twelve Janggi forbids drops on the opponent\'s back row (exact draw), while original Dōbutsu Shōgi allows drops on any empty tile (P2 wins in 78 plies).',
         'Winning: Catch the opponent\'s Lion 🦁, OR move your Lion into the opponent\'s back row and survive 1 turn (Try).'
       ],
       rulesKo: [
         '보드: 3×4 동물 장기(십이장기) — 말 위의 점이 이동 방향입니다: 사자 🦁(8방향), 기린 🦒(상하좌우), 코끼리 🐘(대각 4방향), 병아리 🐥(앞 1칸).',
         '승급: 병아리 🐥가 상대 진영 끝 줄에 도달하면 닭 🐔(상하좌우 + 대각 앞 2방향)으로 승급합니다.',
-        '포로 배치: 잡은 동물은 내 포로가 됩니다(닭은 병아리로 복귀). 내 턴에 이동하거나 상대 끝 줄을 제외한 빈 칸에 내려놓을 수 있습니다.',
+        '포로 배치 및 모드: 잡은 동물은 내 포로가 됩니다(닭은 병아리로 복귀). 십이장기는 상대 끝 줄 배치가 금지되며(이론상 무승부), 오리지널 동물장기는 상대 끝 줄을 포함한 모든 빈 칸에 배치할 수 있습니다(후공 78수 필승).',
         '승리: 상대 사자 🦁를 잡거나, 내 사자가 상대 진영 끝 줄에 들어가 1턴을 버티면(트라이) 승리합니다!'
       ]
     },
