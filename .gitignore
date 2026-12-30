@@ -1,0 +1,3 @@
+tj-tablebase/*.bin
+tj-tablebase/*.so
+tj-tablebase/gen_tb
