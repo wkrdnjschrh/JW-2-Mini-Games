@@ -1,0 +1,28 @@
+{
+  "scale_cp": 200,
+  "samples": 25000,
+  "baseline_val": {
+    "brier": 0.17255,
+    "acc": 0.72869
+  },
+  "tuned_val": {
+    "brier": 0.11938,
+    "acc": 0.81619
+  },
+  "weights": {
+    "Q_board": 149,
+    "R_board": 197,
+    "B_board": 173,
+    "P_board": 54,
+    "R_hand": 247,
+    "B_hand": 224,
+    "P_hand": 172,
+    "K_adv1": -26,
+    "K_adv2": 334,
+    "K_adv3": 735,
+    "K_camp": 815,
+    "P_adv": 15,
+    "center": 40,
+    "tempo": 190
+  }
+}
