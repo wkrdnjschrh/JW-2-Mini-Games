@@ -821,7 +821,7 @@
 <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true">
   <div class="modal-card">
     <div class="panel-title" style="margin:0;">
-      <span>Player &amp; Audio Settings <small style="font-weight:600;color:var(--text-muted);font-size:0.72rem;">v14.10</small></span>
+      <span>Player &amp; Audio Settings <small style="font-weight:600;color:var(--text-muted);font-size:0.72rem;">v14.11</small></span>
       <button class="icon-btn" id="closeSettingsBtn">✕</button>
     </div>
     <div>
@@ -5671,7 +5671,9 @@
       id: 'pittsburgh', emoji: '🌉', nameEn: 'Pittsburgh', nameKo: '피츠버그',
       tagEn: 'Classic · 2/2/2', tagKo: '클래식 · 2/2/2',
       size: 6, safeCount: 2, mineCount: 2, maxTurns: 6, hasSwap: false,
-      accent: '#f59e0b', tint: 'rgba(245, 158, 11, 0.13)', border: 'rgba(245, 158, 11, 0.42)',
+      img: './assets/da_pittsburgh.webp',
+      accent: '#fbbf24', tint: 'rgba(251, 191, 36, 0.16)', border: 'rgba(251, 191, 36, 0.50)',
+      panelBg: 'linear-gradient(160deg, rgba(44, 34, 14, 0.92), rgba(18, 19, 26, 0.96))',
       safeIcon: '🥐', safeEn: 'Bread Scent', safeKo: '빵 냄새',
       mineIcon: '🪲', mineEn: 'Lanternflies', mineKo: '꽃매미',
       neutIcon: '🚶', neutEn: 'Clear Walk', neutKo: '한산한 길',
@@ -5688,14 +5690,18 @@
         { en: 'Carnegie Library of Pittsburgh', ko: '카네기 도서관' },
         { en: 'Seoul Mart', ko: '서울마트' },
         { en: 'Pittsburgh International Airport', ko: '피츠버그 공항' },
-        { en: 'Heinz Hall', ko: '하인즈 홀' }
+        { en: 'Heinz Hall', ko: '하인즈 홀' },
+        { en: 'Kennywood', ko: '케니우드' },
+        { en: 'Sandcastle', ko: '샌드캐슬' }
       ]
     },
     {
       id: 'hawaii', emoji: '🌺', nameEn: 'Hawaii', nameKo: '하와이',
       tagEn: '3 Pearls · 2 Traps', tagKo: '진주 3 · 함정 2',
       size: 6, safeCount: 3, mineCount: 2, maxTurns: 6, hasSwap: false,
-      accent: '#14b8a6', tint: 'rgba(20, 184, 166, 0.14)', border: 'rgba(20, 184, 166, 0.45)',
+      img: './assets/da_hawaii.webp',
+      accent: '#2dd4bf', tint: 'rgba(45, 212, 191, 0.16)', border: 'rgba(45, 212, 191, 0.50)',
+      panelBg: 'linear-gradient(160deg, rgba(13, 56, 62, 0.92), rgba(16, 30, 38, 0.96))',
       safeIcon: '💎', safeEn: 'Pearl Cove', safeKo: '진주',
       mineIcon: '🌋', mineEn: 'Lava Trap', mineKo: '용암 함정',
       neutIcon: '🌴', neutEn: 'Calm Shore', neutKo: '평온한 해변',
@@ -5717,7 +5723,9 @@
       id: 'japan', emoji: '🏯', nameEn: 'Japan', nameKo: '일본',
       tagEn: '1× Shadow Swap', tagKo: '그림자 교체 1회',
       size: 6, safeCount: 2, mineCount: 2, maxTurns: 6, hasSwap: true,
-      accent: '#818cf8', tint: 'rgba(129, 140, 248, 0.14)', border: 'rgba(244, 114, 182, 0.45)',
+      img: './assets/da_japan.webp',
+      accent: '#f472b6', tint: 'rgba(244, 114, 182, 0.16)', border: 'rgba(244, 114, 182, 0.48)',
+      panelBg: 'linear-gradient(160deg, rgba(42, 24, 58, 0.92), rgba(20, 18, 36, 0.96))',
       safeIcon: '📜', safeEn: 'Secret Scroll', safeKo: '밀서',
       mineIcon: '🥷', mineEn: 'Ambush', mineKo: '매복',
       neutIcon: '🏮', neutEn: 'Quiet Alley', neutKo: '빈 골목',
@@ -5740,8 +5748,10 @@
       id: 'west', emoji: '🏜️', nameEn: 'The West', nameKo: '미국 서부',
       tagEn: '3×3 · 8 Turns', tagKo: '3×3 · 8턴',
       size: 9, safeCount: 3, mineCount: 3, maxTurns: 8, hasSwap: false,
-      accent: '#e05a47', tint: 'rgba(224, 90, 71, 0.15)', border: 'rgba(224, 90, 71, 0.48)',
-      safeIcon: '🪙', safeEn: 'Gold Vein', safeKo: '금광',
+      img: './assets/da_west.webp',
+      accent: '#f97316', tint: 'rgba(234, 88, 12, 0.18)', border: 'rgba(239, 108, 68, 0.55)',
+      panelBg: 'linear-gradient(160deg, rgba(68, 24, 18, 0.92), rgba(30, 16, 16, 0.96))',
+      safeIcon: '💰', safeEn: 'Gold Vein', safeKo: '금광',
       mineIcon: '🧨', mineEn: 'Dynamite', mineKo: '다이너마이트',
       neutIcon: '🌵', neutEn: 'Dry Claim', neutKo: '빈 광산',
       warnBtnEn: 'Warn: "Dynamite!"', warnBtnKo: '경고! "거기 다이너마이트야!"',
@@ -5790,10 +5800,16 @@
     const safeLabel = ko ? map.safeKo : map.safeEn;
     const mineLabel = ko ? map.mineKo : map.mineEn;
     const neutLabel = ko ? map.neutKo : map.neutEn;
+    const rows = map.size / 3;
+    const tileArt = (idx, scrim) => {
+      const col = idx % 3, row = Math.floor(idx / 3);
+      const px = col * 50, py = rows === 2 ? row * 100 : row * 50;
+      return `background-image:linear-gradient(${scrim}),url('${map.img}');background-size:300% ${rows * 100}%;background-position:${px}% ${py}%;image-rendering:pixelated;text-shadow:0 1px 4px rgba(0,0,0,.95);color:#fff;`;
+    };
     const mapBannerHtml = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;margin-bottom:10px;border-radius:10px;background:${map.tint};border:1px solid ${map.border};">
-        <span style="font-weight:700;font-size:.88rem;color:${map.accent};">${map.emoji} ${ko ? map.nameKo : map.nameEn}</span>
-        <span style="font-size:.74rem;font-weight:600;color:var(--text-muted);">${ko ? map.tagKo : map.tagEn}</span>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:11px;background-image:linear-gradient(90deg,rgba(10,12,20,.78),rgba(10,12,20,.45)),url('${map.img}');background-size:cover;background-position:center;image-rendering:pixelated;border:1px solid ${map.border};">
+        <span style="font-weight:800;font-size:.94rem;color:${map.accent};text-shadow:0 1px 4px rgba(0,0,0,.9);">${map.emoji} ${ko ? map.nameKo : map.nameEn}</span>
+        <span style="font-size:.74rem;font-weight:700;color:#fff;background:rgba(10,12,20,.65);padding:3px 8px;border-radius:999px;border:1px solid ${map.border};">${ko ? map.tagKo : map.tagEn}</span>
       </div>
     `;
 
@@ -5812,7 +5828,7 @@
       const roleTag = i => curSafe.includes(i) ? `${map.safeIcon} ${safeLabel}` : curMines.includes(i) ? `${map.mineIcon} ${mineLabel}` : `${map.neutIcon} ${neutLabel}`;
 
       el.innerHTML = `
-        <div class="panel" style="border-color:${map.border};">
+        <div class="panel" style="background:${map.panelBg};border-color:${map.border};">
           ${mapBannerHtml}
           ${s.phase === 'setup1' ? `
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
@@ -5834,10 +5850,12 @@
               <span>${map.mineIcon} ${mineLabel}: <strong>${curMines.length}/${map.mineCount}</strong></span>
               <button class="mini-link" id="daRandSetup">🎲 ${t('랜덤','Random')}</button>
             </div>
-            <div class="grid-3x3" style="margin-bottom:10px;">
+            <div class="grid-3x3" style="margin-bottom:10px;gap:6px;">
               ${s.places.map((p,i) => {
-                const cls = curSafe.includes(i) ? 'btn-green' : curMines.includes(i) ? 'btn-red' : 'btn-secondary';
-                return `<button class="btn ${cls}" data-da-setup="${i}" style="flex-direction:column;padding:10px 5px;gap:4px;min-height:66px;line-height:1.18;"><strong style="font-size:.76rem;">${esc(placeName(i))}</strong><span style="font-size:.68rem;opacity:.92;">${roleTag(i)}</span></button>`;
+                const isS = curSafe.includes(i), isM = curMines.includes(i);
+                const scrim = isS ? 'rgba(12,110,64,.56),rgba(8,72,42,.74)' : isM ? 'rgba(175,30,42,.58),rgba(118,16,26,.76)' : 'rgba(10,12,20,.36),rgba(10,12,20,.58)';
+                const bdr = isS ? '#34d399' : isM ? '#f87171' : map.border;
+                return `<button class="btn" data-da-setup="${i}" style="${tileArt(i, scrim)}border:2px solid ${bdr};flex-direction:column;padding:10px 5px;gap:4px;min-height:74px;line-height:1.18;"><strong style="font-size:.76rem;">${esc(placeName(i))}</strong><span style="font-size:.68rem;font-weight:700;">${roleTag(i)}</span></button>`;
               }).join('')}
             </div>
             <div style="font-size:.74rem;color:var(--text-muted);text-align:center;margin-bottom:8px;">${t('거점을 탭해 중립 → 보너스 → 함정 순으로 전환합니다', `Tap a spot to cycle ${neutLabel} → ${map.safeIcon} → ${map.mineIcon}`)}</div>
@@ -5918,7 +5936,7 @@
       const roleTag = i => defSafe.includes(i) ? `${map.safeIcon} ${safeLabel}` : defMines.includes(i) ? `${map.mineIcon} ${mineLabel}` : `${map.neutIcon} ${neutLabel}`;
 
       el.innerHTML = `
-        <div class="panel" style="border-color:${map.border};">
+        <div class="panel" style="background:${map.panelBg};border-color:${map.border};">
           ${mapBannerHtml}
           ${renderTurnBanner(
             `🥷 ${t('그림자 교체 (수비자)', 'Shadow Swap (Defender)')}`,
@@ -5930,12 +5948,14 @@
             <button class="btn btn-secondary btn-block" id="daRandSwapLock" style="margin-bottom:8px;">🎲 ${t('미방문 거점 2곳 비밀 랜덤 교체', 'Secret Random Swap (2 Unraided)')}</button>
             <button class="btn btn-secondary btn-block" id="daCancelSwap">${t('취소', 'Cancel')}</button>
           ` : `
-            <div class="grid-3x3" style="margin-bottom:10px;">
+            <div class="grid-3x3" style="margin-bottom:10px;gap:6px;">
               ${s.places.map((p,i) => {
                 const locked = myRaided.includes(i);
                 const picked = s.swapSel.includes(i);
-                const cls = locked ? 'btn-secondary' : picked ? 'btn-primary' : (defSafe.includes(i) ? 'btn-green' : defMines.includes(i) ? 'btn-red' : 'btn-secondary');
-                return `<button class="btn ${cls}" data-da-swap="${i}" ${locked?'disabled':''} style="flex-direction:column;padding:10px 5px;gap:4px;min-height:66px;line-height:1.18;${locked?'opacity:.35;':''}${picked?`outline:2px solid ${map.accent};`:''}"><strong style="font-size:.76rem;">${esc(placeName(i))}</strong><span style="font-size:.68rem;opacity:.92;">${locked ? t('완료','Raided') : roleTag(i)}</span></button>`;
+                const isS = defSafe.includes(i), isM = defMines.includes(i);
+                const scrim = locked ? 'rgba(10,12,18,.82),rgba(10,12,18,.88)' : picked ? 'rgba(99,102,241,.58),rgba(67,56,202,.76)' : isS ? 'rgba(12,110,64,.56),rgba(8,72,42,.74)' : isM ? 'rgba(175,30,42,.58),rgba(118,16,26,.76)' : 'rgba(10,12,20,.36),rgba(10,12,20,.58)';
+                const bdr = picked ? '#fff' : isS ? '#34d399' : isM ? '#f87171' : map.border;
+                return `<button class="btn" data-da-swap="${i}" ${locked?'disabled':''} style="${tileArt(i, scrim)}border:2px solid ${bdr};flex-direction:column;padding:10px 5px;gap:4px;min-height:74px;line-height:1.18;${locked?'filter:grayscale(90%);opacity:.55;':''}"><strong style="font-size:.76rem;">${esc(placeName(i))}</strong><span style="font-size:.68rem;font-weight:700;">${locked ? t('완료','Raided') : roleTag(i)}</span></button>`;
               }).join('')}
             </div>
             <div class="btn-row">
@@ -5988,7 +6008,7 @@
     }
 
     el.innerHTML = `
-      <div class="panel" style="border-color:${map.border};">
+      <div class="panel" style="background:${map.panelBg};border-color:${map.border};">
         ${mapBannerHtml}
         <div class="stat-row" style="margin-bottom:10px;">
           <span>${esc(appState.p1Name)}: <strong style="color:${map.accent}">${s.p1Score}</strong></span>
@@ -6003,7 +6023,7 @@
         )}
       </div>
 
-      <div class="panel" style="border-color:${map.border};">
+      <div class="panel" style="background:${map.panelBg};border-color:${map.border};">
         ${s.phase === 'over' ? `
           <div class="banner banner-win" style="margin-bottom:10px;">
             🏆 ${s.p1Score > s.p2Score ? esc(appState.p1Name)+t(' 승리!',' Wins!') : s.p2Score > s.p1Score ? esc(appState.p2Name)+t(' 승리!',' Wins!') : t('무승부!','Draw!')} (${s.p1Score} : ${s.p2Score})
@@ -6016,8 +6036,12 @@
             s.lastEvent
           )}
           ${defCanSwap ? `<button class="btn btn-secondary btn-block" id="daOpenSwap" style="margin-bottom:10px;border-color:${map.border};color:${map.accent};">🥷 ${esc(pName(def))}: ${t('그림자 교체 사용 (1회 · 선택 전)', 'Use Shadow Swap (1× · Before Pick)')}</button>` : ''}
-          <div class="grid-3x3">
-            ${s.places.map((p,i) => `<button class="cell-btn ${myRaided.includes(i)?'raided':''}" data-da-cell="${i}" ${myRaided.includes(i)?'disabled':''} style="padding:10px 6px;min-height:62px;font-size:.78rem;line-height:1.2;"><span>${esc(placeName(i))}</span></button>`).join('')}
+          <div class="grid-3x3" style="gap:6px;">
+            ${s.places.map((p,i) => {
+              const done = myRaided.includes(i);
+              const scrim = done ? 'rgba(10,12,18,.80),rgba(10,12,18,.88)' : 'rgba(10,12,20,.28),rgba(10,12,20,.58)';
+              return `<button class="cell-btn ${done?'raided':''}" data-da-cell="${i}" ${done?'disabled':''} style="${tileArt(i, scrim)}border:1.5px solid ${done?'rgba(255,255,255,.12)':map.border};padding:10px 6px;min-height:76px;font-size:.78rem;font-weight:700;line-height:1.2;${done?'filter:grayscale(85%);opacity:.55;':''}"><span>${esc(placeName(i))}</span></button>`;
+            }).join('')}
           </div>
         ` : s.phase === 'warn' ? `
           ${renderTurnBanner(

@@ -1,10 +1,14 @@
-const CACHE_NAME = 'jw2-mini-games-v14.10';
+const CACHE_NAME = 'jw2-mini-games-v14.11';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './assets/da_pittsburgh.webp',
+  './assets/da_hawaii.webp',
+  './assets/da_japan.webp',
+  './assets/da_west.webp'
 ];
 
 self.addEventListener('install', (event) => {
