@@ -821,7 +821,7 @@
 <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true">
   <div class="modal-card">
     <div class="panel-title" style="margin:0;">
-      <span>Player &amp; Audio Settings <small style="font-weight:600;color:var(--text-muted);font-size:0.72rem;">v14.8</small></span>
+      <span>Player &amp; Audio Settings <small style="font-weight:600;color:var(--text-muted);font-size:0.72rem;">v14.9</small></span>
       <button class="icon-btn" id="closeSettingsBtn">✕</button>
     </div>
     <div>
@@ -1148,8 +1148,7 @@
     { id: 'indian-poker', emoji: '🎴', cat: 'bluff', titleKo: '인디언 포커', titleEn: 'Indian Poker', subKo: '상대 카드만 보고 베팅 · 10으로 폴드 시 패널티 5칩', subEn: 'See opponent’s card only · 10-fold penalty (−5 chips)', badge: 'Bluff' },
     { id: 'hit-stay', emoji: '🎯', cat: 'bluff', titleKo: '히트 앤 스테이', titleEn: 'Mini Hit & Stay', subKo: '데블스 플랜 S3 영감 · 목표(8~13) 초과 시 버스트 · 히트/스테이 심리전', subEn: 'Inspired by Devil’s Plan S3 · Don’t bust target (8–13) · Hit or Stay', badge: 'Bluff' },
     { id: 'three-lane', emoji: '⚔️', cat: 'tactics', titleKo: '삼로 공방전', titleEn: 'Three-Lane Blitz', subKo: '3개 전선 동시 에너지 배분 + 눈치 싸움', subEn: 'Simultaneous 3-lane tug-of-war resource duel', badge: 'Tactics' },
-    { id: 'blind-split', emoji: '⚖️', cat: 'bluff', titleKo: '블라인드 분배전', titleEn: 'Blind Split', subKo: '절반만 아는 정보로 나누고 고르는 게임 이론', subEn: 'Asymmetric I-Cut-You-Choose with hidden lot values', badge: 'Game Theory' },
-    { id: 'double-agent', emoji: '🕵️', cat: 'bluff', titleKo: '이중 스파이', titleEn: 'Double Agent', subKo: '3×3 거점 침투 + 지뢰 경고 블러핑', subEn: '3×3 raid grid with mine-warning bluffs', badge: 'Bluff' },
+    { id: 'double-agent', emoji: '🕵️', cat: 'bluff', titleKo: '이중 스파이', titleEn: 'Double Agent', subKo: '6개 거점 비밀 배치 · 2안전지대·2지뢰 · 경고 블러핑', subEn: '6-location secret setup · 2 Safehouses, 2 Mines · Mine-warning bluffs', badge: 'Bluff' },
     { id: 'freq-lock', emoji: '📡', cat: 'deduction', titleKo: '주파수 추적', titleEn: 'Frequency Lock', subKo: '3자리 숫자야구 대결 + 재머 방해 스킬', subEn: 'Competitive 3-digit Mastermind with Jammers', badge: 'Deduction' },
     { id: 'rulebreaker', emoji: '🧠', cat: 'deduction', titleKo: '규칙의 신', titleEn: 'Rulebreaker', subKo: '3개 숫자로 숨겨진 법칙을 먼저 찾는 귀납 추리', subEn: 'Symmetric Zendo-style inductive rule race', badge: 'Logic' },
     { id: 'draw-duel', emoji: '♠️', cat: 'bluff', titleKo: '변칙 드로우 듀얼', titleEn: 'Rotating-Rule Draw', subKo: '매 라운드 바뀌는 족보 + 2장 드로우 블러핑', subEn: '2-card multi-street draw bluff with rotating win rules', badge: 'Bluff' },
@@ -5666,167 +5665,17 @@
     if (rst) rst.onclick = () => { sfx('tap'); initThreeLane(); renderGameView(); };
   }
 
-  // ---------- 6. BLIND SPLIT ----------
-  function initBlindSplit() {
-    gState = {
-      round: 1, maxRounds: 6,
-      p1Score: 0, p2Score: 0,
-      lots: [], pile1: [0, 2],
-      baseStarter: pickMatchStarter('blind-split'),
-      phase: 'split', msg: '', log: []
-    };
-    dealBlindLots();
-  }
-  function dealBlindLots() {
-    gState.lots = [randInt(1,9), randInt(1,9), randInt(1,9), randInt(1,9)];
-    gState.pile1 = [0, 2];
-    gState.phase = 'split';
-    resetPeeks();
-  }
-  function renderBlindSplit(el) {
-    const s = gState;
-    const splitter = s.round % 2 === 1 ? s.baseStarter : otherPlayer(s.baseStarter);
-    const chooser = splitter === 'p1' ? 'p2' : 'p1';
-    const names = ['A','B','C','D'];
-    const p1Set = s.pile1;
-    const p2Set = [0,1,2,3].filter(i => !p1Set.includes(i));
-    const activeRole = s.phase === 'split' ? splitter : chooser;
-
-    el.innerHTML = `
-      <div class="panel">
-        <div class="stat-row" style="margin-bottom:10px;">
-          <span>${esc(appState.p1Name)}: <strong style="color:var(--accent)">${s.p1Score}</strong></span>
-          <span class="pill-tag">R${s.round}/${s.maxRounds}</span>
-          <span>${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Score}</strong></span>
-        </div>
-
-        ${s.phase === 'over' ? `
-          <div class="banner banner-win" style="margin-bottom:10px;">
-            🏆 ${s.p1Score > s.p2Score ? esc(appState.p1Name) + t(' 승리!',' Wins!') : s.p2Score > s.p1Score ? esc(appState.p2Name) + t(' 승리!',' Wins!') : t('무승부!','Tie!')} (${s.p1Score} : ${s.p2Score})
-          </div>
-          <button class="btn btn-primary btn-block" id="bsRestart">${t('다시 하기', 'Play Again')}</button>
-        ` : `
-          ${s.phase !== 'reveal' ? renderTurnBanner(
-            s.phase === 'split' ? t('1단계 · 분배자', 'Step 1 · Splitter') : t('2단계 · 선택자', 'Step 2 · Chooser'),
-            s.phase === 'split'
-              ? `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(splitter))}: ${t('내 상자 확인 후 4개를 두 묶음으로 나누세요', 'Peek your 2 lots, then split all 4 into 2 piles')}`
-              : `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(chooser))}: ${t('내 상자 확인 후 원하는 묶음을 고르세요', 'Peek your 2 lots, then pick a pile')}`,
-            ''
-          ) : ''}
-
-          <div style="margin-bottom:12px;">
-            ${s.phase === 'reveal'
-              ? `<div class="banner banner-win">${s.msg}</div>`
-              : renderSecretBoxes(
-                  `A=${s.lots[0]}, B=${s.lots[1]}`,
-                  `상자 A는 ${s.lots[0]}점, B는 ${s.lots[1]}점입니다.`,
-                  `Lot A is ${s.lots[0]}, Lot B is ${s.lots[1]}.`,
-                  `C=${s.lots[2]}, D=${s.lots[3]}`,
-                  `상자 C는 ${s.lots[2]}점, D는 ${s.lots[3]}점입니다.`,
-                  `Lot C is ${s.lots[2]}, Lot D is ${s.lots[3]}.`,
-                  activeRole
-                )}
-          </div>
-
-          ${s.phase === 'split' ? `
-            <div class="btn-row" style="margin-bottom:10px;">
-              ${names.map((n,i) => `<button class="btn ${p1Set.includes(i)?'btn-primary':'btn-secondary'}" data-bs-lot="${i}">${n} (${p1Set.includes(i)?t('묶음1','Pile 1'):t('묶음2','Pile 2')})</button>`).join('')}
-            </div>
-            <button class="btn btn-green btn-block" id="bsLockSplit" ${p1Set.length===0||p1Set.length===4?'disabled':''}>
-              ${t('분배 확정', 'Confirm Split')}: [${p1Set.map(i=>names[i]).join(',')}] vs [${p2Set.map(i=>names[i]).join(',')}]
-            </button>
-          ` : s.phase === 'choose' ? `
-            <div class="btn-row">
-              <button class="btn btn-primary" id="bsPick1">${t('묶음 1', 'Pile 1')}: ${p1Set.map(i=>names[i]).join(' + ')}</button>
-              <button class="btn btn-green" id="bsPick2">${t('묶음 2', 'Pile 2')}: ${p2Set.map(i=>names[i]).join(' + ')}</button>
-            </div>
-          ` : `
-            <div style="text-align:center;font-size:.86rem;margin:8px 0;color:var(--text-muted);">
-              A=${s.lots[0]} · B=${s.lots[1]} · C=${s.lots[2]} · D=${s.lots[3]}
-            </div>
-            <button class="btn btn-primary btn-block" id="bsNext">${t('다음 라운드', 'Next Round')}</button>
-          `}
-        `}
-      </div>
-      ${s.log.length ? `
-        <div class="panel">
-          <div class="panel-title"><span>${t('라운드 기록', 'Round Log')}</span></div>
-          <div class="log-list">
-            ${s.log.slice().reverse().map(x => `<div class="log-item"><span>${x}</span></div>`).join('')}
-          </div>
-        </div>
-      ` : ''}
-    `;
-
-    bindSecretEvents(el, renderGameView);
-    el.querySelectorAll('[data-bs-lot]').forEach(b => {
-      b.onclick = () => {
-        sfx('tap');
-        const idx = Number(b.getAttribute('data-bs-lot'));
-        if (s.pile1.includes(idx)) s.pile1 = s.pile1.filter(x => x !== idx);
-        else s.pile1.push(idx);
-        renderGameView();
-      };
-    });
-    const lock = el.querySelector('#bsLockSplit');
-    if (lock) lock.onclick = () => {
-      s.phase = 'choose';
-      resetPeeks();
-      sfx('lock');
-      const g1 = p1Set.map(i=>names[i]).join(' '), g2 = p2Set.map(i=>names[i]).join(' ');
-      speak(`묶음 1은 ${g1}, 묶음 2는 ${g2}. 어느 쪽을 고르시겠습니까?`, `Pile 1 is ${g1}, Pile 2 is ${g2}. Which pile do you take?`);
-      renderGameView();
-    };
-    function resolveChoice(pickPile1) {
-      const sum1 = p1Set.reduce((acc,i)=>acc+s.lots[i],0);
-      const sum2 = p2Set.reduce((acc,i)=>acc+s.lots[i],0);
-      const chooserPts = pickPile1 ? sum1 : sum2;
-      const splitterPts = pickPile1 ? sum2 : sum1;
-      if (chooser === 'p1') { s.p1Score += chooserPts; s.p2Score += splitterPts; }
-      else { s.p2Score += chooserPts; s.p1Score += splitterPts; }
-      s.msg = `${esc(pName(chooser))} +${chooserPts} · ${esc(pName(splitter))} +${splitterPts}`;
-      s.log.push(`R${s.round}: [${p1Set.map(i=>names[i]).join(',')}=${sum1}] vs [${p2Set.map(i=>names[i]).join(',')}=${sum2}] · ${s.msg}`);
-      s.phase = 'reveal';
-      resetPeeks();
-      sfx('win');
-      speak(`결과 공개! 묶음 1은 ${sum1}점, 묶음 2는 ${sum2}점입니다.`, `Reveal! Pile 1 was ${sum1}, Pile 2 was ${sum2}.`);
-      renderGameView();
-    }
-    const pk1 = el.querySelector('#bsPick1');
-    if (pk1) pk1.onclick = () => resolveChoice(true);
-    const pk2 = el.querySelector('#bsPick2');
-    if (pk2) pk2.onclick = () => resolveChoice(false);
-    const nxt = el.querySelector('#bsNext');
-    if (nxt) nxt.onclick = () => {
-      sfx('tap');
-      if (s.round >= s.maxRounds) {
-        s.phase = 'over';
-        if (s.p1Score > s.p2Score) addWin('p1');
-        else if (s.p2Score > s.p1Score) addWin('p2');
-      } else {
-        s.round += 1;
-        dealBlindLots();
-      }
-      renderGameView();
-    };
-    const rst = el.querySelector('#bsRestart');
-    if (rst) rst.onclick = () => { sfx('tap'); initBlindSplit(); renderGameView(); };
-  }
-
-  // ---------- 7. DOUBLE AGENT ----------
+  // ---------- 6. DOUBLE AGENT (6-Location Overhaul) ----------
   const DA_PLACES = [
     { ko:'기차역', en:'Station' }, { ko:'카페', en:'Cafe' }, { ko:'박물관', en:'Museum' },
-    { ko:'항구', en:'Harbor' }, { ko:'타워', en:'Tower' }, { ko:'시장', en:'Market' },
-    { ko:'공원', en:'Park' }, { ko:'다리', en:'Bridge' }, { ko:'금고', en:'Vault' }
+    { ko:'항구', en:'Harbor' }, { ko:'타워', en:'Tower' }, { ko:'금고', en:'Vault' }
   ];
   function initDoubleAgent() {
-    const idx1 = shuffle([0,1,2,3,4,5,6,7,8]);
-    const idx2 = shuffle([0,1,2,3,4,5,6,7,8]);
     gState = {
-      p1Safe: [idx1[0], idx1[1]], p1Mine: idx1[2],
-      p2Safe: [idx2[0], idx2[1]], p2Mine: idx2[2],
+      p1Safe: [], p1Mines: [],
+      p2Safe: [], p2Mines: [],
       p1Raided: [], p2Raided: [], turn: pickMatchStarter('double-agent'), target: null,
-      phase: 'pick', p1Score: 0, p2Score: 0,
+      phase: 'setup1', p1Score: 0, p2Score: 0,
       turns: 0, maxTurns: 6,
       lastEvent: '', log: []
     };
@@ -5834,14 +5683,98 @@
   }
   function renderDoubleAgent(el) {
     const s = gState;
+    const placeName = i => appState.lang === 'ko' ? DA_PLACES[i].ko : DA_PLACES[i].en;
+    const isSetup = s.phase === 'setup1' || s.phase === 'setup2';
+    const setupWho = s.phase === 'setup1' ? 'p1' : 'p2';
     const raider = s.turn;
     const def = raider === 'p1' ? 'p2' : 'p1';
-    const activeActor = s.phase === 'warn' ? def : raider;
-    const placeName = i => appState.lang === 'ko' ? DA_PLACES[i].ko : DA_PLACES[i].en;
-    const p1SecretKo = `안전지대: ${placeName(s.p1Safe[0])}, ${placeName(s.p1Safe[1])}. 지뢰: ${placeName(s.p1Mine)}.`;
-    const p1SecretEn = `Safe: ${DA_PLACES[s.p1Safe[0]].en}, ${DA_PLACES[s.p1Safe[1]].en}. Mine: ${DA_PLACES[s.p1Mine].en}.`;
-    const p2SecretKo = `안전지대: ${placeName(s.p2Safe[0])}, ${placeName(s.p2Safe[1])}. 지뢰: ${placeName(s.p2Mine)}.`;
-    const p2SecretEn = `Safe: ${DA_PLACES[s.p2Safe[0]].en}, ${DA_PLACES[s.p2Safe[1]].en}. Mine: ${DA_PLACES[s.p2Mine].en}.`;
+    const activeActor = isSetup ? setupWho : (s.phase === 'warn' ? def : raider);
+
+    if (isSetup) {
+      const curSafe = setupWho === 'p1' ? s.p1Safe : s.p2Safe;
+      const curMines = setupWho === 'p1' ? s.p1Mines : s.p2Mines;
+      const needCurtain = (appState.ioMode !== 'va') || setupWho === 'p2';
+      const isRevealed = !needCurtain || Boolean(peekState[setupWho]);
+      const ready = curSafe.length === 2 && curMines.length === 2;
+      const roleTag = i => curSafe.includes(i) ? '🏠 ' + t('안전','Safe') : curMines.includes(i) ? '💣 ' + t('지뢰','Mine') : t('중립','Neutral');
+
+      el.innerHTML = `
+        <div class="panel">
+          ${renderTurnBanner(
+            t('비밀 배치', 'Secret Setup') + ` (${setupWho === 'p1' ? '1/2' : '2/2'})`,
+            `${needCurtain && !isRevealed ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(setupWho))}: ${t('안전지대 2곳과 지뢰 2곳을 배치하세요', 'Place 2 Safehouses & 2 Mines')}`,
+            s.phase === 'setup2' ? `🔒 ${esc(appState.p1Name)} ${t('배치 완료', 'setup locked.')}` : ''
+          )}
+          ${!isRevealed ? `
+            <button class="btn ${setupWho==='p1'?'btn-primary':'btn-green'} btn-block" id="daRevealSetup" style="margin-bottom:8px;">👁 ${esc(pName(setupWho))}: ${t('내 배치판 열기', 'Open My Setup Grid')}</button>
+            <button class="btn btn-secondary btn-block" id="daQuickRandLock">🎲 ${t('비밀 랜덤 배치 후 바로 잠그기 (화면 안 봐도 됨)', 'Secret Random Setup & Lock (No Peek Needed)')}</button>
+          ` : `
+            <div class="stat-row" style="margin-bottom:10px;font-size:.82rem;">
+              <span>🏠 ${t('안전지대','Safehouses')}: <strong>${curSafe.length}/2</strong></span>
+              <span>💣 ${t('지뢰','Mines')}: <strong>${curMines.length}/2</strong></span>
+              <button class="mini-link" id="daRandSetup">🎲 ${t('랜덤','Random')}</button>
+            </div>
+            <div class="grid-3x3" style="margin-bottom:10px;">
+              ${DA_PLACES.map((p,i) => {
+                const cls = curSafe.includes(i) ? 'btn-green' : curMines.includes(i) ? 'btn-red' : 'btn-secondary';
+                return `<button class="btn ${cls}" data-da-setup="${i}" style="flex-direction:column;padding:12px 6px;gap:4px;"><strong>${esc(placeName(i))}</strong><span style="font-size:.72rem;opacity:.9;">${roleTag(i)}</span></button>`;
+              }).join('')}
+            </div>
+            <div style="font-size:.75rem;color:var(--text-muted);text-align:center;margin-bottom:8px;">${t('거점을 탭해 중립 → 🏠안전 → 💣지뢰 순으로 전환합니다', 'Tap a location to cycle Neutral → 🏠 Safe → 💣 Mine')}</div>
+            <button class="btn btn-primary btn-block" id="daLockSetup" ${ready?'':'disabled'}>🔒 ${t('배치 확정', 'Lock Setup')}</button>
+          `}
+        </div>
+      `;
+      const rev = el.querySelector('#daRevealSetup');
+      if (rev) rev.onclick = () => { sfx('tap'); peekState = { p1: false, p2: false }; peekState[setupWho] = true; renderGameView(); };
+      const fillRandom = () => {
+        const idx = shuffle([0,1,2,3,4,5]);
+        if (setupWho === 'p1') { s.p1Safe = [idx[0], idx[1]]; s.p1Mines = [idx[2], idx[3]]; }
+        else { s.p2Safe = [idx[0], idx[1]]; s.p2Mines = [idx[2], idx[3]]; }
+      };
+      const finishSetup = () => {
+        sfx('lock');
+        resetPeeks();
+        if (s.phase === 'setup1') {
+          s.phase = 'setup2';
+          speak(`${appState.p1Name} 배치 완료. ${appState.p2Name} 배치 차례입니다.`, `${appState.p1Name} locked setup. ${appState.p2Name}, place your assets.`);
+        } else {
+          s.phase = 'pick';
+          speak(`배치 완료! ${pName(s.turn)} 먼저 침투를 시작합니다.`, `Setup complete! ${pName(s.turn)} raids first.`);
+        }
+        renderGameView();
+      };
+      const qrl = el.querySelector('#daQuickRandLock');
+      if (qrl) qrl.onclick = () => { fillRandom(); finishSetup(); };
+      const rnd = el.querySelector('#daRandSetup');
+      if (rnd) rnd.onclick = () => { sfx('tap'); fillRandom(); renderGameView(); };
+      el.querySelectorAll('[data-da-setup]').forEach(b => {
+        b.onclick = () => {
+          sfx('tap');
+          const i = Number(b.getAttribute('data-da-setup'));
+          const safe = setupWho === 'p1' ? s.p1Safe : s.p2Safe;
+          const mines = setupWho === 'p1' ? s.p1Mines : s.p2Mines;
+          if (safe.includes(i)) {
+            safe.splice(safe.indexOf(i), 1);
+            if (mines.length < 2) mines.push(i);
+          } else if (mines.includes(i)) {
+            mines.splice(mines.indexOf(i), 1);
+          } else {
+            if (safe.length < 2) safe.push(i);
+            else if (mines.length < 2) mines.push(i);
+          }
+          renderGameView();
+        };
+      });
+      const lock = el.querySelector('#daLockSetup');
+      if (lock) lock.onclick = finishSetup;
+      return;
+    }
+
+    const p1SecretKo = `안전지대: ${placeName(s.p1Safe[0])}, ${placeName(s.p1Safe[1])}. 지뢰: ${placeName(s.p1Mines[0])}, ${placeName(s.p1Mines[1])}.`;
+    const p1SecretEn = `Safe: ${DA_PLACES[s.p1Safe[0]].en}, ${DA_PLACES[s.p1Safe[1]].en}. Mines: ${DA_PLACES[s.p1Mines[0]].en}, ${DA_PLACES[s.p1Mines[1]].en}.`;
+    const p2SecretKo = `안전지대: ${placeName(s.p2Safe[0])}, ${placeName(s.p2Safe[1])}. 지뢰: ${placeName(s.p2Mines[0])}, ${placeName(s.p2Mines[1])}.`;
+    const p2SecretEn = `Safe: ${DA_PLACES[s.p2Safe[0]].en}, ${DA_PLACES[s.p2Safe[1]].en}. Mines: ${DA_PLACES[s.p2Mines[0]].en}, ${DA_PLACES[s.p2Mines[1]].en}.`;
 
     const myRaided = raider === 'p1' ? s.p1Raided : s.p2Raided;
     el.innerHTML = `
@@ -5853,8 +5786,8 @@
           ${s.turns === 0 && s.phase === 'pick' ? `<button class="mini-link" id="daSwap1st">⇄ ${t('선공 교대','Swap 1st')}</button>` : ''}
         </div>
         ${renderSecretBoxes(
-          `🏠 ${placeName(s.p1Safe[0])}, ${placeName(s.p1Safe[1])} · 💣 ${placeName(s.p1Mine)}`, p1SecretKo, p1SecretEn,
-          `🏠 ${placeName(s.p2Safe[0])}, ${placeName(s.p2Safe[1])} · 💣 ${placeName(s.p2Mine)}`, p2SecretKo, p2SecretEn,
+          `🏠 ${placeName(s.p1Safe[0])}, ${placeName(s.p1Safe[1])} · 💣 ${placeName(s.p1Mines[0])}, ${placeName(s.p1Mines[1])}`, p1SecretKo, p1SecretEn,
+          `🏠 ${placeName(s.p2Safe[0])}, ${placeName(s.p2Safe[1])} · 💣 ${placeName(s.p2Mines[0])}, ${placeName(s.p2Mines[1])}`, p2SecretKo, p2SecretEn,
           activeActor
         )}
       </div>
@@ -5935,10 +5868,10 @@
     const pass = el.querySelector('#daPass');
     if (pass) pass.onclick = () => {
       myRaided.push(s.target);
-      const oppMine = def === 'p1' ? s.p1Mine : s.p2Mine;
+      const oppMines = def === 'p1' ? s.p1Mines : s.p2Mines;
       const oppSafe = def === 'p1' ? s.p1Safe : s.p2Safe;
       let delta = 1, label = t('중립 +1','Neutral +1');
-      if (s.target === oppMine) { delta = -1; label = t('💣 미작동 지뢰 -1','💣 Unarmed Mine -1'); sfx('bad'); }
+      if (oppMines.includes(s.target)) { delta = -1; label = t('💣 미작동 지뢰 -1','💣 Unarmed Mine -1'); sfx('bad'); }
       else if (oppSafe.includes(s.target)) { delta = 2; label = t('🏠 안전지대 탈취! +2','🏠 Safehouse! +2'); sfx('win'); }
       else sfx('tap');
       if (raider === 'p1') s.p1Score += delta; else s.p2Score += delta;
@@ -5955,11 +5888,11 @@
     const callB = el.querySelector('#daCallBluff');
     if (callB) callB.onclick = () => {
       myRaided.push(s.target);
-      const oppMine = def === 'p1' ? s.p1Mine : s.p2Mine;
-      if (s.target === oppMine) {
-        if (raider === 'p1') s.p1Score -= 4; else s.p2Score -= 4;
+      const oppMines = def === 'p1' ? s.p1Mines : s.p2Mines;
+      if (oppMines.includes(s.target)) {
+        if (raider === 'p1') s.p1Score -= 3; else s.p2Score -= 3;
         sfx('bad');
-        finishTurn(`💣 ${placeName(s.target)} ${t('작동된 지뢰!','Armed Mine!')} ${esc(pName(raider))} -4`);
+        finishTurn(`💣 ${placeName(s.target)} ${t('작동된 지뢰!','Armed Mine!')} ${esc(pName(raider))} -3`);
       } else {
         if (raider === 'p1') s.p1Score += 3; else s.p2Score += 3;
         sfx('win');
@@ -6116,6 +6049,30 @@
   }
 
   // ---------- 9. RULEBREAKER ----------
+  function buildRuleProof(rule, seenKeys) {
+    // Independent 50/50 PASS/FAIL coin flip per triple (re-roll only if all 6 identical)
+    let targets;
+    do {
+      targets = Array.from({ length: 6 }, () => Math.random() < 0.5);
+    } while (targets.every(v => v === targets[0]));
+    const used = new Set(seenKeys);
+    const items = [];
+    for (const wantPass of targets) {
+      let found = null;
+      for (let tries = 0; tries < 1500; tries++) {
+        const a = randInt(1,9), b = randInt(1,9), c = randInt(1,9);
+        const key = `${a},${b},${c}`;
+        if (used.has(key)) continue;
+        if (rule.fn(a,b,c) === wantPass) { found = { nums: [a,b,c], ok: wantPass }; used.add(key); break; }
+      }
+      if (!found) {
+        const a = randInt(1,9), b = randInt(1,9), c = randInt(1,9);
+        found = { nums: [a,b,c], ok: rule.fn(a,b,c) };
+      }
+      items.push(found);
+    }
+    return { items, idx: 0 };
+  }
   function initRulebreaker() {
     const rule = drawNonRepeatBatch(RB_DECK_KEY, RULES, 1)[0];
     let exPass = null, exFail = null;
@@ -6126,20 +6083,14 @@
     }
     if (!exPass) exPass = [1, 2, 3];
     if (!exFail) exFail = [9, 8, 7];
-    // Pick 5 distractors, prioritizing rules that also match the starter clues so Turn-0 guessing isn't trivial
-    const others = shuffle(RULES.filter(r => r.id !== rule.id));
-    const plausible = others.filter(r => r.fn(...exPass) && !r.fn(...exFail));
-    const fallback = others.filter(r => !(r.fn(...exPass) && !r.fn(...exFail)));
-    const distractors = [...plausible, ...fallback].slice(0, 5);
-    const candidates = shuffle([rule, ...distractors]);
     gState = {
-      rule, candidates, turn: pickMatchStarter('rulebreaker'), input: [1, 2, 3],
+      rule, turn: pickMatchStarter('rulebreaker'), input: [1, 2, 3],
       log: [
         { who: 'GM', nums: exPass, ok: true },
         { who: 'GM', nums: exFail, ok: false }
       ],
       lastEvent: `${t('초기 힌트', 'Starter Clues')}: <strong>[${exPass.join(',')}] ✓ PASS</strong> · <strong>[${exFail.join(',')}] ✕ FAIL</strong>`,
-      guessing: false, winner: null
+      proof: null, winner: null
     };
   }
   function renderRulebreaker(el) {
@@ -6150,28 +6101,32 @@
       <div class="panel">
         <div class="panel-title">
           <span>${t('숨겨진 3숫자 법칙 추리', 'Inductive 3-Number Rule Race')}</span>
-          ${s.log.length === 2 && !s.winner ? `<button class="mini-link" id="rbSwap1st">⇄ ${t('선공 교대','Swap 1st')}</button>` : (!isPeekMode() ? `<button class="mini-link" id="rbRecap">🎧 ${t('최근 기록 읽기', 'Read Last 3')}</button>` : '')}
+          ${s.log.length === 2 && !s.winner && !s.proof ? `<button class="mini-link" id="rbSwap1st">⇄ ${t('선공 교대','Swap 1st')}</button>` : (!isPeekMode() ? `<button class="mini-link" id="rbRecap">🎧 ${t('최근 기록 읽기', 'Read Last 3')}</button>` : '')}
         </div>
 
         ${s.winner ? `
           <div class="banner banner-win" style="margin-bottom:10px;">
-            🏆 ${esc(pName(s.winner))} ${t('정답!','Wins!')} — ${esc(appState.lang==='ko'?s.rule.ko:s.rule.en)}
+            🏆 ${esc(pName(s.winner))} ${t('법칙 증명 성공!','Proved the Rule!')} — ${esc(appState.lang==='ko'?s.rule.ko:s.rule.en)}
           </div>
           <button class="btn btn-primary btn-block" id="rbRestart">${t('새 규칙 시작', 'New Secret Rule')}</button>
-        ` : s.guessing ? `
+        ` : s.proof ? `
           ${renderTurnBanner(
-            t('법칙 맞추기', 'Rule Guess'),
-            `${esc(curName)}: ${t('정답 법칙을 고르세요 (오답 시 턴 넘김)', 'Pick the secret rule (wrong guess passes turn)')}`,
-            s.lastEvent
+            t('법칙 증명 챌린지', 'Prove the Rule') + ` (${s.proof.idx + 1}/6)`,
+            `${esc(curName)}: ${t('6개의 새 조합을 연속으로 정확히 판정하세요 (1회 오답 시 즉시 실패)', 'Classify 6 unseen triples in a row (1 miss ends attempt)')}`,
+            ''
           )}
-          <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px;">
-            ${s.candidates.map(c => `<button class="btn btn-secondary" style="justify-content:flex-start;text-align:left;" data-rb-cand="${c.id}">${esc(appState.lang==='ko'?c.ko:c.en)}</button>`).join('')}
+          <div style="text-align:center;padding:18px 10px;margin-bottom:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;">
+            <div style="font-size:.76rem;color:var(--text-muted);margin-bottom:6px;">${t('이 조합은 숨겨진 법칙을 통과할까요?', 'Does this triple PASS or FAIL the hidden rule?')}</div>
+            <div style="font-size:2rem;font-weight:800;letter-spacing:4px;color:var(--accent);">[ ${s.proof.items[s.proof.idx].nums.join(' , ')} ]</div>
           </div>
-          <button class="btn btn-secondary btn-block" id="rbCancelGuess">${t('돌아가기', 'Back to Testing')}</button>
+          <div class="btn-row">
+            <button class="btn btn-green" id="rbProofPass">✓ PASS (${t('통과','Pass')})</button>
+            <button class="btn btn-red" id="rbProofFail">✕ FAIL (${t('실패','Fail')})</button>
+          </div>
         ` : `
           ${renderTurnBanner(
             t('실험 차례', 'Test Turn'),
-            `${esc(curName)}: ${t('숫자 3개를 조합해 테스트하거나 법칙을 맞추세요', 'Test any 3-number triple or guess the rule')}`,
+            `${esc(curName)}: ${t('숫자 3개를 테스트하거나 6연속 판정으로 법칙을 증명하세요', 'Test a triple or prove the rule (6 in a row)')}`,
             s.lastEvent
           )}
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
@@ -6185,7 +6140,7 @@
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" id="rbTest">🧪 ${t('테스트', 'Test Triple')}</button>
-            <button class="btn btn-green" id="rbOpenGuess">💡 ${t('법칙 맞추기', 'Guess Rule')}</button>
+            <button class="btn btn-green" id="rbOpenProof">🎯 ${t('법칙 증명 (6연속)', 'Prove Rule (6×)')}</button>
           </div>
         `}
       </div>
@@ -6227,27 +6182,44 @@
       s.turn = s.turn === 'p1' ? 'p2' : 'p1';
       renderGameView();
     };
-    const openG = el.querySelector('#rbOpenGuess');
-    if (openG) openG.onclick = () => { sfx('tap'); s.guessing = true; renderGameView(); };
-    const cancelG = el.querySelector('#rbCancelGuess');
-    if (cancelG) cancelG.onclick = () => { sfx('tap'); s.guessing = false; renderGameView(); };
-    el.querySelectorAll('[data-rb-cand]').forEach(b => {
-      b.onclick = () => {
-        const cid = b.getAttribute('data-rb-cand');
-        if (cid === s.rule.id) {
+    const openP = el.querySelector('#rbOpenProof');
+    if (openP) openP.onclick = () => {
+      sfx('lock');
+      const seen = s.log.map(x => x.nums.join(','));
+      s.proof = buildRuleProof(s.rule, seen);
+      const first = s.proof.items[0].nums.join(', ');
+      speak(`법칙 증명 시작! 1번: ${first}. 통과인가요, 실패인가요?`, `Proof started! 1 of 6: ${first}. Pass or Fail?`);
+      renderGameView();
+    };
+    function answerProof(guessPass) {
+      const item = s.proof.items[s.proof.idx];
+      if (guessPass === item.ok) {
+        if (s.proof.idx === 5) {
           s.winner = s.turn;
+          s.proof = null;
           addWin(s.turn);
-          speak(`정답! ${curName} 승리!`, `Correct! ${curName} wins!`);
+          sfx('win');
+          speak(`6연속 정답! ${curName} 승리!`, `All 6 correct! ${curName} wins!`);
         } else {
-          sfx('bad');
-          s.lastEvent = `${esc(curName)} ${t('오답! 턴이 넘어갑니다.', 'guessed wrong! Turn passes.')}`;
-          speak(`오답! 턴이 넘어갑니다.`, `Wrong! Turn passes.`);
-          s.guessing = false;
-          s.turn = s.turn === 'p1' ? 'p2' : 'p1';
+          s.proof.idx += 1;
+          sfx('tap');
+          const next = s.proof.items[s.proof.idx].nums.join(', ');
+          speak(`정답! ${s.proof.idx + 1}번: ${next}.`, `Correct! ${s.proof.idx + 1} of 6: ${next}.`);
         }
-        renderGameView();
-      };
-    });
+      } else {
+        sfx('bad');
+        s.log.push({ who: `${curName} (${t('반례','Counterexample')})`, nums: item.nums, ok: item.ok });
+        s.lastEvent = `${esc(curName)} ${t('증명 실패! 반례 공개','failed proof! Counterexample')}: <strong>[${item.nums.join(',')}] → ${item.ok ? '✓ PASS' : '✕ FAIL'}</strong>`;
+        speak(`증명 실패! ${item.nums.join(' ')}은 ${item.ok ? '통과' : '실패'}입니다. 턴이 넘어갑니다.`, `Proof failed! ${item.nums.join(' ')} is ${item.ok ? 'Pass' : 'Fail'}. Turn passes.`);
+        s.proof = null;
+        s.turn = s.turn === 'p1' ? 'p2' : 'p1';
+      }
+      renderGameView();
+    }
+    const pp = el.querySelector('#rbProofPass');
+    if (pp) pp.onclick = () => answerProof(true);
+    const pf = el.querySelector('#rbProofFail');
+    if (pf) pf.onclick = () => answerProof(false);
     const rbSw = el.querySelector('#rbSwap1st');
     if (rbSw) rbSw.onclick = () => { sfx('tap'); s.turn = pickMatchStarter('rulebreaker', otherPlayer(s.turn)); renderGameView(); };
     const rst = el.querySelector('#rbRestart');
@@ -7304,35 +7276,20 @@
         '비공개 정보: 입찰액, 환급량, 상대 남은 에너지는 모두 비공개이며 매 라운드 전선 결과만 공개됩니다.'
       ]
     },
-    'blind-split': {
-      init: initBlindSplit, render: renderBlindSplit,
-      rulesEn: [
-        'Asymmetric Info: Each round has 4 lots (A, B, C, D) worth 1–9 points. P1 knows A & B; P2 knows C & D.',
-        'Step 1 (Splitter): Divide all 4 lots into Pile 1 and Pile 2 (each pile must have 1–3 lots).',
-        'Step 2 (Chooser): Pick which pile to take; the Splitter gets the remaining pile.',
-        'Winning: Roles alternate over 6 rounds; highest total score wins.'
-      ],
-      rulesKo: [
-        '정보 비대칭: 매 라운드 A·B·C·D 상자(1~9점) 중 P1은 A·B, P2는 C·D의 점수만 압니다.',
-        '1단계(분배자): 4개 상자를 묶음 1과 묶음 2로 나눕니다(각 1~3개).',
-        '2단계(선택자): 원하는 묶음을 선택해 가져가고, 남은 묶음은 분배자가 가집니다.',
-        '승리: 6라운드 동안 역할을 번갈아 진행해 총점이 높은 쪽이 승리합니다.'
-      ]
-    },
     'double-agent': {
       init: initDoubleAgent, render: renderDoubleAgent,
       rulesEn: [
-        'Setup: Both players share one 9-location city map. Each player secretly gets 2 Safehouses and 1 Mine placed independently (placements can overlap).',
+        'Setup: Both players share a 6-location city map. Each player secretly places 2 Safehouses and 2 Mines (leaving 2 Neutrals); placements are independent and can overlap.',
         'Turn Flow: Players alternate roles as Raider and Defender for 6 total turns (3 Raider turns each). The Raider picks any location they have not raided yet, and the Defender chooses Pass or Warn ("Mine!").',
         'On Pass: That location is marked raided for the Raider, and the Raider scores based on the Defender\'s tile (+2 Safehouse, +1 Neutral, −1 unarmed Mine).',
-        'On Warn: The Raider either Backs Off (location stays open for them; Defender +1) or Calls the Bluff (location is marked raided for them; Raider +3 if it was a bluff, or −4 if it was the Defender\'s Mine).',
+        'On Warn: The Raider either Backs Off (location stays open for them; Defender +1) or Calls the Bluff (location is marked raided for them; Raider +3 if it was a bluff, or −3 if it was the Defender\'s Mine).',
         'Winning: After 6 turns (3 per player), the highest score wins.'
       ],
       rulesKo: [
-        '준비: 두 플레이어는 9개 거점이 있는 하나의 도시 맵을 공유합니다. 각자 독립적으로 안전지대 2곳과 지뢰 1곳을 비밀리에 배정받습니다(두 사람의 배치는 서로 겹칠 수 있습니다).',
+        '준비: 두 플레이어는 6개 거점이 있는 도시 맵을 공유합니다. 게임 시작 전 각자 비밀리에 안전지대 2곳과 지뢰 2곳을 배치합니다(나머지 2곳은 중립, 두 사람의 배치는 서로 겹칠 수 있습니다).',
         '진행: 총 6턴(각자 침투자 3턴씩) 동안 침투자(Raider)와 수비자(Defender) 역할을 번갈아 맡습니다. 침투자가 자신이 아직 침투하지 않은 거점 1곳을 고르면, 수비자는 패스 또는 경고("내 지뢰야!") 중 하나를 선택합니다.',
         '패스 시: 해당 거점은 침투자에게 침투 완료로 표시되며, 수비자의 거점 정체에 따라 침투자만 점수를 얻거나 잃습니다(안전지대 +2, 중립 +1, 미작동 지뢰 −1).',
-        '경고 시: 침투자가 후퇴하면 거점은 다시 선택 가능 상태로 남고 수비자가 +1점을 얻습니다. 강행(블러핑 간파)하면 해당 거점은 침투 완료로 표시되며, 블러핑이면 침투자 +3점, 실제 수비자 지뢰면 침투자 −4점이 됩니다.',
+        '경고 시: 침투자가 후퇴하면 거점은 다시 선택 가능 상태로 남고 수비자가 +1점을 얻습니다. 강행(블러핑 간파)하면 해당 거점은 침투 완료로 표시되며, 블러핑이면 침투자 +3점, 실제 수비자 지뢰면 침투자 −3점이 됩니다.',
         '종료: 총 6턴(각자 3턴씩)이 끝나면 점수가 높은 쪽이 승리합니다.'
       ]
     },
@@ -7355,13 +7312,13 @@
       init: initRulebreaker, render: renderRulebreaker,
       rulesEn: [
         'Goal: Be the first to deduce the app\'s hidden boolean rule for 3-number triples (1–9).',
-        'Turn: Either test any 3-number triple to see if it PASSES or FAILS the hidden rule, OR tap Guess Rule to pick from 6 candidates.',
-        'Penalty: A wrong rule guess passes your turn to your opponent.'
+        'Turn: Test any 3-number triple to see if it PASSES or FAILS, OR tap Prove Rule to classify 6 unseen triples in a row (each independently randomized PASS/FAIL).',
+        'Winning & Counterexample: Classify all 6 correctly to win and reveal the rule. Missing any triple immediately ends your attempt, logs that counterexample publicly, and passes the turn.'
       ],
       rulesKo: [
         '목표: 앱이 숨긴 3숫자(1~9) 법칙을 먼저 찾아내세요.',
-        '진행: 내 턴에 숫자 3개를 테스트해 PASS/FAIL을 확인하거나, 법칙 맞추기로 6개 후보 중 정답을 고릅니다.',
-        '페널티: 오답을 고르면 즉시 상대에게 턴이 넘어갑니다.'
+        '진행: 내 턴에 숫자 3개를 테스트해 PASS/FAIL을 확인하거나, 법칙 증명을 눌러 무작위 6개 조합을 연속으로 판정합니다.',
+        '승리 및 반례: 6개를 모두 맞히면 즉시 승리하고 법칙이 공개됩니다. 하나라도 틀리면 그 조합이 공개 반례로 기록되고 상대에게 턴이 넘어갑니다.'
       ]
     },
     'draw-duel': {
