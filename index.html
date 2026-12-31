@@ -821,7 +821,7 @@
 <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true">
   <div class="modal-card">
     <div class="panel-title" style="margin:0;">
-      <span>Player &amp; Audio Settings <small style="font-weight:600;color:var(--text-muted);font-size:0.72rem;">v14.9</small></span>
+      <span>Player &amp; Audio Settings <small style="font-weight:600;color:var(--text-muted);font-size:0.72rem;">v14.10</small></span>
       <button class="icon-btn" id="closeSettingsBtn">✕</button>
     </div>
     <div>
@@ -1148,7 +1148,7 @@
     { id: 'indian-poker', emoji: '🎴', cat: 'bluff', titleKo: '인디언 포커', titleEn: 'Indian Poker', subKo: '상대 카드만 보고 베팅 · 10으로 폴드 시 패널티 5칩', subEn: 'See opponent’s card only · 10-fold penalty (−5 chips)', badge: 'Bluff' },
     { id: 'hit-stay', emoji: '🎯', cat: 'bluff', titleKo: '히트 앤 스테이', titleEn: 'Mini Hit & Stay', subKo: '데블스 플랜 S3 영감 · 목표(8~13) 초과 시 버스트 · 히트/스테이 심리전', subEn: 'Inspired by Devil’s Plan S3 · Don’t bust target (8–13) · Hit or Stay', badge: 'Bluff' },
     { id: 'three-lane', emoji: '⚔️', cat: 'tactics', titleKo: '삼로 공방전', titleEn: 'Three-Lane Blitz', subKo: '3개 전선 동시 에너지 배분 + 눈치 싸움', subEn: 'Simultaneous 3-lane tug-of-war resource duel', badge: 'Tactics' },
-    { id: 'double-agent', emoji: '🕵️', cat: 'bluff', titleKo: '이중 스파이', titleEn: 'Double Agent', subKo: '6개 거점 비밀 배치 · 2안전지대·2지뢰 · 경고 블러핑', subEn: '6-location secret setup · 2 Safehouses, 2 Mines · Mine-warning bluffs', badge: 'Bluff' },
+    { id: 'double-agent', emoji: '🕵️', cat: 'bluff', titleKo: '이중 스파이', titleEn: 'Double Agent', subKo: '4개 테마 맵(피츠버그·하와이·일본·미서부) · 비밀 배치 & 경고 블러핑', subEn: '4 themed maps (Pittsburgh · Hawaii · Japan · The West) · Secret setup & bluffs', badge: 'Bluff' },
     { id: 'freq-lock', emoji: '📡', cat: 'deduction', titleKo: '주파수 추적', titleEn: 'Frequency Lock', subKo: '3자리 숫자야구 대결 + 재머 방해 스킬', subEn: 'Competitive 3-digit Mastermind with Jammers', badge: 'Deduction' },
     { id: 'rulebreaker', emoji: '🧠', cat: 'deduction', titleKo: '규칙의 신', titleEn: 'Rulebreaker', subKo: '3개 숫자로 숨겨진 법칙을 먼저 찾는 귀납 추리', subEn: 'Symmetric Zendo-style inductive rule race', badge: 'Logic' },
     { id: 'draw-duel', emoji: '♠️', cat: 'bluff', titleKo: '변칙 드로우 듀얼', titleEn: 'Rotating-Rule Draw', subKo: '매 라운드 바뀌는 족보 + 2장 드로우 블러핑', subEn: '2-card multi-street draw bluff with rotating win rules', badge: 'Bluff' },
@@ -5665,44 +5665,164 @@
     if (rst) rst.onclick = () => { sfx('tap'); initThreeLane(); renderGameView(); };
   }
 
-  // ---------- 6. DOUBLE AGENT (6-Location Overhaul) ----------
-  const DA_PLACES = [
-    { ko:'기차역', en:'Station' }, { ko:'카페', en:'Cafe' }, { ko:'박물관', en:'Museum' },
-    { ko:'항구', en:'Harbor' }, { ko:'타워', en:'Tower' }, { ko:'금고', en:'Vault' }
+  // ---------- 6. DOUBLE AGENT (4 Themed Maps) ----------
+  const DA_MAPS = [
+    {
+      id: 'pittsburgh', emoji: '🌉', nameEn: 'Pittsburgh', nameKo: '피츠버그',
+      tagEn: 'Classic · 2/2/2', tagKo: '클래식 · 2/2/2',
+      size: 6, safeCount: 2, mineCount: 2, maxTurns: 6, hasSwap: false,
+      accent: '#f59e0b', tint: 'rgba(245, 158, 11, 0.13)', border: 'rgba(245, 158, 11, 0.42)',
+      safeIcon: '🥐', safeEn: 'Bread Scent', safeKo: '빵 냄새',
+      mineIcon: '🪲', mineEn: 'Lanternflies', mineKo: '꽃매미',
+      neutIcon: '🚶', neutEn: 'Clear Walk', neutKo: '한산한 길',
+      warnBtnEn: 'Warn: "Lanternflies!"', warnBtnKo: '경고! "거기 꽃매미 떼야!"',
+      warnQuoteEn: 'warned: "Lanternflies!"', warnQuoteKo: '경고: "거기 꽃매미 떼야!"',
+      backBtnEn: 'Turn Back (Opp +1)', backBtnKo: '돌아가기 (상대 +1)',
+      callBtnEn: 'Walk In Anyway!', callBtnKo: '무시하고 진입!',
+      spots: [
+        { en: 'Cathedral of Learning', ko: '학습의 전당' },
+        { en: 'Wean Hall', ko: '윈 홀' },
+        { en: 'Benedum Center', ko: '베네덤 센터' },
+        { en: 'Mount Washington', ko: '마운트 워싱턴' },
+        { en: "Jeni's Splendid Ice Cream", ko: '제니스 아이스크림' },
+        { en: 'Carnegie Library of Pittsburgh', ko: '카네기 도서관' },
+        { en: 'Seoul Mart', ko: '서울마트' },
+        { en: 'Pittsburgh International Airport', ko: '피츠버그 공항' },
+        { en: 'Heinz Hall', ko: '하인즈 홀' }
+      ]
+    },
+    {
+      id: 'hawaii', emoji: '🌺', nameEn: 'Hawaii', nameKo: '하와이',
+      tagEn: '3 Pearls · 2 Traps', tagKo: '진주 3 · 함정 2',
+      size: 6, safeCount: 3, mineCount: 2, maxTurns: 6, hasSwap: false,
+      accent: '#14b8a6', tint: 'rgba(20, 184, 166, 0.14)', border: 'rgba(20, 184, 166, 0.45)',
+      safeIcon: '💎', safeEn: 'Pearl Cove', safeKo: '진주',
+      mineIcon: '🌋', mineEn: 'Lava Trap', mineKo: '용암 함정',
+      neutIcon: '🌴', neutEn: 'Calm Shore', neutKo: '평온한 해변',
+      warnBtnEn: 'Warn: "Lava Trap!"', warnBtnKo: '경고! "거기 용암 함정이야!"',
+      warnQuoteEn: 'warned: "Lava Trap!"', warnQuoteKo: '경고: "거기 용암 함정이야!"',
+      backBtnEn: 'Turn Back (Opp +1)', backBtnKo: '후퇴 (상대 +1)',
+      callBtnEn: 'Dive In!', callBtnKo: '강행!',
+      spots: [
+        { en: 'Diamond Head', ko: '다이아몬드 헤드' },
+        { en: 'Waikiki Beach', ko: '와이키키 해변' },
+        { en: 'Dole Plantation', ko: '돌 플랜테이션' },
+        { en: 'Kualoa Ranch', ko: '쿠알로아 랜치' },
+        { en: 'Hanauma Bay', ko: '하나우마 베이' },
+        { en: 'Laniakea Beach', ko: '라니아케아 해변' },
+        { en: 'Byodo-In Temple', ko: '뵤도인 사원' }
+      ]
+    },
+    {
+      id: 'japan', emoji: '🏯', nameEn: 'Japan', nameKo: '일본',
+      tagEn: '1× Shadow Swap', tagKo: '그림자 교체 1회',
+      size: 6, safeCount: 2, mineCount: 2, maxTurns: 6, hasSwap: true,
+      accent: '#818cf8', tint: 'rgba(129, 140, 248, 0.14)', border: 'rgba(244, 114, 182, 0.45)',
+      safeIcon: '📜', safeEn: 'Secret Scroll', safeKo: '밀서',
+      mineIcon: '🥷', mineEn: 'Ambush', mineKo: '매복',
+      neutIcon: '🏮', neutEn: 'Quiet Alley', neutKo: '빈 골목',
+      warnBtnEn: 'Warn: "Ambush!"', warnBtnKo: '경고! "거기 매복이야!"',
+      warnQuoteEn: 'warned: "Ambush!"', warnQuoteKo: '경고: "거기 매복이야!"',
+      backBtnEn: 'Retreat (Opp +1)', backBtnKo: '후퇴 (상대 +1)',
+      callBtnEn: 'Push In!', callBtnKo: '돌파!',
+      spots: [
+        { en: 'Universal Studios Japan', ko: '유니버설 스튜디오 재팬' },
+        { en: 'Kyoto', ko: '교토' },
+        { en: 'Nagoya Castle', ko: '나고야 성' },
+        { en: 'Osaka Castle', ko: '오사카 성' },
+        { en: 'Mirai Tower', ko: '미라이 타워' },
+        { en: 'Shosei-en Garden', ko: '쇼세이엔 정원' },
+        { en: 'Kiyomizudera', ko: '기요미즈데라' },
+        { en: 'Harukas 300', ko: '하루카스 300' }
+      ]
+    },
+    {
+      id: 'west', emoji: '🏜️', nameEn: 'The West', nameKo: '미국 서부',
+      tagEn: '3×3 · 8 Turns', tagKo: '3×3 · 8턴',
+      size: 9, safeCount: 3, mineCount: 3, maxTurns: 8, hasSwap: false,
+      accent: '#e05a47', tint: 'rgba(224, 90, 71, 0.15)', border: 'rgba(224, 90, 71, 0.48)',
+      safeIcon: '🪙', safeEn: 'Gold Vein', safeKo: '금광',
+      mineIcon: '🧨', mineEn: 'Dynamite', mineKo: '다이너마이트',
+      neutIcon: '🌵', neutEn: 'Dry Claim', neutKo: '빈 광산',
+      warnBtnEn: 'Warn: "Dynamite!"', warnBtnKo: '경고! "거기 다이너마이트야!"',
+      warnQuoteEn: 'warned: "Dynamite!"', warnQuoteKo: '경고: "거기 다이너마이트야!"',
+      backBtnEn: 'Pull Back (Opp +1)', backBtnKo: '철수 (상대 +1)',
+      callBtnEn: 'Dig Anyway!', callBtnKo: '강행!',
+      spots: [
+        { en: 'Grand Canyon', ko: '그랜드 캐니언' },
+        { en: 'Antelope Canyon', ko: '앤텔로프 캐니언' },
+        { en: 'Bryce Canyon', ko: '브라이스 캐니언' },
+        { en: 'Horseshoe Bend', ko: '호스슈 벤드' },
+        { en: 'Las Vegas', ko: '라스베이거스' },
+        { en: 'Hermosa Beach', ko: '허모사 비치' },
+        { en: 'San Francisco', ko: '샌프란시스코' },
+        { en: 'San Diego', ko: '샌디에이고' },
+        { en: 'Los Angeles', ko: '로스앤젤레스' },
+        { en: 'Yosemite', ko: '요세미티' },
+        { en: 'Golden Gate Bridge', ko: '금문교' },
+        { en: 'Kolob Canyon', ko: '콜롭 캐니언' },
+        { en: "Fisherman's Wharf", ko: '피셔맨스 워프' },
+        { en: 'La Jolla', ko: '라호야' }
+      ]
+    }
   ];
-  function initDoubleAgent() {
+  function initDoubleAgent(forcedMapId = null) {
+    const map = forcedMapId ? (DA_MAPS.find(m => m.id === forcedMapId) || DA_MAPS[0]) : DA_MAPS[randInt(0, DA_MAPS.length - 1)];
+    const places = shuffle(map.spots).slice(0, map.size);
     gState = {
+      mapId: map.id, places,
       p1Safe: [], p1Mines: [],
       p2Safe: [], p2Mines: [],
-      p1Raided: [], p2Raided: [], turn: pickMatchStarter('double-agent'), target: null,
+      p1Raided: [], p2Raided: [],
+      p1Swap: map.hasSwap, p2Swap: map.hasSwap, swapSel: [],
+      turn: pickMatchStarter('double-agent'), target: null,
       phase: 'setup1', p1Score: 0, p2Score: 0,
-      turns: 0, maxTurns: 6,
+      turns: 0, maxTurns: map.maxTurns,
       lastEvent: '', log: []
     };
     resetPeeks();
   }
   function renderDoubleAgent(el) {
     const s = gState;
-    const placeName = i => appState.lang === 'ko' ? DA_PLACES[i].ko : DA_PLACES[i].en;
+    const map = DA_MAPS.find(m => m.id === s.mapId) || DA_MAPS[0];
+    const ko = appState.lang === 'ko';
+    const placeName = i => ko ? s.places[i].ko : s.places[i].en;
+    const safeLabel = ko ? map.safeKo : map.safeEn;
+    const mineLabel = ko ? map.mineKo : map.mineEn;
+    const neutLabel = ko ? map.neutKo : map.neutEn;
+    const mapBannerHtml = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;margin-bottom:10px;border-radius:10px;background:${map.tint};border:1px solid ${map.border};">
+        <span style="font-weight:700;font-size:.88rem;color:${map.accent};">${map.emoji} ${ko ? map.nameKo : map.nameEn}</span>
+        <span style="font-size:.74rem;font-weight:600;color:var(--text-muted);">${ko ? map.tagKo : map.tagEn}</span>
+      </div>
+    `;
+
     const isSetup = s.phase === 'setup1' || s.phase === 'setup2';
     const setupWho = s.phase === 'setup1' ? 'p1' : 'p2';
     const raider = s.turn;
     const def = raider === 'p1' ? 'p2' : 'p1';
-    const activeActor = isSetup ? setupWho : (s.phase === 'warn' ? def : raider);
+    const activeActor = isSetup ? setupWho : (s.phase === 'warn' || s.phase === 'swap' ? def : raider);
 
     if (isSetup) {
       const curSafe = setupWho === 'p1' ? s.p1Safe : s.p2Safe;
       const curMines = setupWho === 'p1' ? s.p1Mines : s.p2Mines;
       const needCurtain = (appState.ioMode !== 'va') || setupWho === 'p2';
       const isRevealed = !needCurtain || Boolean(peekState[setupWho]);
-      const ready = curSafe.length === 2 && curMines.length === 2;
-      const roleTag = i => curSafe.includes(i) ? '🏠 ' + t('안전','Safe') : curMines.includes(i) ? '💣 ' + t('지뢰','Mine') : t('중립','Neutral');
+      const ready = curSafe.length === map.safeCount && curMines.length === map.mineCount;
+      const roleTag = i => curSafe.includes(i) ? `${map.safeIcon} ${safeLabel}` : curMines.includes(i) ? `${map.mineIcon} ${mineLabel}` : `${map.neutIcon} ${neutLabel}`;
 
       el.innerHTML = `
-        <div class="panel">
+        <div class="panel" style="border-color:${map.border};">
+          ${mapBannerHtml}
+          ${s.phase === 'setup1' ? `
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+              <button class="mini-link" data-da-map="random">🎲 ${t('랜덤 맵','Random')}</button>
+              ${DA_MAPS.map(m => `<button class="mini-link" data-da-map="${m.id}" style="${m.id===map.id?`border-color:${m.accent};color:${m.accent};background:${m.tint};`:''}">${m.emoji} ${ko ? m.nameKo : m.nameEn}</button>`).join('')}
+            </div>
+          ` : ''}
           ${renderTurnBanner(
             t('비밀 배치', 'Secret Setup') + ` (${setupWho === 'p1' ? '1/2' : '2/2'})`,
-            `${needCurtain && !isRevealed ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(setupWho))}: ${t('안전지대 2곳과 지뢰 2곳을 배치하세요', 'Place 2 Safehouses & 2 Mines')}`,
+            `${needCurtain && !isRevealed ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(setupWho))}: ${map.safeIcon} ${safeLabel} ${map.safeCount} · ${map.mineIcon} ${mineLabel} ${map.mineCount}`,
             s.phase === 'setup2' ? `🔒 ${esc(appState.p1Name)} ${t('배치 완료', 'setup locked.')}` : ''
           )}
           ${!isRevealed ? `
@@ -5710,37 +5830,47 @@
             <button class="btn btn-secondary btn-block" id="daQuickRandLock">🎲 ${t('비밀 랜덤 배치 후 바로 잠그기 (화면 안 봐도 됨)', 'Secret Random Setup & Lock (No Peek Needed)')}</button>
           ` : `
             <div class="stat-row" style="margin-bottom:10px;font-size:.82rem;">
-              <span>🏠 ${t('안전지대','Safehouses')}: <strong>${curSafe.length}/2</strong></span>
-              <span>💣 ${t('지뢰','Mines')}: <strong>${curMines.length}/2</strong></span>
+              <span>${map.safeIcon} ${safeLabel}: <strong>${curSafe.length}/${map.safeCount}</strong></span>
+              <span>${map.mineIcon} ${mineLabel}: <strong>${curMines.length}/${map.mineCount}</strong></span>
               <button class="mini-link" id="daRandSetup">🎲 ${t('랜덤','Random')}</button>
             </div>
             <div class="grid-3x3" style="margin-bottom:10px;">
-              ${DA_PLACES.map((p,i) => {
+              ${s.places.map((p,i) => {
                 const cls = curSafe.includes(i) ? 'btn-green' : curMines.includes(i) ? 'btn-red' : 'btn-secondary';
-                return `<button class="btn ${cls}" data-da-setup="${i}" style="flex-direction:column;padding:12px 6px;gap:4px;"><strong>${esc(placeName(i))}</strong><span style="font-size:.72rem;opacity:.9;">${roleTag(i)}</span></button>`;
+                return `<button class="btn ${cls}" data-da-setup="${i}" style="flex-direction:column;padding:10px 5px;gap:4px;min-height:66px;line-height:1.18;"><strong style="font-size:.76rem;">${esc(placeName(i))}</strong><span style="font-size:.68rem;opacity:.92;">${roleTag(i)}</span></button>`;
               }).join('')}
             </div>
-            <div style="font-size:.75rem;color:var(--text-muted);text-align:center;margin-bottom:8px;">${t('거점을 탭해 중립 → 🏠안전 → 💣지뢰 순으로 전환합니다', 'Tap a location to cycle Neutral → 🏠 Safe → 💣 Mine')}</div>
+            <div style="font-size:.74rem;color:var(--text-muted);text-align:center;margin-bottom:8px;">${t('거점을 탭해 중립 → 보너스 → 함정 순으로 전환합니다', `Tap a spot to cycle ${neutLabel} → ${map.safeIcon} → ${map.mineIcon}`)}</div>
             <button class="btn btn-primary btn-block" id="daLockSetup" ${ready?'':'disabled'}>🔒 ${t('배치 확정', 'Lock Setup')}</button>
           `}
         </div>
       `;
+      el.querySelectorAll('[data-da-map]').forEach(b => {
+        b.onclick = () => {
+          sfx('tap');
+          const mid = b.getAttribute('data-da-map');
+          initDoubleAgent(mid === 'random' ? null : mid);
+          renderGameView();
+        };
+      });
       const rev = el.querySelector('#daRevealSetup');
       if (rev) rev.onclick = () => { sfx('tap'); peekState = { p1: false, p2: false }; peekState[setupWho] = true; renderGameView(); };
       const fillRandom = () => {
-        const idx = shuffle([0,1,2,3,4,5]);
-        if (setupWho === 'p1') { s.p1Safe = [idx[0], idx[1]]; s.p1Mines = [idx[2], idx[3]]; }
-        else { s.p2Safe = [idx[0], idx[1]]; s.p2Mines = [idx[2], idx[3]]; }
+        const idx = shuffle(Array.from({ length: map.size }, (_, k) => k));
+        const sArr = idx.slice(0, map.safeCount);
+        const mArr = idx.slice(map.safeCount, map.safeCount + map.mineCount);
+        if (setupWho === 'p1') { s.p1Safe = sArr; s.p1Mines = mArr; }
+        else { s.p2Safe = sArr; s.p2Mines = mArr; }
       };
       const finishSetup = () => {
         sfx('lock');
         resetPeeks();
         if (s.phase === 'setup1') {
           s.phase = 'setup2';
-          speak(`${appState.p1Name} 배치 완료. ${appState.p2Name} 배치 차례입니다.`, `${appState.p1Name} locked setup. ${appState.p2Name}, place your assets.`);
+          speak(`${appState.p1Name} 배치 완료. ${appState.p2Name} 배치 차례입니다.`, `${appState.p1Name} locked setup. ${appState.p2Name}, place your spots.`);
         } else {
           s.phase = 'pick';
-          speak(`배치 완료! ${pName(s.turn)} 먼저 침투를 시작합니다.`, `Setup complete! ${pName(s.turn)} raids first.`);
+          speak(`배치 완료! ${pName(s.turn)} 먼저 시작합니다.`, `Setup complete! ${pName(s.turn)} goes first.`);
         }
         renderGameView();
       };
@@ -5756,12 +5886,12 @@
           const mines = setupWho === 'p1' ? s.p1Mines : s.p2Mines;
           if (safe.includes(i)) {
             safe.splice(safe.indexOf(i), 1);
-            if (mines.length < 2) mines.push(i);
+            if (mines.length < map.mineCount) mines.push(i);
           } else if (mines.includes(i)) {
             mines.splice(mines.indexOf(i), 1);
           } else {
-            if (safe.length < 2) safe.push(i);
-            else if (mines.length < 2) mines.push(i);
+            if (safe.length < map.safeCount) safe.push(i);
+            else if (mines.length < map.mineCount) mines.push(i);
           }
           renderGameView();
         };
@@ -5771,61 +5901,143 @@
       return;
     }
 
-    const p1SecretKo = `안전지대: ${placeName(s.p1Safe[0])}, ${placeName(s.p1Safe[1])}. 지뢰: ${placeName(s.p1Mines[0])}, ${placeName(s.p1Mines[1])}.`;
-    const p1SecretEn = `Safe: ${DA_PLACES[s.p1Safe[0]].en}, ${DA_PLACES[s.p1Safe[1]].en}. Mines: ${DA_PLACES[s.p1Mines[0]].en}, ${DA_PLACES[s.p1Mines[1]].en}.`;
-    const p2SecretKo = `안전지대: ${placeName(s.p2Safe[0])}, ${placeName(s.p2Safe[1])}. 지뢰: ${placeName(s.p2Mines[0])}, ${placeName(s.p2Mines[1])}.`;
-    const p2SecretEn = `Safe: ${DA_PLACES[s.p2Safe[0]].en}, ${DA_PLACES[s.p2Safe[1]].en}. Mines: ${DA_PLACES[s.p2Mines[0]].en}, ${DA_PLACES[s.p2Mines[1]].en}.`;
+    const fmtList = (arr, isKo) => arr.map(i => isKo ? s.places[i].ko : s.places[i].en).join(', ');
+    const p1SecretKo = `${map.safeKo}: ${fmtList(s.p1Safe, true)}. ${map.mineKo}: ${fmtList(s.p1Mines, true)}.`;
+    const p1SecretEn = `${map.safeEn}: ${fmtList(s.p1Safe, false)}. ${map.mineEn}: ${fmtList(s.p1Mines, false)}.`;
+    const p2SecretKo = `${map.safeKo}: ${fmtList(s.p2Safe, true)}. ${map.mineKo}: ${fmtList(s.p2Mines, true)}.`;
+    const p2SecretEn = `${map.safeEn}: ${fmtList(s.p2Safe, false)}. ${map.mineEn}: ${fmtList(s.p2Mines, false)}.`;
 
     const myRaided = raider === 'p1' ? s.p1Raided : s.p2Raided;
+    const defCanSwap = map.hasSwap && (def === 'p1' ? s.p1Swap : s.p2Swap) && (map.size - myRaided.length >= 2);
+
+    if (s.phase === 'swap') {
+      const defSafe = def === 'p1' ? s.p1Safe : s.p2Safe;
+      const defMines = def === 'p1' ? s.p1Mines : s.p2Mines;
+      const needCurtain = (appState.ioMode !== 'va') || def === 'p2';
+      const isRevealed = !needCurtain || Boolean(peekState[def]);
+      const roleTag = i => defSafe.includes(i) ? `${map.safeIcon} ${safeLabel}` : defMines.includes(i) ? `${map.mineIcon} ${mineLabel}` : `${map.neutIcon} ${neutLabel}`;
+
+      el.innerHTML = `
+        <div class="panel" style="border-color:${map.border};">
+          ${mapBannerHtml}
+          ${renderTurnBanner(
+            `🥷 ${t('그림자 교체 (수비자)', 'Shadow Swap (Defender)')}`,
+            `${needCurtain && !isRevealed ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(def))}: ${t('상대가 아직 방문하지 않은 거점 2곳을 골라 교체하세요', 'Pick 2 unraided spots to swap secretly')}`,
+            ''
+          )}
+          ${!isRevealed ? `
+            <button class="btn btn-primary btn-block" id="daRevealSwap" style="margin-bottom:8px;">👁 ${esc(pName(def))}: ${t('교체판 열기', 'Open Swap Grid')}</button>
+            <button class="btn btn-secondary btn-block" id="daRandSwapLock" style="margin-bottom:8px;">🎲 ${t('미방문 거점 2곳 비밀 랜덤 교체', 'Secret Random Swap (2 Unraided)')}</button>
+            <button class="btn btn-secondary btn-block" id="daCancelSwap">${t('취소', 'Cancel')}</button>
+          ` : `
+            <div class="grid-3x3" style="margin-bottom:10px;">
+              ${s.places.map((p,i) => {
+                const locked = myRaided.includes(i);
+                const picked = s.swapSel.includes(i);
+                const cls = locked ? 'btn-secondary' : picked ? 'btn-primary' : (defSafe.includes(i) ? 'btn-green' : defMines.includes(i) ? 'btn-red' : 'btn-secondary');
+                return `<button class="btn ${cls}" data-da-swap="${i}" ${locked?'disabled':''} style="flex-direction:column;padding:10px 5px;gap:4px;min-height:66px;line-height:1.18;${locked?'opacity:.35;':''}${picked?`outline:2px solid ${map.accent};`:''}"><strong style="font-size:.76rem;">${esc(placeName(i))}</strong><span style="font-size:.68rem;opacity:.92;">${locked ? t('완료','Raided') : roleTag(i)}</span></button>`;
+              }).join('')}
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="daCancelSwap">${t('취소', 'Cancel')}</button>
+              <button class="btn btn-primary" id="daConfirmSwap" ${s.swapSel.length===2?'':'disabled'}>🥷 ${t('교체 확정', 'Confirm Swap')}</button>
+            </div>
+          `}
+        </div>
+      `;
+      const doSwap = (a, b) => {
+        const swapIn = arr => {
+          const hasA = arr.includes(a), hasB = arr.includes(b);
+          if (hasA && !hasB) arr[arr.indexOf(a)] = b;
+          else if (!hasA && hasB) arr[arr.indexOf(b)] = a;
+        };
+        swapIn(defSafe); swapIn(defMines);
+        if (def === 'p1') s.p1Swap = false; else s.p2Swap = false;
+        s.swapSel = [];
+        s.phase = 'pick';
+        resetPeeks();
+        sfx('lock');
+        const msg = `🥷 ${esc(pName(def))} ${t('그림자 교체 발동! (거점 2곳 재배치)', 'used Shadow Swap! (2 spots relocated)')}`;
+        s.log.push(msg);
+        s.lastEvent = msg;
+        speak(msg, msg);
+        renderGameView();
+      };
+      const revS = el.querySelector('#daRevealSwap');
+      if (revS) revS.onclick = () => { sfx('tap'); peekState = { p1: false, p2: false }; peekState[def] = true; renderGameView(); };
+      const randS = el.querySelector('#daRandSwapLock');
+      if (randS) randS.onclick = () => {
+        const open = Array.from({ length: map.size }, (_, k) => k).filter(k => !myRaided.includes(k));
+        const pair = shuffle(open).slice(0, 2);
+        doSwap(pair[0], pair[1]);
+      };
+      const canS = el.querySelector('#daCancelSwap');
+      if (canS) canS.onclick = () => { sfx('tap'); s.swapSel = []; s.phase = 'pick'; resetPeeks(); renderGameView(); };
+      el.querySelectorAll('[data-da-swap]').forEach(btn => {
+        btn.onclick = () => {
+          sfx('tap');
+          const i = Number(btn.getAttribute('data-da-swap'));
+          if (s.swapSel.includes(i)) s.swapSel = s.swapSel.filter(x => x !== i);
+          else if (s.swapSel.length < 2) s.swapSel.push(i);
+          renderGameView();
+        };
+      });
+      const confS = el.querySelector('#daConfirmSwap');
+      if (confS) confS.onclick = () => { if (s.swapSel.length === 2) doSwap(s.swapSel[0], s.swapSel[1]); };
+      return;
+    }
+
     el.innerHTML = `
-      <div class="panel">
+      <div class="panel" style="border-color:${map.border};">
+        ${mapBannerHtml}
         <div class="stat-row" style="margin-bottom:10px;">
-          <span>${esc(appState.p1Name)}: <strong style="color:var(--accent)">${s.p1Score}</strong></span>
-          <span class="pill-tag">${t('턴','Turn')} ${Math.min(s.turns + 1, s.maxTurns)}/${s.maxTurns}</span>
+          <span>${esc(appState.p1Name)}: <strong style="color:${map.accent}">${s.p1Score}</strong></span>
+          <span class="pill-tag" style="border-color:${map.border};">${t('턴','Turn')} ${Math.min(s.turns + 1, s.maxTurns)}/${s.maxTurns}</span>
           <span>${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Score}</strong></span>
           ${s.turns === 0 && s.phase === 'pick' ? `<button class="mini-link" id="daSwap1st">⇄ ${t('선공 교대','Swap 1st')}</button>` : ''}
         </div>
         ${renderSecretBoxes(
-          `🏠 ${placeName(s.p1Safe[0])}, ${placeName(s.p1Safe[1])} · 💣 ${placeName(s.p1Mines[0])}, ${placeName(s.p1Mines[1])}`, p1SecretKo, p1SecretEn,
-          `🏠 ${placeName(s.p2Safe[0])}, ${placeName(s.p2Safe[1])} · 💣 ${placeName(s.p2Mines[0])}, ${placeName(s.p2Mines[1])}`, p2SecretKo, p2SecretEn,
+          `${map.safeIcon} ${fmtList(s.p1Safe, ko)} · ${map.mineIcon} ${fmtList(s.p1Mines, ko)}`, p1SecretKo, p1SecretEn,
+          `${map.safeIcon} ${fmtList(s.p2Safe, ko)} · ${map.mineIcon} ${fmtList(s.p2Mines, ko)}`, p2SecretKo, p2SecretEn,
           activeActor
         )}
       </div>
 
-      <div class="panel">
+      <div class="panel" style="border-color:${map.border};">
         ${s.phase === 'over' ? `
           <div class="banner banner-win" style="margin-bottom:10px;">
             🏆 ${s.p1Score > s.p2Score ? esc(appState.p1Name)+t(' 승리!',' Wins!') : s.p2Score > s.p1Score ? esc(appState.p2Name)+t(' 승리!',' Wins!') : t('무승부!','Draw!')} (${s.p1Score} : ${s.p2Score})
           </div>
-          <button class="btn btn-primary btn-block" id="daRestart">${t('다시 하기', 'Play Again')}</button>
+          <button class="btn btn-primary btn-block" id="daRestart">${t('다시 하기 (랜덤 맵)', 'Play Again (Random Map)')}</button>
         ` : s.phase === 'pick' ? `
           ${renderTurnBanner(
-            t('1단계 · 침투 선택', 'Step 1 · Choose Raid'),
-            `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(raider))}: ${t('침투할 거점을 선택하세요', 'Tap a location to raid')}`,
+            t('1단계 · 거점 선택', 'Step 1 · Choose Spot'),
+            `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(raider))}: ${t('방문할 거점을 선택하세요', 'Tap a location to raid')}`,
             s.lastEvent
           )}
+          ${defCanSwap ? `<button class="btn btn-secondary btn-block" id="daOpenSwap" style="margin-bottom:10px;border-color:${map.border};color:${map.accent};">🥷 ${esc(pName(def))}: ${t('그림자 교체 사용 (1회 · 선택 전)', 'Use Shadow Swap (1× · Before Pick)')}</button>` : ''}
           <div class="grid-3x3">
-            ${DA_PLACES.map((p,i) => `<button class="cell-btn ${myRaided.includes(i)?'raided':''}" data-da-cell="${i}" ${myRaided.includes(i)?'disabled':''}><span>${esc(placeName(i))}</span></button>`).join('')}
+            ${s.places.map((p,i) => `<button class="cell-btn ${myRaided.includes(i)?'raided':''}" data-da-cell="${i}" ${myRaided.includes(i)?'disabled':''} style="padding:10px 6px;min-height:62px;font-size:.78rem;line-height:1.2;"><span>${esc(placeName(i))}</span></button>`).join('')}
           </div>
         ` : s.phase === 'warn' ? `
           ${renderTurnBanner(
             t('2단계 · 수비자 대응', 'Step 2 · Defender Response'),
-            `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(def))}: ${t('패스하거나 "지뢰!"라고 경고하세요', 'Pass or Warn ("Mine!")')}`,
+            `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(def))}: ${t('패스하거나 경고하세요', 'Pass or Warn')}`,
             `🎯 ${esc(pName(raider))} → <strong>${esc(placeName(s.target))}</strong>`
           )}
           <div class="btn-row">
             <button class="btn btn-secondary" id="daPass">${t('패스 (진입 허용)', 'Pass (Let Enter)')}</button>
-            <button class="btn btn-red" id="daWarn">💣 ${t('경고! "내 지뢰야!"', 'Warn: "Mine!"')}</button>
+            <button class="btn btn-red" id="daWarn">${map.mineIcon} ${ko ? map.warnBtnKo : map.warnBtnEn}</button>
           </div>
         ` : `
           ${renderTurnBanner(
             t('3단계 · 블러핑 판정', 'Step 3 · Call Bluff or Back Off'),
-            `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(raider))}: ${t('후퇴할까요, 강행할까요?', 'Back off or call the bluff?')}`,
-            `⚠️ ${esc(pName(def))} ${t('경고: "거기 내 지뢰야!"', 'warned: "That is my mine!"')} (${esc(placeName(s.target))})`
+            `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(raider))}: ${t('돌아갈까요, 강행할까요?', 'Back off or call the bluff?')}`,
+            `⚠️ ${esc(pName(def))} ${ko ? map.warnQuoteKo : map.warnQuoteEn} (${esc(placeName(s.target))})`
           )}
           <div class="btn-row">
-            <button class="btn btn-secondary" id="daBackOff">${t('후퇴 (상대 +1)', 'Back Off (Opp +1)')}</button>
-            <button class="btn btn-primary" id="daCallBluff">${t('블러핑 간파! 강행', 'Call Bluff & Enter!')}</button>
+            <button class="btn btn-secondary" id="daBackOff">${ko ? map.backBtnKo : map.backBtnEn}</button>
+            <button class="btn btn-primary" id="daCallBluff">${ko ? map.callBtnKo : map.callBtnEn}</button>
           </div>
         `}
       </div>
@@ -5855,13 +6067,15 @@
       }
       renderGameView();
     }
+    const openSwap = el.querySelector('#daOpenSwap');
+    if (openSwap) openSwap.onclick = () => { sfx('tap'); s.swapSel = []; s.phase = 'swap'; resetPeeks(); renderGameView(); };
     el.querySelectorAll('[data-da-cell]').forEach(b => {
       b.onclick = () => {
         sfx('tap');
         s.target = Number(b.getAttribute('data-da-cell'));
         s.phase = 'warn';
         resetPeeks();
-        speak(`${placeName(s.target)} 침투 선언!`, `Raiding ${DA_PLACES[s.target].en}!`);
+        speak(`${placeName(s.target)} 선택!`, `Targeting ${s.places[s.target].en}!`);
         renderGameView();
       };
     });
@@ -5870,9 +6084,9 @@
       myRaided.push(s.target);
       const oppMines = def === 'p1' ? s.p1Mines : s.p2Mines;
       const oppSafe = def === 'p1' ? s.p1Safe : s.p2Safe;
-      let delta = 1, label = t('중립 +1','Neutral +1');
-      if (oppMines.includes(s.target)) { delta = -1; label = t('💣 미작동 지뢰 -1','💣 Unarmed Mine -1'); sfx('bad'); }
-      else if (oppSafe.includes(s.target)) { delta = 2; label = t('🏠 안전지대 탈취! +2','🏠 Safehouse! +2'); sfx('win'); }
+      let delta = 1, label = `${map.neutIcon} ${neutLabel} +1`;
+      if (oppMines.includes(s.target)) { delta = -1; label = `${map.mineIcon} ${t('미경고 ','Unwarned ')}${mineLabel} -1`; sfx('bad'); }
+      else if (oppSafe.includes(s.target)) { delta = 2; label = `${map.safeIcon} ${safeLabel}! +2`; sfx('win'); }
       else sfx('tap');
       if (raider === 'p1') s.p1Score += delta; else s.p2Score += delta;
       finishTurn(`${esc(pName(raider))} → ${placeName(s.target)}: ${label}`);
@@ -5892,7 +6106,7 @@
       if (oppMines.includes(s.target)) {
         if (raider === 'p1') s.p1Score -= 3; else s.p2Score -= 3;
         sfx('bad');
-        finishTurn(`💣 ${placeName(s.target)} ${t('작동된 지뢰!','Armed Mine!')} ${esc(pName(raider))} -3`);
+        finishTurn(`${map.mineIcon} ${placeName(s.target)} ${t('경고된 ','Triggered ')}${mineLabel}! ${esc(pName(raider))} -3`);
       } else {
         if (raider === 'p1') s.p1Score += 3; else s.p2Score += 3;
         sfx('win');
@@ -7277,20 +7491,20 @@
       ]
     },
     'double-agent': {
-      init: initDoubleAgent, render: renderDoubleAgent,
+      init: () => initDoubleAgent(), render: renderDoubleAgent,
       rulesEn: [
-        'Setup: Both players share a 6-location city map. Each player secretly places 2 Safehouses and 2 Mines (leaving 2 Neutrals); placements are independent and can overlap.',
-        'Turn Flow: Players alternate roles as Raider and Defender for 6 total turns (3 Raider turns each). The Raider picks any location they have not raided yet, and the Defender chooses Pass or Warn ("Mine!").',
-        'On Pass: That location is marked raided for the Raider, and the Raider scores based on the Defender\'s tile (+2 Safehouse, +1 Neutral, −1 unarmed Mine).',
-        'On Warn: The Raider either Backs Off (location stays open for them; Defender +1) or Calls the Bluff (location is marked raided for them; Raider +3 if it was a bluff, or −3 if it was the Defender\'s Mine).',
-        'Winning: After 6 turns (3 per player), the highest score wins.'
+        'Maps (Random or Pick): 🌉 Pittsburgh (Classic 2×3: 2/2/2, 6 turns), 🌺 Hawaii (2×3: 3 Pearls · 2 Lava Traps · 1 Shore, 6 turns), 🏯 Japan (2×3: 2/2/2 + 1× Shadow Swap before a pick, 6 turns), 🏜️ The West (3×3: 3/3/3, 8 turns).',
+        'Setup: Each player secretly places their map\'s Bonus Spots (+2) and Hazards on the shared locations (placements are independent and can overlap).',
+        'Turn Flow: Players alternate as Raider and Defender. The Raider picks any location they have not raided yet, and the Defender chooses Pass or Warn.',
+        'On Pass: That spot is marked raided for the Raider, and the Raider scores based on the Defender\'s tile (+2 Bonus Spot, +1 Neutral, −1 Unwarned Hazard).',
+        'On Warn: The Raider either Backs Off (spot stays open for them; Defender +1) or Calls the Bluff (spot is marked raided for them; Raider +3 if it was a bluff, or −3 if it was a Triggered Hazard). Highest score wins.'
       ],
       rulesKo: [
-        '준비: 두 플레이어는 6개 거점이 있는 도시 맵을 공유합니다. 게임 시작 전 각자 비밀리에 안전지대 2곳과 지뢰 2곳을 배치합니다(나머지 2곳은 중립, 두 사람의 배치는 서로 겹칠 수 있습니다).',
-        '진행: 총 6턴(각자 침투자 3턴씩) 동안 침투자(Raider)와 수비자(Defender) 역할을 번갈아 맡습니다. 침투자가 자신이 아직 침투하지 않은 거점 1곳을 고르면, 수비자는 패스 또는 경고("내 지뢰야!") 중 하나를 선택합니다.',
-        '패스 시: 해당 거점은 침투자에게 침투 완료로 표시되며, 수비자의 거점 정체에 따라 침투자만 점수를 얻거나 잃습니다(안전지대 +2, 중립 +1, 미작동 지뢰 −1).',
-        '경고 시: 침투자가 후퇴하면 거점은 다시 선택 가능 상태로 남고 수비자가 +1점을 얻습니다. 강행(블러핑 간파)하면 해당 거점은 침투 완료로 표시되며, 블러핑이면 침투자 +3점, 실제 수비자 지뢰면 침투자 −3점이 됩니다.',
-        '종료: 총 6턴(각자 3턴씩)이 끝나면 점수가 높은 쪽이 승리합니다.'
+        '테마 맵 (랜덤/선택): 🌉 피츠버그(클래식 2×3 · 2/2/2 · 6턴), 🌺 하와이(2×3 · 진주 3 · 용암 함정 2 · 6턴), 🏯 일본(2×3 · 2/2/2 + 그림자 교체 1회 · 6턴), 🏜️ 미국 서부(3×3 · 3/3/3 · 8턴).',
+        '준비: 각자 맵에 정해진 수의 보너스 거점(+2)과 함정을 비밀리에 배치합니다(두 사람의 배치는 서로 겹칠 수 있습니다).',
+        '진행: 매 턴 침투자(Raider)와 수비자(Defender)를 번갈아 맡습니다. 침투자가 자신이 아직 방문하지 않은 거점을 고르면 수비자는 패스 또는 경고를 선택합니다.',
+        '패스 시: 해당 거점은 침투자에게 완료 표시되며, 수비자의 거점 정체에 따라 침투자만 점수를 얻거나 잃습니다(보너스 +2, 중립 +1, 미경고 함정 −1).',
+        '경고 시: 후퇴하면 거점은 열려 있고 수비자 +1점. 강행(블러핑 간파)하면 완료 표시되며 블러핑이면 침투자 +3점, 경고된 함정이면 침투자 −3점. 종료 시 다득점 승리!' 
       ]
     },
     'freq-lock': {
