@@ -821,7 +821,7 @@
 <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true">
   <div class="modal-card">
     <div class="panel-title" style="margin:0;">
-      <span>Player &amp; Audio Settings <small style="font-weight:600;color:var(--text-muted);font-size:0.72rem;">v14.7</small></span>
+      <span>Player &amp; Audio Settings <small style="font-weight:600;color:var(--text-muted);font-size:0.72rem;">v14.8</small></span>
       <button class="icon-btn" id="closeSettingsBtn">✕</button>
     </div>
     <div>
@@ -5825,9 +5825,9 @@
     gState = {
       p1Safe: [idx1[0], idx1[1]], p1Mine: idx1[2],
       p2Safe: [idx2[0], idx2[1]], p2Mine: idx2[2],
-      raided: [], turn: pickMatchStarter('double-agent'), target: null,
+      p1Raided: [], p2Raided: [], turn: pickMatchStarter('double-agent'), target: null,
       phase: 'pick', p1Score: 0, p2Score: 0,
-      turns: 0, maxTurns: 10,
+      turns: 0, maxTurns: 6,
       lastEvent: '', log: []
     };
     resetPeeks();
@@ -5843,11 +5843,12 @@
     const p2SecretKo = `안전지대: ${placeName(s.p2Safe[0])}, ${placeName(s.p2Safe[1])}. 지뢰: ${placeName(s.p2Mine)}.`;
     const p2SecretEn = `Safe: ${DA_PLACES[s.p2Safe[0]].en}, ${DA_PLACES[s.p2Safe[1]].en}. Mine: ${DA_PLACES[s.p2Mine].en}.`;
 
+    const myRaided = raider === 'p1' ? s.p1Raided : s.p2Raided;
     el.innerHTML = `
       <div class="panel">
         <div class="stat-row" style="margin-bottom:10px;">
           <span>${esc(appState.p1Name)}: <strong style="color:var(--accent)">${s.p1Score}</strong></span>
-          <span class="pill-tag">${t('침투','Raids')}: ${s.raided.length}/6 · ${t('턴','Turn')} ${Math.min(s.turns + 1, s.maxTurns)}/${s.maxTurns}</span>
+          <span class="pill-tag">${t('턴','Turn')} ${Math.min(s.turns + 1, s.maxTurns)}/${s.maxTurns}</span>
           <span>${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Score}</strong></span>
           ${s.turns === 0 && s.phase === 'pick' ? `<button class="mini-link" id="daSwap1st">⇄ ${t('선공 교대','Swap 1st')}</button>` : ''}
         </div>
@@ -5871,7 +5872,7 @@
             s.lastEvent
           )}
           <div class="grid-3x3">
-            ${DA_PLACES.map((p,i) => `<button class="cell-btn ${s.raided.includes(i)?'raided':''}" data-da-cell="${i}" ${s.raided.includes(i)?'disabled':''}><span>${esc(placeName(i))}</span></button>`).join('')}
+            ${DA_PLACES.map((p,i) => `<button class="cell-btn ${myRaided.includes(i)?'raided':''}" data-da-cell="${i}" ${myRaided.includes(i)?'disabled':''}><span>${esc(placeName(i))}</span></button>`).join('')}
           </div>
         ` : s.phase === 'warn' ? `
           ${renderTurnBanner(
@@ -5910,7 +5911,7 @@
       resetPeeks();
       speak(msg, msg);
       s.turns += 1;
-      if (s.raided.length >= 6 || s.turns >= s.maxTurns) {
+      if (s.turns >= s.maxTurns) {
         s.phase = 'over';
         if (s.p1Score > s.p2Score) addWin('p1');
         else if (s.p2Score > s.p1Score) addWin('p2');
@@ -5933,7 +5934,7 @@
     });
     const pass = el.querySelector('#daPass');
     if (pass) pass.onclick = () => {
-      s.raided.push(s.target);
+      myRaided.push(s.target);
       const oppMine = def === 'p1' ? s.p1Mine : s.p2Mine;
       const oppSafe = def === 'p1' ? s.p1Safe : s.p2Safe;
       let delta = 1, label = t('중립 +1','Neutral +1');
@@ -5953,7 +5954,7 @@
     };
     const callB = el.querySelector('#daCallBluff');
     if (callB) callB.onclick = () => {
-      s.raided.push(s.target);
+      myRaided.push(s.target);
       const oppMine = def === 'p1' ? s.p1Mine : s.p2Mine;
       if (s.target === oppMine) {
         if (raider === 'p1') s.p1Score -= 4; else s.p2Score -= 4;
@@ -7322,17 +7323,17 @@
       init: initDoubleAgent, render: renderDoubleAgent,
       rulesEn: [
         'Setup: Both players share one 9-location city map. Each player secretly gets 2 Safehouses and 1 Mine placed independently (placements can overlap).',
-        'Turn Flow: Players alternate roles as Raider and Defender. The Raider picks any open location, and the Defender chooses to Pass or Warn ("Mine!").',
-        'On Pass: The location closes and the Raider scores based on the Defender\'s tile (+2 Safehouse, +1 Neutral, −1 unarmed Mine).',
-        'On Warn: The Raider either Backs Off (location stays open; Defender +1) or Calls the Bluff (location closes; Raider +3 if it was a bluff, or −4 if it was the Defender\'s Mine).',
-        'Winning: The game ends after 6 closed locations or 10 total turns, whichever comes first. Highest score wins.'
+        'Turn Flow: Players alternate roles as Raider and Defender for 6 total turns (3 Raider turns each). The Raider picks any location they have not raided yet, and the Defender chooses Pass or Warn ("Mine!").',
+        'On Pass: That location is marked raided for the Raider, and the Raider scores based on the Defender\'s tile (+2 Safehouse, +1 Neutral, −1 unarmed Mine).',
+        'On Warn: The Raider either Backs Off (location stays open for them; Defender +1) or Calls the Bluff (location is marked raided for them; Raider +3 if it was a bluff, or −4 if it was the Defender\'s Mine).',
+        'Winning: After 6 turns (3 per player), the highest score wins.'
       ],
       rulesKo: [
         '준비: 두 플레이어는 9개 거점이 있는 하나의 도시 맵을 공유합니다. 각자 독립적으로 안전지대 2곳과 지뢰 1곳을 비밀리에 배정받습니다(두 사람의 배치는 서로 겹칠 수 있습니다).',
-        '진행: 매 턴 침투자(Raider)와 수비자(Defender) 역할을 번갈아 맡습니다. 침투자가 열려 있는 거점 1곳을 고르면, 수비자는 패스 또는 경고("내 지뢰야!") 중 하나를 선택합니다.',
-        '패스 시: 해당 거점이 폐쇄되며, 수비자의 거점 정체에 따라 침투자만 점수를 얻거나 잃습니다(안전지대 +2, 중립 +1, 미작동 지뢰 −1).',
-        '경고 시: 침투자가 후퇴하면 거점은 열려 있고 수비자가 +1점을 얻습니다. 강행(블러핑 간파)하면 거점이 폐쇄되며, 블러핑이면 침투자 +3점, 실제 수비자 지뢰면 침투자 −4점이 됩니다.',
-        '종료: 거점 6곳이 폐쇄되거나 총 10턴이 지나면 게임이 끝나며, 점수가 높은 쪽이 승리합니다.'
+        '진행: 총 6턴(각자 침투자 3턴씩) 동안 침투자(Raider)와 수비자(Defender) 역할을 번갈아 맡습니다. 침투자가 자신이 아직 침투하지 않은 거점 1곳을 고르면, 수비자는 패스 또는 경고("내 지뢰야!") 중 하나를 선택합니다.',
+        '패스 시: 해당 거점은 침투자에게 침투 완료로 표시되며, 수비자의 거점 정체에 따라 침투자만 점수를 얻거나 잃습니다(안전지대 +2, 중립 +1, 미작동 지뢰 −1).',
+        '경고 시: 침투자가 후퇴하면 거점은 다시 선택 가능 상태로 남고 수비자가 +1점을 얻습니다. 강행(블러핑 간파)하면 해당 거점은 침투 완료로 표시되며, 블러핑이면 침투자 +3점, 실제 수비자 지뢰면 침투자 −4점이 됩니다.',
+        '종료: 총 6턴(각자 3턴씩)이 끝나면 점수가 높은 쪽이 승리합니다.'
       ]
     },
     'freq-lock': {
