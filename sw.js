@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jw2-mini-games-v14.12';
+const CACHE_NAME = 'jw2-mini-games-v14.13';
 const ASSETS = [
   './',
   './index.html',

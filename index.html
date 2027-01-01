@@ -821,7 +821,7 @@
 <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true">
   <div class="modal-card">
     <div class="panel-title" style="margin:0;">
-      <span>Player &amp; Audio Settings <small style="font-weight:600;color:var(--text-muted);font-size:0.72rem;">v14.12</small></span>
+      <span>Player &amp; Audio Settings <small style="font-weight:600;color:var(--text-muted);font-size:0.72rem;">v14.13</small></span>
       <button class="icon-btn" id="closeSettingsBtn">✕</button>
     </div>
     <div>
@@ -5868,7 +5868,7 @@
           )}
           ${!isRevealed ? `
             <button class="btn ${setupWho==='p1'?'btn-primary':'btn-green'} btn-block" id="daRevealSetup" style="margin-bottom:8px;">👁 ${esc(pName(setupWho))}: ${t('내 배치판 열기', 'Open My Setup Grid')}</button>
-            <button class="btn btn-secondary btn-block" id="daQuickRandLock">🎲 ${t('비밀 랜덤 배치 후 바로 잠그기 (화면 안 봐도 됨)', 'Secret Random Setup & Lock (No Peek Needed)')}</button>
+            <button class="btn btn-secondary btn-block" id="daQuickRandLock">🎲 ${t('랜덤 배치 후 잠그기', 'Randomize & Lock')}</button>
           ` : `
             <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
               <button class="mini-link" id="daRandSetup">🎲 ${t('랜덤 배치','Randomize')}</button>
@@ -6048,7 +6048,7 @@
       <div class="panel" style="background:${map.panelBg};border-color:${map.border};">
         ${s.phase === 'over' ? `
           <div style="text-align:center;padding:16px 12px;margin-bottom:14px;border-radius:14px;background:rgba(10,12,20,.65);border:2px solid ${map.accent};">
-            <div style="font-size:.74rem;font-weight:800;letter-spacing:1.4px;color:${map.accent};margin-bottom:6px;">🏁 ${t('게임 종료 · 최종 결과', 'GAME OVER · FINAL RESULT')}</div>
+            <div style="font-size:.74rem;font-weight:800;letter-spacing:1.4px;color:${map.accent};margin-bottom:6px;">🏁 ${t('게임 종료', 'GAME OVER')}</div>
             <div style="font-size:1.55rem;font-weight:900;color:#fff;margin-bottom:12px;">
               ${s.p1Score > s.p2Score ? `🏆 ${esc(appState.p1Name)}${t(' 승리!',' Wins!')}` : s.p2Score > s.p1Score ? `🏆 ${esc(appState.p2Name)}${t(' 승리!',' Wins!')}` : `🤝 ${t('무승부!','Draw!')}`}
             </div>
@@ -6074,7 +6074,7 @@
           const isLast = s.turns >= s.maxTurns;
           return `
             <div style="text-align:center;padding:18px 12px;margin-bottom:12px;border-radius:14px;background:${tc.bg};border:2px solid ${tc.bdr};">
-              <div style="font-size:.74rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;">${t('턴 결과 · 함께 확인하세요', 'TURN RESULT · VIEW TOGETHER')} (${s.turns}/${s.maxTurns})</div>
+              <div style="font-size:.74rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;">${t('턴 결과', 'TURN RESULT')} (${s.turns}/${s.maxTurns})</div>
               <div style="font-size:2.3rem;line-height:1.1;margin-bottom:6px;">${r.icon}</div>
               <div style="font-size:1.3rem;font-weight:900;color:#fff;margin-bottom:6px;">${r.title}</div>
               <div style="font-size:.9rem;color:rgba(255,255,255,.88);margin-bottom:10px;">${r.spot}</div>
@@ -6090,21 +6090,27 @@
         })() : s.phase === 'pick' ? `
           ${renderTurnBanner(
             t('1단계 · 거점 선택', 'Step 1 · Choose Spot'),
-            `${esc(pName(raider))}: ${t('방문할 거점을 선택하세요 (함께 화면 확인 가능)', 'Tap a location to raid')}`,
+            `${esc(pName(raider))}: ${t('방문할 거점을 선택하세요', 'Choose a location to raid')}`,
             s.lastEvent && s.lastEvent.includes('🥷') ? s.lastEvent : ''
           )}
-          ${defCanSwap ? `<button class="btn btn-secondary btn-block" id="daOpenSwap" style="margin-bottom:10px;border-color:${map.border};color:${map.accent};">🥷 ${esc(pName(def))}: ${t('그림자 교체 사용 (1회 · 선택 전)', 'Use Shadow Swap (1× · Before Pick)')}</button>` : ''}
-          <div class="grid-3x3" style="gap:6px;">
+          ${defCanSwap ? `<button class="btn btn-secondary btn-block" id="daOpenSwap" style="margin-bottom:10px;border-color:${map.border};color:${map.accent};">🥷 ${esc(pName(def))}: ${t('그림자 교체 (1회)', 'Shadow Swap (1×)')}</button>` : ''}
+          <div class="grid-3x3" style="gap:6px;margin-bottom:10px;">
             ${s.places.map((p,i) => {
               const done = myRaided.includes(i);
-              const scrim = done ? 'rgba(10,12,18,.80),rgba(10,12,18,.88)' : 'rgba(10,12,20,.28),rgba(10,12,20,.58)';
-              return `<button class="cell-btn ${done?'raided':''}" data-da-cell="${i}" ${done?'disabled':''} style="${tileArt(i, scrim)}border:1.5px solid ${done?'rgba(255,255,255,.12)':map.border};padding:10px 6px;min-height:76px;font-size:.78rem;font-weight:700;line-height:1.2;${done?'filter:grayscale(85%);opacity:.55;':''}"><span>${esc(placeName(i))}</span></button>`;
+              const sel = !done && s.target === i;
+              const scrim = done ? 'rgba(10,12,18,.80),rgba(10,12,18,.88)' : sel ? 'rgba(10,12,20,.14),rgba(10,12,20,.42)' : 'rgba(10,12,20,.30),rgba(10,12,20,.60)';
+              const bdr = done ? 'rgba(255,255,255,.12)' : sel ? '#fff' : map.border;
+              const glow = sel ? `box-shadow:0 0 0 2px #fff, 0 0 14px ${map.accent};transform:scale(1.02);` : '';
+              return `<button class="cell-btn ${done?'raided':''}" data-da-cell="${i}" ${done?'disabled':''} style="${tileArt(i, scrim)}border:2px solid ${bdr};padding:10px 6px;min-height:76px;font-size:.78rem;font-weight:700;line-height:1.2;${glow}${done?'filter:grayscale(85%);opacity:.55;':''}">${sel ? `<span style="font-size:.64rem;font-weight:800;background:#fff;color:#111;padding:1px 6px;border-radius:999px;text-shadow:none;white-space:nowrap;">🎯 ${t('선택됨','SELECTED')}</span>` : ''}<span>${esc(placeName(i))}</span></button>`;
             }).join('')}
           </div>
+          <button class="btn btn-primary btn-block" id="daConfirmPick" ${s.target === null ? 'disabled' : ''}>
+            ${s.target === null ? `🎯 ${t('거점을 선택하세요', 'Select a Spot')}` : `🎯 ${t(`${placeName(s.target)} 선택 확정`, `Confirm Raid: ${placeName(s.target)}`)}`}
+          </button>
         ` : s.phase === 'warn' ? `
           ${renderTurnBanner(
             t('2단계 · 수비자 대응', 'Step 2 · Defender Response'),
-            `${esc(pName(def))}: ${t('내 맵을 확인한 뒤 패스 또는 경고하세요', 'Check your map, then Pass or Warn')}`,
+            `${esc(pName(def))}: ${t('패스 또는 경고', 'Pass or Warn')}`,
             `🎯 ${esc(pName(raider))} → <strong>${esc(placeName(s.target))}</strong>`
           )}
           <div style="margin-bottom:12px;">
@@ -6116,13 +6122,13 @@
               ${renderMiniMap(defSafe, defMines, s.target)}
             ` : `
               <div class="btn-row">
-                <button class="btn btn-secondary" id="daTogglePeek">👁 ${esc(pName(def))}: ${t('내 맵 몰래 보기', 'Peek My Map')}</button>
+                <button class="btn btn-secondary" id="daTogglePeek">👁 ${esc(pName(def))}: ${t('내 맵 보기', 'Peek My Map')}</button>
                 ${(appState.ioMode === 'aa' || (appState.ioMode === 'va' && def === 'p2')) ? `<button class="btn btn-secondary" id="daHearSpot">🎧 ${t('목표 거점 듣기', 'Hear Target Spot')}</button>` : ''}
               </div>
             `}
           </div>
           <div class="btn-row">
-            <button class="btn btn-secondary" id="daPass">${t('패스 (진입 허용)', 'Pass (Let Enter)')}</button>
+            <button class="btn btn-secondary" id="daPass">${t('패스', 'Pass')}</button>
             <button class="btn btn-red" id="daWarn">${map.mineIcon} ${ko ? map.warnBtnKo : map.warnBtnEn}</button>
           </div>
         ` : `
@@ -6194,17 +6200,24 @@
       speak(`${s.places[s.target].ko}은 당신의 ${roleKo}입니다.`, `${s.places[s.target].en} is your ${roleEn}.`, true);
     };
     const openSwap = el.querySelector('#daOpenSwap');
-    if (openSwap) openSwap.onclick = () => { sfx('tap'); s.swapSel = []; s.phase = 'swap'; resetPeeks(); renderGameView(); };
+    if (openSwap) openSwap.onclick = () => { sfx('tap'); s.target = null; s.swapSel = []; s.phase = 'swap'; resetPeeks(); renderGameView(); };
     el.querySelectorAll('[data-da-cell]').forEach(b => {
       b.onclick = () => {
         sfx('tap');
-        s.target = Number(b.getAttribute('data-da-cell'));
-        s.phase = 'warn';
-        resetPeeks();
-        speak(`${placeName(s.target)} 선택!`, `Targeting ${s.places[s.target].en}!`);
+        const idx = Number(b.getAttribute('data-da-cell'));
+        s.target = (s.target === idx) ? null : idx;
         renderGameView();
       };
     });
+    const confPick = el.querySelector('#daConfirmPick');
+    if (confPick) confPick.onclick = () => {
+      if (s.target === null) return;
+      sfx('lock');
+      s.phase = 'warn';
+      resetPeeks();
+      speak(`${placeName(s.target)} 선택!`, `Targeting ${s.places[s.target].en}!`);
+      renderGameView();
+    };
     const pass = el.querySelector('#daPass');
     if (pass) pass.onclick = () => {
       myRaided.push(s.target);
