@@ -821,7 +821,7 @@
 <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true">
   <div class="modal-card">
     <div class="panel-title" style="margin:0;">
-      <span>Player &amp; Audio Settings <small style="font-weight:600;color:var(--text-muted);font-size:0.72rem;">v14.11</small></span>
+      <span>Player &amp; Audio Settings <small style="font-weight:600;color:var(--text-muted);font-size:0.72rem;">v14.12</small></span>
       <button class="icon-btn" id="closeSettingsBtn">✕</button>
     </div>
     <div>
@@ -5692,7 +5692,8 @@
         { en: 'Pittsburgh International Airport', ko: '피츠버그 공항' },
         { en: 'Heinz Hall', ko: '하인즈 홀' },
         { en: 'Kennywood', ko: '케니우드' },
-        { en: 'Sandcastle', ko: '샌드캐슬' }
+        { en: 'Sandcastle', ko: '샌드캐슬' },
+        { en: 'Sidecar', ko: '사이드카' }
       ]
     },
     {
@@ -5788,6 +5789,7 @@
       turn: pickMatchStarter('double-agent'), target: null,
       phase: 'setup1', p1Score: 0, p2Score: 0,
       turns: 0, maxTurns: map.maxTurns,
+      turnResult: null, winAwarded: false,
       lastEvent: '', log: []
     };
     resetPeeks();
@@ -5806,10 +5808,34 @@
       const px = col * 50, py = rows === 2 ? row * 100 : row * 50;
       return `background-image:linear-gradient(${scrim}),url('${map.img}');background-size:300% ${rows * 100}%;background-position:${px}% ${py}%;image-rendering:pixelated;text-shadow:0 1px 4px rgba(0,0,0,.95);color:#fff;`;
     };
+    const pill = (text, borderCol = map.border) =>
+      `<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap;padding:3px 9px;border-radius:999px;background:rgba(10,12,20,.55);border:1px solid ${borderCol};font-size:.76rem;font-weight:700;color:#fff;">${text}</span>`;
+
     const mapBannerHtml = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:11px;background-image:linear-gradient(90deg,rgba(10,12,20,.78),rgba(10,12,20,.45)),url('${map.img}');background-size:cover;background-position:center;image-rendering:pixelated;border:1px solid ${map.border};">
-        <span style="font-weight:800;font-size:.94rem;color:${map.accent};text-shadow:0 1px 4px rgba(0,0,0,.9);">${map.emoji} ${ko ? map.nameKo : map.nameEn}</span>
-        <span style="font-size:.74rem;font-weight:700;color:#fff;background:rgba(10,12,20,.65);padding:3px 8px;border-radius:999px;border:1px solid ${map.border};">${ko ? map.tagKo : map.tagEn}</span>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:10px 12px;margin-bottom:10px;border-radius:11px;background-image:linear-gradient(90deg,rgba(10,12,20,.80),rgba(10,12,20,.46)),url('${map.img}');background-size:cover;background-position:center;image-rendering:pixelated;border:1px solid ${map.border};">
+        <span style="font-weight:800;font-size:.94rem;color:${map.accent};white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.9);">${map.emoji} ${ko ? map.nameKo : map.nameEn}</span>
+        ${pill(ko ? map.tagKo : map.tagEn)}
+      </div>
+    `;
+
+    const renderMiniMap = (safeArr, minesArr, highlightIdx = -1, raidedArr = []) => `
+      <div class="grid-3x3" style="gap:5px;">
+        ${s.places.map((p, i) => {
+          const isS = safeArr.includes(i), isM = minesArr.includes(i);
+          const isTarget = i === highlightIdx;
+          const wasRaided = raidedArr.includes(i);
+          const scrim = isS ? 'rgba(12,110,64,.58),rgba(8,72,42,.76)' : isM ? 'rgba(175,30,42,.60),rgba(118,16,26,.78)' : 'rgba(10,12,20,.42),rgba(10,12,20,.64)';
+          const bdr = isTarget ? '#fff' : isS ? '#34d399' : isM ? '#f87171' : 'rgba(255,255,255,.22)';
+          const glow = isTarget ? `box-shadow:0 0 0 2px #fff, 0 0 14px ${map.accent};transform:scale(1.02);` : '';
+          const role = isS ? `${map.safeIcon} ${safeLabel}` : isM ? `${map.mineIcon} ${mineLabel}` : `${map.neutIcon} ${neutLabel}`;
+          return `
+            <div style="${tileArt(i, scrim)}border:2px solid ${bdr};border-radius:10px;padding:7px 4px;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;line-height:1.15;${glow}">
+              ${isTarget ? `<span style="font-size:.62rem;font-weight:800;background:#fff;color:#111;padding:1px 6px;border-radius:999px;text-shadow:none;white-space:nowrap;">🎯 ${t('목표','TARGET')}</span>` : ''}
+              <strong style="font-size:.72rem;">${esc(placeName(i))}</strong>
+              <span style="font-size:.65rem;font-weight:700;white-space:nowrap;">${role}${wasRaided ? ' · ✓' : ''}</span>
+            </div>
+          `;
+        }).join('')}
       </div>
     `;
 
@@ -5817,7 +5843,6 @@
     const setupWho = s.phase === 'setup1' ? 'p1' : 'p2';
     const raider = s.turn;
     const def = raider === 'p1' ? 'p2' : 'p1';
-    const activeActor = isSetup ? setupWho : (s.phase === 'warn' || s.phase === 'swap' ? def : raider);
 
     if (isSetup) {
       const curSafe = setupWho === 'p1' ? s.p1Safe : s.p2Safe;
@@ -5838,27 +5863,25 @@
           ` : ''}
           ${renderTurnBanner(
             t('비밀 배치', 'Secret Setup') + ` (${setupWho === 'p1' ? '1/2' : '2/2'})`,
-            `${needCurtain && !isRevealed ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(setupWho))}: ${map.safeIcon} ${safeLabel} ${map.safeCount} · ${map.mineIcon} ${mineLabel} ${map.mineCount}`,
-            s.phase === 'setup2' ? `🔒 ${esc(appState.p1Name)} ${t('배치 완료', 'setup locked.')}` : ''
+            `${needCurtain && !isRevealed ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(setupWho))}`,
+            `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">${pill(`${map.safeIcon} ${safeLabel}: ${curSafe.length}/${map.safeCount}`, '#34d399')}${pill(`${map.mineIcon} ${mineLabel}: ${curMines.length}/${map.mineCount}`, '#f87171')}${s.phase === 'setup2' ? pill(`🔒 ${esc(appState.p1Name)} ${t('완료','Locked')}`) : ''}</div>`
           )}
           ${!isRevealed ? `
             <button class="btn ${setupWho==='p1'?'btn-primary':'btn-green'} btn-block" id="daRevealSetup" style="margin-bottom:8px;">👁 ${esc(pName(setupWho))}: ${t('내 배치판 열기', 'Open My Setup Grid')}</button>
             <button class="btn btn-secondary btn-block" id="daQuickRandLock">🎲 ${t('비밀 랜덤 배치 후 바로 잠그기 (화면 안 봐도 됨)', 'Secret Random Setup & Lock (No Peek Needed)')}</button>
           ` : `
-            <div class="stat-row" style="margin-bottom:10px;font-size:.82rem;">
-              <span>${map.safeIcon} ${safeLabel}: <strong>${curSafe.length}/${map.safeCount}</strong></span>
-              <span>${map.mineIcon} ${mineLabel}: <strong>${curMines.length}/${map.mineCount}</strong></span>
-              <button class="mini-link" id="daRandSetup">🎲 ${t('랜덤','Random')}</button>
+            <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+              <button class="mini-link" id="daRandSetup">🎲 ${t('랜덤 배치','Randomize')}</button>
             </div>
             <div class="grid-3x3" style="margin-bottom:10px;gap:6px;">
               ${s.places.map((p,i) => {
                 const isS = curSafe.includes(i), isM = curMines.includes(i);
                 const scrim = isS ? 'rgba(12,110,64,.56),rgba(8,72,42,.74)' : isM ? 'rgba(175,30,42,.58),rgba(118,16,26,.76)' : 'rgba(10,12,20,.36),rgba(10,12,20,.58)';
                 const bdr = isS ? '#34d399' : isM ? '#f87171' : map.border;
-                return `<button class="btn" data-da-setup="${i}" style="${tileArt(i, scrim)}border:2px solid ${bdr};flex-direction:column;padding:10px 5px;gap:4px;min-height:74px;line-height:1.18;"><strong style="font-size:.76rem;">${esc(placeName(i))}</strong><span style="font-size:.68rem;font-weight:700;">${roleTag(i)}</span></button>`;
+                return `<button class="btn" data-da-setup="${i}" style="${tileArt(i, scrim)}border:2px solid ${bdr};flex-direction:column;padding:10px 5px;gap:4px;min-height:74px;line-height:1.18;"><strong style="font-size:.76rem;">${esc(placeName(i))}</strong><span style="font-size:.66rem;font-weight:700;white-space:nowrap;">${roleTag(i)}</span></button>`;
               }).join('')}
             </div>
-            <div style="font-size:.74rem;color:var(--text-muted);text-align:center;margin-bottom:8px;">${t('거점을 탭해 중립 → 보너스 → 함정 순으로 전환합니다', `Tap a spot to cycle ${neutLabel} → ${map.safeIcon} → ${map.mineIcon}`)}</div>
+            <div style="font-size:.74rem;color:var(--text-muted);text-align:center;margin-bottom:8px;">${t('거점을 탭해 중립 → 보너스 → 함정 순으로 전환합니다', `Tap spots to cycle ${neutLabel} → ${map.safeIcon} → ${map.mineIcon}`)}</div>
             <button class="btn btn-primary btn-block" id="daLockSetup" ${ready?'':'disabled'}>🔒 ${t('배치 확정', 'Lock Setup')}</button>
           `}
         </div>
@@ -5919,12 +5942,6 @@
       return;
     }
 
-    const fmtList = (arr, isKo) => arr.map(i => isKo ? s.places[i].ko : s.places[i].en).join(', ');
-    const p1SecretKo = `${map.safeKo}: ${fmtList(s.p1Safe, true)}. ${map.mineKo}: ${fmtList(s.p1Mines, true)}.`;
-    const p1SecretEn = `${map.safeEn}: ${fmtList(s.p1Safe, false)}. ${map.mineEn}: ${fmtList(s.p1Mines, false)}.`;
-    const p2SecretKo = `${map.safeKo}: ${fmtList(s.p2Safe, true)}. ${map.mineKo}: ${fmtList(s.p2Mines, true)}.`;
-    const p2SecretEn = `${map.safeEn}: ${fmtList(s.p2Safe, false)}. ${map.mineEn}: ${fmtList(s.p2Mines, false)}.`;
-
     const myRaided = raider === 'p1' ? s.p1Raided : s.p2Raided;
     const defCanSwap = map.hasSwap && (def === 'p1' ? s.p1Swap : s.p2Swap) && (map.size - myRaided.length >= 2);
 
@@ -5940,7 +5957,7 @@
           ${mapBannerHtml}
           ${renderTurnBanner(
             `🥷 ${t('그림자 교체 (수비자)', 'Shadow Swap (Defender)')}`,
-            `${needCurtain && !isRevealed ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(def))}: ${t('상대가 아직 방문하지 않은 거점 2곳을 골라 교체하세요', 'Pick 2 unraided spots to swap secretly')}`,
+            `${needCurtain && !isRevealed ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(def))}: ${t('미방문 거점 2곳을 골라 교체하세요', 'Pick 2 unraided spots to swap')}`,
             ''
           )}
           ${!isRevealed ? `
@@ -5955,7 +5972,7 @@
                 const isS = defSafe.includes(i), isM = defMines.includes(i);
                 const scrim = locked ? 'rgba(10,12,18,.82),rgba(10,12,18,.88)' : picked ? 'rgba(99,102,241,.58),rgba(67,56,202,.76)' : isS ? 'rgba(12,110,64,.56),rgba(8,72,42,.74)' : isM ? 'rgba(175,30,42,.58),rgba(118,16,26,.76)' : 'rgba(10,12,20,.36),rgba(10,12,20,.58)';
                 const bdr = picked ? '#fff' : isS ? '#34d399' : isM ? '#f87171' : map.border;
-                return `<button class="btn" data-da-swap="${i}" ${locked?'disabled':''} style="${tileArt(i, scrim)}border:2px solid ${bdr};flex-direction:column;padding:10px 5px;gap:4px;min-height:74px;line-height:1.18;${locked?'filter:grayscale(90%);opacity:.55;':''}"><strong style="font-size:.76rem;">${esc(placeName(i))}</strong><span style="font-size:.68rem;font-weight:700;">${locked ? t('완료','Raided') : roleTag(i)}</span></button>`;
+                return `<button class="btn" data-da-swap="${i}" ${locked?'disabled':''} style="${tileArt(i, scrim)}border:2px solid ${bdr};flex-direction:column;padding:10px 5px;gap:4px;min-height:74px;line-height:1.18;${locked?'filter:grayscale(90%);opacity:.55;':''}"><strong style="font-size:.76rem;">${esc(placeName(i))}</strong><span style="font-size:.66rem;font-weight:700;white-space:nowrap;">${locked ? t('완료','Raided') : roleTag(i)}</span></button>`;
               }).join('')}
             </div>
             <div class="btn-row">
@@ -6007,33 +6024,74 @@
       return;
     }
 
+    const defSafe = def === 'p1' ? s.p1Safe : s.p2Safe;
+    const defMines = def === 'p1' ? s.p1Mines : s.p2Mines;
+    const defPeeking = Boolean(peekState[def]);
+
+    const resToneColors = tone => tone === 'win'
+      ? { bg: 'rgba(16, 120, 72, 0.34)', bdr: '#34d399', deltaCol: '#4ade80' }
+      : tone === 'bad'
+      ? { bg: 'rgba(180, 32, 44, 0.36)', bdr: '#f87171', deltaCol: '#fb7185' }
+      : { bg: 'rgba(20, 26, 40, 0.62)', bdr: map.border, deltaCol: map.accent };
+
     el.innerHTML = `
       <div class="panel" style="background:${map.panelBg};border-color:${map.border};">
         ${mapBannerHtml}
-        <div class="stat-row" style="margin-bottom:10px;">
-          <span>${esc(appState.p1Name)}: <strong style="color:${map.accent}">${s.p1Score}</strong></span>
-          <span class="pill-tag" style="border-color:${map.border};">${t('턴','Turn')} ${Math.min(s.turns + 1, s.maxTurns)}/${s.maxTurns}</span>
-          <span>${esc(appState.p2Name)}: <strong style="color:var(--green)">${s.p2Score}</strong></span>
+        <div class="stat-row" style="margin-bottom:2px;">
+          <span style="white-space:nowrap;">${esc(appState.p1Name)}: <strong style="color:${map.accent};font-size:1.05rem;">${s.p1Score}</strong></span>
+          <span class="pill-tag" style="border-color:${map.border};white-space:nowrap;">${s.phase === 'over' ? t('경기 종료','FINAL') : `${t('턴','Turn')} ${Math.min(s.phase === 'result' ? s.turns : s.turns + 1, s.maxTurns)}/${s.maxTurns}`}</span>
+          <span style="white-space:nowrap;">${esc(appState.p2Name)}: <strong style="color:var(--green);font-size:1.05rem;">${s.p2Score}</strong></span>
           ${s.turns === 0 && s.phase === 'pick' ? `<button class="mini-link" id="daSwap1st">⇄ ${t('선공 교대','Swap 1st')}</button>` : ''}
         </div>
-        ${renderSecretBoxes(
-          `${map.safeIcon} ${fmtList(s.p1Safe, ko)} · ${map.mineIcon} ${fmtList(s.p1Mines, ko)}`, p1SecretKo, p1SecretEn,
-          `${map.safeIcon} ${fmtList(s.p2Safe, ko)} · ${map.mineIcon} ${fmtList(s.p2Mines, ko)}`, p2SecretKo, p2SecretEn,
-          activeActor
-        )}
       </div>
 
       <div class="panel" style="background:${map.panelBg};border-color:${map.border};">
         ${s.phase === 'over' ? `
-          <div class="banner banner-win" style="margin-bottom:10px;">
-            🏆 ${s.p1Score > s.p2Score ? esc(appState.p1Name)+t(' 승리!',' Wins!') : s.p2Score > s.p1Score ? esc(appState.p2Name)+t(' 승리!',' Wins!') : t('무승부!','Draw!')} (${s.p1Score} : ${s.p2Score})
+          <div style="text-align:center;padding:16px 12px;margin-bottom:14px;border-radius:14px;background:rgba(10,12,20,.65);border:2px solid ${map.accent};">
+            <div style="font-size:.74rem;font-weight:800;letter-spacing:1.4px;color:${map.accent};margin-bottom:6px;">🏁 ${t('게임 종료 · 최종 결과', 'GAME OVER · FINAL RESULT')}</div>
+            <div style="font-size:1.55rem;font-weight:900;color:#fff;margin-bottom:12px;">
+              ${s.p1Score > s.p2Score ? `🏆 ${esc(appState.p1Name)}${t(' 승리!',' Wins!')}` : s.p2Score > s.p1Score ? `🏆 ${esc(appState.p2Name)}${t(' 승리!',' Wins!')}` : `🤝 ${t('무승부!','Draw!')}`}
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:280px;margin:0 auto;">
+              <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid ${s.p1Score>=s.p2Score?map.accent:'rgba(255,255,255,.12)'};">
+                <div style="font-size:.78rem;color:var(--text-muted);">${esc(appState.p1Name)}</div>
+                <div style="font-size:2rem;font-weight:900;color:${map.accent};line-height:1.1;">${s.p1Score}</div>
+              </div>
+              <div style="padding:10px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid ${s.p2Score>=s.p1Score?'#34d399':'rgba(255,255,255,.12)'};">
+                <div style="font-size:.78rem;color:var(--text-muted);">${esc(appState.p2Name)}</div>
+                <div style="font-size:2rem;font-weight:900;color:#34d399;line-height:1.1;">${s.p2Score}</div>
+              </div>
+            </div>
           </div>
+          <div style="font-size:.78rem;font-weight:700;color:var(--text-muted);margin-bottom:6px;">🗺️ ${esc(appState.p1Name)} ${t('비밀 배치 공개','Secret Map')}</div>
+          <div style="margin-bottom:12px;">${renderMiniMap(s.p1Safe, s.p1Mines, -1, s.p2Raided)}</div>
+          <div style="font-size:.78rem;font-weight:700;color:var(--text-muted);margin-bottom:6px;">🗺️ ${esc(appState.p2Name)} ${t('비밀 배치 공개','Secret Map')}</div>
+          <div style="margin-bottom:14px;">${renderMiniMap(s.p2Safe, s.p2Mines, -1, s.p1Raided)}</div>
           <button class="btn btn-primary btn-block" id="daRestart">${t('다시 하기 (랜덤 맵)', 'Play Again (Random Map)')}</button>
-        ` : s.phase === 'pick' ? `
+        ` : s.phase === 'result' && s.turnResult ? (() => {
+          const r = s.turnResult;
+          const tc = resToneColors(r.tone);
+          const isLast = s.turns >= s.maxTurns;
+          return `
+            <div style="text-align:center;padding:18px 12px;margin-bottom:12px;border-radius:14px;background:${tc.bg};border:2px solid ${tc.bdr};">
+              <div style="font-size:.74rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;">${t('턴 결과 · 함께 확인하세요', 'TURN RESULT · VIEW TOGETHER')} (${s.turns}/${s.maxTurns})</div>
+              <div style="font-size:2.3rem;line-height:1.1;margin-bottom:6px;">${r.icon}</div>
+              <div style="font-size:1.3rem;font-weight:900;color:#fff;margin-bottom:6px;">${r.title}</div>
+              <div style="font-size:.9rem;color:rgba(255,255,255,.88);margin-bottom:10px;">${r.spot}</div>
+              <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(10,12,20,.72);border:1.5px solid ${tc.bdr};">
+                <span style="font-size:.9rem;font-weight:700;color:#fff;">${r.scorer}</span>
+                <span style="font-size:1.25rem;font-weight:900;color:${tc.deltaCol};">${r.delta > 0 ? '+' + r.delta : r.delta}</span>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-block" id="daNextTurn" style="padding:13px;font-size:.96rem;">
+              ${isLast ? `🏆 ${t('최종 결과 보기', 'See Final Result')}` : `${t('다음 턴으로', 'Next Turn')} → (${s.turns + 1}/${s.maxTurns})`}
+            </button>
+          `;
+        })() : s.phase === 'pick' ? `
           ${renderTurnBanner(
             t('1단계 · 거점 선택', 'Step 1 · Choose Spot'),
-            `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(raider))}: ${t('방문할 거점을 선택하세요', 'Tap a location to raid')}`,
-            s.lastEvent
+            `${esc(pName(raider))}: ${t('방문할 거점을 선택하세요 (함께 화면 확인 가능)', 'Tap a location to raid')}`,
+            s.lastEvent && s.lastEvent.includes('🥷') ? s.lastEvent : ''
           )}
           ${defCanSwap ? `<button class="btn btn-secondary btn-block" id="daOpenSwap" style="margin-bottom:10px;border-color:${map.border};color:${map.accent};">🥷 ${esc(pName(def))}: ${t('그림자 교체 사용 (1회 · 선택 전)', 'Use Shadow Swap (1× · Before Pick)')}</button>` : ''}
           <div class="grid-3x3" style="gap:6px;">
@@ -6046,9 +6104,23 @@
         ` : s.phase === 'warn' ? `
           ${renderTurnBanner(
             t('2단계 · 수비자 대응', 'Step 2 · Defender Response'),
-            `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(def))}: ${t('패스하거나 경고하세요', 'Pass or Warn')}`,
+            `${esc(pName(def))}: ${t('내 맵을 확인한 뒤 패스 또는 경고하세요', 'Check your map, then Pass or Warn')}`,
             `🎯 ${esc(pName(raider))} → <strong>${esc(placeName(s.target))}</strong>`
           )}
+          <div style="margin-bottom:12px;">
+            ${defPeeking ? `
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span style="font-size:.76rem;font-weight:700;color:${map.accent};">🗺️ ${esc(pName(def))} ${t('비밀 맵','Secret Map')}</span>
+                <button class="mini-link" id="daTogglePeek">🙈 ${t('숨기기','Hide Map')}</button>
+              </div>
+              ${renderMiniMap(defSafe, defMines, s.target)}
+            ` : `
+              <div class="btn-row">
+                <button class="btn btn-secondary" id="daTogglePeek">👁 ${esc(pName(def))}: ${t('내 맵 몰래 보기', 'Peek My Map')}</button>
+                ${(appState.ioMode === 'aa' || (appState.ioMode === 'va' && def === 'p2')) ? `<button class="btn btn-secondary" id="daHearSpot">🎧 ${t('목표 거점 듣기', 'Hear Target Spot')}</button>` : ''}
+              </div>
+            `}
+          </div>
           <div class="btn-row">
             <button class="btn btn-secondary" id="daPass">${t('패스 (진입 허용)', 'Pass (Let Enter)')}</button>
             <button class="btn btn-red" id="daWarn">${map.mineIcon} ${ko ? map.warnBtnKo : map.warnBtnEn}</button>
@@ -6056,8 +6128,8 @@
         ` : `
           ${renderTurnBanner(
             t('3단계 · 블러핑 판정', 'Step 3 · Call Bluff or Back Off'),
-            `${isPeekMode() ? t('폰을 넘기세요 → ', 'Pass phone to ') : ''}${esc(pName(raider))}: ${t('돌아갈까요, 강행할까요?', 'Back off or call the bluff?')}`,
-            `⚠️ ${esc(pName(def))} ${ko ? map.warnQuoteKo : map.warnQuoteEn} (${esc(placeName(s.target))})`
+            `${esc(pName(raider))}: ${t('돌아갈까요, 강행할까요?', 'Back off or call the bluff?')}`,
+            `⚠️ ${esc(pName(def))} ${ko ? map.warnQuoteKo : map.warnQuoteEn} — <strong>${esc(placeName(s.target))}</strong>`
           )}
           <div class="btn-row">
             <button class="btn btn-secondary" id="daBackOff">${ko ? map.backBtnKo : map.backBtnEn}</button>
@@ -6073,24 +6145,54 @@
       </div>
     `;
 
-    bindSecretEvents(el, renderGameView);
-    function finishTurn(msg) {
-      s.log.push(msg);
-      s.lastEvent = msg;
-      resetPeeks();
-      speak(msg, msg);
+    function recordTurnResult(resObj, logLine, speakLine) {
+      s.log.push(logLine);
+      s.lastEvent = logLine;
+      s.turnResult = resObj;
       s.turns += 1;
+      s.phase = 'result';
+      resetPeeks();
+      speak(speakLine || logLine, speakLine || logLine);
+      renderGameView();
+    }
+
+    const nextBtn = el.querySelector('#daNextTurn');
+    if (nextBtn) nextBtn.onclick = () => {
+      sfx('tap');
+      resetPeeks();
       if (s.turns >= s.maxTurns) {
         s.phase = 'over';
-        if (s.p1Score > s.p2Score) addWin('p1');
-        else if (s.p2Score > s.p1Score) addWin('p2');
+        if (!s.winAwarded) {
+          s.winAwarded = true;
+          if (s.p1Score > s.p2Score) addWin('p1');
+          else if (s.p2Score > s.p1Score) addWin('p2');
+        }
+        sfx('win');
+        const winTxt = s.p1Score > s.p2Score ? `${appState.p1Name} ${t('승리!','wins!')}` : s.p2Score > s.p1Score ? `${appState.p2Name} ${t('승리!','wins!')}` : t('무승부!','It is a draw!');
+        speak(`게임 종료! ${winTxt} ${s.p1Score} 대 ${s.p2Score}.`, `Game over! ${winTxt} ${s.p1Score} to ${s.p2Score}.`);
       } else {
         s.turn = s.turn === 'p1' ? 'p2' : 'p1';
         s.target = null;
+        s.turnResult = null;
         s.phase = 'pick';
       }
       renderGameView();
-    }
+    };
+    const togPeek = el.querySelector('#daTogglePeek');
+    if (togPeek) togPeek.onclick = () => {
+      sfx('tap');
+      const was = Boolean(peekState[def]);
+      peekState = { p1: false, p2: false };
+      peekState[def] = !was;
+      renderGameView();
+    };
+    const hearSpot = el.querySelector('#daHearSpot');
+    if (hearSpot) hearSpot.onclick = () => {
+      const isM = defMines.includes(s.target), isS = defSafe.includes(s.target);
+      const roleKo = isM ? map.mineKo : isS ? map.safeKo : map.neutKo;
+      const roleEn = isM ? map.mineEn : isS ? map.safeEn : map.neutEn;
+      speak(`${s.places[s.target].ko}은 당신의 ${roleKo}입니다.`, `${s.places[s.target].en} is your ${roleEn}.`, true);
+    };
     const openSwap = el.querySelector('#daOpenSwap');
     if (openSwap) openSwap.onclick = () => { sfx('tap'); s.swapSel = []; s.phase = 'swap'; resetPeeks(); renderGameView(); };
     el.querySelectorAll('[data-da-cell]').forEach(b => {
@@ -6106,14 +6208,13 @@
     const pass = el.querySelector('#daPass');
     if (pass) pass.onclick = () => {
       myRaided.push(s.target);
-      const oppMines = def === 'p1' ? s.p1Mines : s.p2Mines;
-      const oppSafe = def === 'p1' ? s.p1Safe : s.p2Safe;
-      let delta = 1, label = `${map.neutIcon} ${neutLabel} +1`;
-      if (oppMines.includes(s.target)) { delta = -1; label = `${map.mineIcon} ${t('미경고 ','Unwarned ')}${mineLabel} -1`; sfx('bad'); }
-      else if (oppSafe.includes(s.target)) { delta = 2; label = `${map.safeIcon} ${safeLabel}! +2`; sfx('win'); }
+      let delta = 1, icon = map.neutIcon, title = neutLabel, tone = 'info';
+      if (defMines.includes(s.target)) { delta = -1; icon = map.mineIcon; title = `${t('미경고 ','Unwarned ')}${mineLabel}`; tone = 'bad'; sfx('bad'); }
+      else if (defSafe.includes(s.target)) { delta = 2; icon = map.safeIcon; title = `${safeLabel}!`; tone = 'win'; sfx('win'); }
       else sfx('tap');
       if (raider === 'p1') s.p1Score += delta; else s.p2Score += delta;
-      finishTurn(`${esc(pName(raider))} → ${placeName(s.target)}: ${label}`);
+      const logLine = `${esc(pName(raider))} → ${placeName(s.target)}: ${icon} ${title} ${delta > 0 ? '+' + delta : delta}`;
+      recordTurnResult({ icon, title, spot: `${esc(pName(raider))} → ${esc(placeName(s.target))}`, scorer: esc(pName(raider)), delta, tone }, logLine);
     };
     const warn = el.querySelector('#daWarn');
     if (warn) warn.onclick = () => { sfx('lock'); resetPeeks(); s.phase = 'decide'; renderGameView(); };
@@ -6121,20 +6222,24 @@
     if (back) back.onclick = () => {
       if (def === 'p1') s.p1Score += 1; else s.p2Score += 1;
       sfx('tap');
-      finishTurn(`${esc(pName(raider))} ${t('후퇴','backed off')} (${placeName(s.target)}) → ${esc(pName(def))} +1`);
+      const logLine = `${esc(pName(raider))} ${t('후퇴','backed off')} (${placeName(s.target)}) → ${esc(pName(def))} +1`;
+      recordTurnResult({ icon: '↩️', title: t('후퇴!', 'Backed Off!'), spot: `${esc(pName(raider))} ← ${esc(placeName(s.target))}`, scorer: esc(pName(def)), delta: 1, tone: 'info' }, logLine);
     };
     const callB = el.querySelector('#daCallBluff');
     if (callB) callB.onclick = () => {
       myRaided.push(s.target);
-      const oppMines = def === 'p1' ? s.p1Mines : s.p2Mines;
-      if (oppMines.includes(s.target)) {
+      if (defMines.includes(s.target)) {
         if (raider === 'p1') s.p1Score -= 3; else s.p2Score -= 3;
         sfx('bad');
-        finishTurn(`${map.mineIcon} ${placeName(s.target)} ${t('경고된 ','Triggered ')}${mineLabel}! ${esc(pName(raider))} -3`);
+        const title = `${t('경고된 ','Triggered ')}${mineLabel}!`;
+        const logLine = `${map.mineIcon} ${placeName(s.target)} ${title} ${esc(pName(raider))} -3`;
+        recordTurnResult({ icon: map.mineIcon, title, spot: `${esc(pName(raider))} → ${esc(placeName(s.target))}`, scorer: esc(pName(raider)), delta: -3, tone: 'bad' }, logLine);
       } else {
         if (raider === 'p1') s.p1Score += 3; else s.p2Score += 3;
         sfx('win');
-        finishTurn(`🔥 ${placeName(s.target)} ${t('블러핑 간파!','Bluff Caught!')} ${esc(pName(raider))} +3`);
+        const title = t('블러핑 간파!', 'Bluff Caught!');
+        const logLine = `🔥 ${placeName(s.target)} ${title} ${esc(pName(raider))} +3`;
+        recordTurnResult({ icon: '🔥', title, spot: `${esc(pName(raider))} → ${esc(placeName(s.target))}`, scorer: esc(pName(raider)), delta: 3, tone: 'win' }, logLine);
       }
     };
     const daSw = el.querySelector('#daSwap1st');
@@ -6142,7 +6247,6 @@
     const rst = el.querySelector('#daRestart');
     if (rst) rst.onclick = () => { sfx('tap'); initDoubleAgent(); renderGameView(); };
   }
-
   // ---------- 8. FREQUENCY LOCK ----------
   function makeCode3() { return shuffle([1,2,3,4,5,6,7,8,9]).slice(0,3); }
   function initFreqLock() {
